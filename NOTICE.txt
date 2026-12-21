@@ -1,0 +1,7 @@
+Indian Cop • City of Secrets / AK Software Labs / pre-production
+Original procedural district, persons, vehicle geometry, generated sound effects, dialogue, case file and screenshots made for this project.
+Barlow Condensed Bold is distributed under SIL OFL 1.1. See fonts/OFL.txt.
+Noto Sans Regular and Noto Sans Devanagari Regular are distributed under SIL OFL 1.1. See fonts/Noto-notice.txt.
+Godot Engine is available under the MIT license at https://godotengine.org/license/
+Engine and dependency notices for future binary distributions: https://godotengine.org/license/#third-party-licenses
+The archive contains project data only and no Godot executable. All ranks, orders, investigative tools and personal records are fictional.

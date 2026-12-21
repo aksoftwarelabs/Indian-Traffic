@@ -1,0 +1,672 @@
+extends Node3D
+const Case=preload("res://src/case.gd")
+const District=preload("res://src/district.gd")
+const Traffic=preload("res://src/traffic.gd")
+const MapView=preload("res://src/map.gd")
+const Lines=preload("res://src/board.gd")
+const GOLD="f5b356"
+const WHITE="f3efdf"
+const FAINT="adc1c8"
+const INK="0a171f"
+const PANEL="132630"
+const GREEN="75dfc6"
+var file=Case.new()
+var district
+var truck
+var motorcycle
+var traffic=Traffic.new()
+var property_case=preload("res://src/property.gd").new()
+var sound=preload("res://src/sound.gd").new()
+var regular=FontVariation.new()
+var bold=FontVariation.new()
+var player=CharacterBody3D.new()
+var avatar
+var cam=Camera3D.new()
+var ui=Control.new()
+var page=""
+var hindi=false
+var slot=1
+var quality=1
+var yaw=0.0
+var pitch=-.24
+var first=false
+var joy=Vector2.ZERO
+var origin=Vector2.ZERO
+var stick_id=-1
+var look_id=-1
+var walk=0.0
+var clock=0.0
+var gesture=0.0
+var duty=false
+var stage_label
+var action
+var minimap
+var knob
+var ring
+var signal_label
+var fps_limit=30
+var sprint=false
+var crouch=false
+var last_error=""
+var playing=false
+var side=1
+var profiles=["Casual|आसान","Realistic|यथार्थ","Expert|कठिन"]
+func _ready():
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--case="):
+			var pack=arg.trim_prefix("--case=")
+			if pack.is_valid_identifier() and FileAccess.file_exists("res://data/"+pack+".json"):
+				file=Case.new("res://data/"+pack+".json")
+	Engine.max_fps=fps_limit
+	regular.base_font=preload("res://fonts/NotoSans-Regular.ttf")
+	bold.base_font=preload("res://fonts/BarlowCondensed_700Bold.ttf")
+	regular.fallbacks=[preload("res://fonts/NotoSansDevanagari-Regular.ttf")]
+	bold.fallbacks=regular.fallbacks
+	add_child(sound)
+	district=District.new(self)
+	district.build(file.book)
+	truck=district.recovery_truck(self)
+	motorcycle=district.bike(self)
+	truck.visible=false
+	motorcycle.visible=false
+	add_child(player)
+	var collision=CollisionShape3D.new()
+	var capsule=CapsuleShape3D.new()
+	capsule.radius=.31
+	capsule.height=1.78
+	collision.shape=capsule
+	collision.position.y=.89
+	player.add_child(collision)
+	avatar=district.person(player,Vector3.ZERO,"c4a26e",true)
+	add_child(cam)
+	cam.fov=63
+	cam.near=.075
+	for i in traffic.cars.size():
+		var c=traffic.cars[i]
+		c.model=district.car(self,["f9eee0","bb5340","d7cabb","305675","c9d1d4","da9238"][i%6],i==0)
+		c.model.rotation.y=[-PI/2,PI/2,PI,0][c.lane]
+		c.model.position=traffic.point(c)
+	var layer=CanvasLayer.new()
+	add_child(layer)
+	layer.add_child(ui)
+	ui.set_anchors_preset(Control.PRESET_CENTER)
+	ui.offset_left=-640
+	ui.offset_top=-360
+	ui.offset_right=640
+	ui.offset_bottom=360
+	ui.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	file.changed.connect(checkpoint)
+	spawn()
+	menu()
+func t(s):
+	var bits=s.split("|")
+	return bits[1] if hindi and bits.size()>1 else bits[0]
+func path():
+	return "user://%s_%d.json"%[file.book.id.validate_filename(),slot]
+func checkpoint():
+	last_error=""
+	if not file.save_to(path()):
+		last_error=t("Save failed|सेव नहीं हुआ")
+		push_error(last_error)
+func spawn():
+	crouch=false
+	sprint=false
+	gesture=0
+	for npc in district.actors.values():npc.visible=true
+	player.position=Vector3(-16,.01,-7.56)
+	avatar.rotation.y=0
+	player.velocity=Vector3.ZERO
+	yaw=0
+	pitch=-.19
+	first=false
+	duty=false
+	traffic.reset(false)
+func target():
+	if post_case() and not file.s.property.examined:return file.s.property.spot
+	return file.book.stages[file.s.phase][0]
+func loc(id):
+	var a=file.book.places[id]
+	return Vector3(a[0],0,a[1])
+func nearest():
+	var pool=file.book.places.keys() if file.s.phase==3 else [target()]
+	if post_case() and file.s.property.examined:pool=property_case.data.people
+	var best=""
+	var distance=3.18
+	for id in pool:
+		if id=="":continue
+		if file.s.phase==3 and id in ["cross","owner"]:continue
+		var d=player.position.distance_to(loc(id))
+		if d<distance and (id!="cross" or d<1.19):
+			distance=d
+			best=id
+	return best
+
+# Shared interface primitives use a 1280 x 720 safe frame on wider displays.
+func skin(col,r=7,border=""):
+	var style=StyleBoxFlat.new()
+	style.bg_color=Color(col)
+	style.set_corner_radius_all(r)
+	if border!="":
+		style.border_color=Color(border)
+		style.set_border_width_all(1)
+	return style
+func put(n,x,y,w,h,parent=null):
+	(parent if parent else ui).add_child(n)
+	n.position=Vector2(x,y)
+	n.size=Vector2(w,h)
+	if not n is BaseButton:n.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	return n
+func panel(x,y,w,h,col,r=7,parent=null):
+	var n=Panel.new()
+	n.add_theme_stylebox_override("panel",skin(col,r))
+	return put(n,x,y,w,h,parent)
+func label(words,x,y,w,h,sz=22,col=WHITE,heavy=false,center=false,parent=null):
+	var n=Label.new()
+	n.size=Vector2(w,h)
+	n.text=t(words)
+	n.add_theme_font_override("font",bold if heavy else regular)
+	n.add_theme_font_size_override("font_size",sz)
+	n.add_theme_color_override("font_color",Color(col))
+	n.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	n.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	if center:n.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	if sz>=44:
+		n.autowrap_mode=TextServer.AUTOWRAP_OFF
+	n.clip_text=sz<44
+	return put(n,x,y,w,h,parent)
+func btn(words,x,y,w,h,fn,primary=false,sz=21,parent=null):
+	var b=Button.new()
+	b.text=t(words)
+	b.focus_mode=Control.FOCUS_NONE
+	b.add_theme_font_override("font",regular)
+	b.add_theme_font_size_override("font_size",sz)
+	b.add_theme_color_override("font_color",Color(INK if primary else WHITE))
+	b.add_theme_color_override("font_hover_color",Color(INK if primary else WHITE))
+	b.add_theme_color_override("font_pressed_color",Color(INK))
+	b.add_theme_stylebox_override("normal",skin(GOLD if primary else "19303df7",7,"f6c279" if primary else "48616c"))
+	b.add_theme_stylebox_override("hover",skin("ffc76e" if primary else "264553"))
+	b.add_theme_stylebox_override("pressed",skin(GREEN))
+	b.pressed.connect(sound.play.bind("click"))
+	b.pressed.connect(fn)
+	return put(b,x,y,w,h,parent)
+func clear(next):
+	if page=="cctv":
+		truck.visible=false
+		motorcycle.visible=false
+		for c in traffic.cars:c.model.visible=true
+		for npc in district.actors.values():npc.visible=true
+		camera_follow()
+	page=next
+	for n in ui.get_children():
+		ui.remove_child(n)
+		n.queue_free()
+	stick_id=-1
+	look_id=-1
+	joy=Vector2.ZERO
+	avatar.visible=true
+func sheet(title,subtitle,back):
+	clear("sheet")
+	panel(-800,-600,3000,2000,"04111ac9",0)
+	panel(83,52,1114,616,"0c1b24fa",13)
+	panel(83,52,7,616,GOLD,3)
+	label(subtitle,126,76,860,36,19,GOLD)
+	label(title,126,111,903,67,47,WHITE,true)
+	btn("Back|वापस",1030,88,124,58,back)
+func menu():
+	clear("menu")
+	playing=false
+	duty=false
+	traffic.manual=false
+	cam.position=Vector3(-5.6,2.53,4.2)
+	cam.look_at(Vector3(-21.6,2.53,-12))
+	panel(-770,-500,3000,2000,"08172832",0)
+	panel(-770,-500,1310,1900,"081620e8",0)
+	panel(59,71,55,5,GOLD)
+	label("AK SOFTWARE LABS",59,89,400,35,21,GOLD,true)
+	label("INDIAN COP",54,116,477,125,96,WHITE,true)
+	label("CITY OF SECRETS",59,221,460,74,49,GOLD,true)
+	label("SURYANAGAR   /   01     •     FIRST DAY ON DUTY|सूर्यनगर   /   01     •     ड्यूटी का पहला दिन",61,312,458,50,19,FAINT)
+	var active=Case.new()
+	if active.restore(path()):
+		btn("Continue story|आगे खेलें",60,385,404,66,resume_save,true)
+	btn("New game|नई शुरुआत",60,463,404,62,new_screen,not FileAccess.file_exists(path()))
+	btn(t("Save slot  |सेव स्लॉट  ")+str(slot),60,540,195,57,cycle_slot)
+	btn("हिन्दी|English",269,540,195,57,toggle_lang)
+	label("OFFLINE     /     FIELD TEST    0.1",61,630,395,42,19,FAINT,true)
+func toggle_lang():
+	hindi=not hindi
+	menu()
+func cycle_slot():
+	slot=slot%3+1
+	menu()
+func resume_save():
+	if file.restore(path()):
+		spawn()
+		hud()
+func new_screen():
+	sheet("First day on duty|ड्यूटी का पहला दिन","CONSTABLE    /    ARJUN RANA     •     01",menu)
+	for i in 3:
+		btn(profiles[i],126,220+108*i,232,76,start.bind(i),i==1)
+		label(["One evidence link. More guidance.|एक कड़ी। ज़्यादा मदद।","Two corroborating links. Check both accounts.|दो कड़ियाँ। दोनों बयान जाँचें।","Four links including contradictions. Verify the alibi.|विरोधाभास सहित चार कड़ियाँ। सफ़ाई की जाँच करें।"][i],390,216+i*108,722,84,22)
+	label(t("Starting replaces slot |इससे सेव स्लॉट बदलेगा ")+str(slot)+t("   •   Fictional police procedures and ranks.|   •   पुलिस प्रक्रिया और पद काल्पनिक हैं।"),126,560,970,67,20,GOLD)
+func start(level):
+	last_error=""
+	file.reset(level)
+	spawn()
+	checkpoint()
+	clear("intro")
+	panel(-900,-500,3100,578,"08131c",0)
+	panel(-900,543,3100,760,"08131c",0)
+	label(file.book.intro,60,558,860,134,25)
+	btn("Begin shift|ड्यूटी शुरू करें",969,595,232,68,hud,true)
+	clock=0
+	sound.play("radio")
+func hud():
+	clear("play")
+	playing=true
+	district.actors.driver.visible=file.s.phase<5
+	panel(25,24,559,97,"0a1923e8")
+	panel(25,24,5,97,GOLD)
+	label(t("SECTOR 17    /    CONSTABLE  RANA|सेक्टर 17    /    सिपाही राणा")+"     •     "+last_error,48,30,530,30,18,GOLD,true)
+	stage_label=label("",47,59,523,56,20)
+	minimap=MapView.new()
+	minimap.game=self
+	put(minimap,1084,22,166,166)
+	btn("Map|नक्शा",1084,192,166,49,citymap)
+	if file.s.phase==6:btn("Radio|रेडियो",610,24,158,56,incident,true)
+	btn("Case file|केस फ़ाइल",786,24,145,56,notebook)
+	btn("Menu|मेन्यू",942,24,121,56,pause_game)
+	if duty:
+		panel(214,487,852,178,"0a1823ed")
+		signal_label=label("",232,498,816,67,21,WHITE,false,true)
+		btn("East / West|पूर्व / पश्चिम",241,575,265,67,order.bind(0),true)
+		btn("Stop all|सब रोकें",520,575,224,67,order.bind(-1))
+		btn("North / South|उत्तर / दक्षिण",758,575,281,67,order.bind(1),true)
+		return
+	ring=panel(61,463,178,178,"0a18259d",89)
+	if side<0:ring.position.x=1041
+	knob=panel(115,517,70,70,"f9efce91",35)
+	label("MOVE|चलें",ring.position.x+44,641,90,40,17,WHITE,true,true)
+	btn("View|दृश्य",1119,613,119,61,view)
+	btn("Rise|उठें" if crouch else "Crouch|झुकें",976,613,132,61,toggle_crouch)
+	btn("Walk|चलें" if sprint else "Sprint|दौड़ें",834,613,130,61,toggle_sprint)
+	btn("Jump|कूदें",1119,534,119,61,jump)
+	action=btn("",853,448,384,72,interact,true)
+	if side<0:
+		for n in ui.get_children():
+			if n is Button and n.position.y>400:n.position.x=1280-n.position.x-n.size.x
+	refresh()
+func refresh():
+	var id=target()
+	var text=t(file.book.stages[file.s.phase][1])
+	if post_case():
+		text=t("Interview all three claimants • Radio|तीनों से मिलें • रेडियो") if id=="" else t("Inspect item|सामान जाँचें")+"   /   "+t(file.book.places[id][2])
+	if id!="":text+="   •   %d m"%roundi(player.position.distance_to(loc(id)))
+	stage_label.text=text
+	minimap.queue_redraw()
+	if duty:
+		var state=t(["East / West|पूर्व / पश्चिम","North / South|उत्तर / दक्षिण","All stop|सब बंद"][traffic.active if traffic.active>=0 else 2])
+		signal_label.text=state+"     •     "+t("Ambulance|एम्बुलेंस")+"  "+("OK" if traffic.emergency else t("WEST|पश्चिम"))+"     •     EW  %d/3     NS  %d/3"%[mini(3,traffic.passed[0]),mini(3,traffic.passed[1])]
+		return
+	var key=nearest()
+	action.visible=key!=""
+	if key!="":action.text=t(file.book.places[key][2])+"   ›"
+func view():
+	first=not first
+func toggle_sprint():
+	sprint=not sprint
+	crouch=false
+	hud()
+func toggle_crouch():
+	crouch=not crouch
+	sprint=false
+	hud()
+func jump():
+	if player.is_on_floor() and not crouch:player.velocity.y=4.4
+func citymap():
+	sheet("Sector 17|सेक्टर 17","SURYANAGAR    /    N ↑",hud)
+	var m=MapView.new()
+	m.game=self
+	m.large=true
+	put(m,133,183,449,449)
+	label("NW    Station and records\nNE     Market and pharmacy\nSE      Dispatch yard\nSW    Clinic|उत्तर-पश्चिम    थाना और रिकॉर्ड\nउत्तर-पूर्व    बाज़ार और दवाखाना\nदक्षिण-पूर्व    यार्ड\nदक्षिण-पश्चिम    क्लिनिक",631,209,512,218,25)
+	label("Gold marks your destination. The arrow points where you are looking. Drag on the right to turn.|सुनहरा निशान मंज़िल है। तीर नज़र की दिशा दिखाता है। घूमने के लिए दाईं तरफ़ खींचें।",632,431,489,176,21,GOLD)
+func pause_game():
+	sheet("Constable Arjun Rana|सिपाही अर्जुन राणा","CAREER    /    "+t(profiles[file.s.difficulty]),hud)
+	label(stats(),128,179,967,93,23)
+	btn("Resume|जारी रखें",126,300,304,65,hud,true)
+	btn("Save and exit|सेव करके निकलें",455,300,309,65,exit_game)
+	btn("हिन्दी / English",786,300,314,65,switch_in_game)
+	btn("30 / 60 FPS   •   "+str(fps_limit),126,385,304,65,cycle_fps)
+	btn(t("Shadows|छाया")+"   "+str(quality),455,385,309,65,toggle_quality)
+	btn("Swap controls|कंट्रोल बदलें",786,385,314,65,swap)
+	label("Left pad to move. Drag opposite side to look. Keyboard: WASD, drag, Shift, Space, C, V, E, B, M, Esc. Traffic: 1, 2, 0.\nSaves resume at the station. Unfinished traffic restarts.|पैड से चलें। दूसरी ओर खींचकर घूमें। सेव खोलने पर थाने से शुरू करेंगे। अधूरी ट्रैफ़िक ड्यूटी फिर करनी होगी।",128,468,984,158,20,FAINT)
+func stats():
+	var s=file.s
+	return t("Trust %d     •     Integrity %d     •     Accuracy %d     •     XP %d\nTraffic %d/100      /      Hints %d      /      Revisions %d|भरोसा %d     •     ईमानदारी %d     •     सटीकता %d     •     XP %d\nट्रैफ़िक %d/100      /      मदद %d      /      संशोधन %d")%[s.trust,s.integrity,s.accuracy,s.xp,s.traffic,s.hints,s.faults]
+func switch_in_game():
+	hindi=not hindi
+	pause_game()
+func swap():
+	side=-side
+	pause_game()
+func cycle_fps():
+	fps_limit=90-fps_limit
+	Engine.max_fps=fps_limit
+	pause_game()
+func toggle_quality():
+	quality=1-quality
+	district.lamp.shadow_enabled=quality==1
+	pause_game()
+func exit_game():
+	checkpoint()
+	if last_error=="":menu()
+	else:message("Save|सेव",last_error,hud)
+func message(title,body,back,caption="Continue|आगे"):
+	sheet(title,"SECTOR 17     /     01",back)
+	label(body,130,207,976,262,27)
+	btn(caption,128,532,472,75,back,true)
+func interact():
+	if page!="play" or duty:return
+	var key=nearest()
+	if key=="":return
+	sound.play("radio")
+	if post_case():
+		property_case.visit(file.s.property,key)
+		checkpoint()
+		incident()
+		return
+	match file.s.phase:
+		0:
+			sheet("SI Meera Malik|एसआई मीरा मलिक","BRIEFING     /     06:40",hud)
+			label(file.book.brief,130,205,966,227,27)
+			btn("Accept duty|ड्यूटी लें",128,521,347,73,accept_duty,true)
+		1:
+			duty=true
+			traffic.reset(true)
+			player.position=Vector3.ZERO
+			avatar.rotation.y=0
+			hud()
+		2:
+			sheet("Naina|नैना","COMPLAINT     /     SN-618",hud)
+			label(file.book.complaint,130,185,974,236,26)
+			btn("Take your time. I’ll write it down.|आराम से बताइए। मैं लिख लेता हूँ।",128,449,907,72,hear.bind(true),true)
+			btn("Just give me the number.|बस नंबर बताइए।",128,538,907,72,hear.bind(false))
+		3:
+			if key=="chief":notebook()
+			else:question(key)
+		4:
+			sheet("Dev|देव","ORDER     /     17-A",hud)
+			label("Malik has authorized this apprehension. The yard supervisor is here to witness the handover.|मलिक ने हिरासत की अनुमति दे दी है। यार्ड की सुपरवाइज़र गवाह हैं।",128,204,950,217,27)
+			btn("Explain the order and take custody|आदेश समझाकर हिरासत में लें",128,506,759,72,serve,true)
+		5:
+			sheet("What happened to SN-618?|SN-618 के साथ क्या हुआ?", "REVIEW   /   17-A",hud)
+			for i in file.book.findings.size():btn(file.book.findings[i],128,213+i*104,934,80,finish.bind(i))
+func accept_duty():
+	file.brief()
+	hud()
+func hear(kind):
+	file.complaint(kind)
+	message(file.book.title,"Walk along the shopfronts. Check the parking bay, speak to witnesses and visit dispatch across the road. Your case file holds the evidence board.|दुकानों के आगे देखें। पार्किंग जाँचें, लोगों से बात करें और सड़क पार यार्ड जाएँ। केस फ़ाइल में सबूत जोड़ें।",hud)
+func order(axis):
+	traffic.order(axis)
+	gesture=1.12
+	sound.play("whistle")
+func serve():
+	file.serve()
+	district.actors.driver.visible=false
+	message("Custody recorded|हिरासत दर्ज","Dev hands over the yard key. A recovery team finds the motorcycle under a tarpaulin. Return to the duty desk.|देव ने यार्ड की चाबी दे दी। टीम को तिरपाल के नीचे बाइक मिली। थाने लौटें।",hud)
+func finish(i):
+	if file.submit(i):
+		message("11 more|ग्यारह और",t(file.book.twist)+"\n\n"+stats(),hud,"Continue patrol|गश्त जारी रखें")
+	else:message("Review returned|रिपोर्ट वापस","Your finding conflicts with the file. Review the evidence before filing again.|नतीजा रिकॉर्ड से मेल नहीं खाता। सबूत फिर से देखें।",hud)
+func question(key):
+	sheet(file.book.places[key][2],"FIELD NOTES    /    17-A",hud)
+	var j=0
+	for a in file.book.actions.get(key,[]):
+		if file.has_all(a[2]):
+			var prefix="✓   " if a[1] in file.s.cards else ""
+			btn(prefix+t(a[0]),125,218+j*96,964,74,record.bind(key,a[1]))
+			j+=1
+	if j<file.book.actions.get(key,[]).size():
+		label("Return when you have more evidence.|और सबूत मिलने पर वापस आएँ।",128,507,910,89,22,FAINT)
+func record(key,id):
+	if id!="film":file.take(key,id)
+	var e=file.book.evidence[id]
+	if id=="film":
+		playback(0)
+	else:message(e[2],e[0]+"    /    "+t(e[1])+"\n\n"+t(e[3]),question.bind(key),"Return to questions|वापस जाएँ")
+func playback(i):
+	if i==1:file.take("camera","film")
+	clear("cctv")
+	avatar.visible=false
+	for c in traffic.cars:c.model.visible=false
+	for npc in district.actors.values():npc.visible=false
+	truck.visible=i>0
+	truck.position=Vector3([16,16,9][i],0,-3.85)
+	truck.rotation.y=PI/2
+	motorcycle.position=Vector3(16,0,-8.61) if i==0 else truck.position+Vector3(.75,.895,0)
+	motorcycle.rotation.y=PI/2
+	motorcycle.visible=true
+	cam.position=Vector3(22.5,4.56,-10.3)
+	cam.look_at(Vector3(15,.73,-5.63))
+	panel(-900,-900,3200,978,"04111af9",0)
+	panel(-900,518,3200,1200,"04111af9",0)
+	label("CAM 03    /    06:%s    •    SECTOR 17"%["14","15","16"][i],66,12,846,53,26,WHITE,true)
+	btn("Back|वापस",1059,12,161,54,question.bind("camera"))
+	var frames=["A blue motorcycle rests against the rail. The tank has a silver moon.|रेलिंग के पास नीली बाइक है। टंकी पर चाँदी का चाँद है।",file.book.evidence.film[3],"The truck heads west toward the junction. The parking rail springs back into view.|ट्रक चौराहे की ओर मुड़ा। पार्किंग रेलिंग फिर दिख रही है।"]
+	label(frames[i],70,531,1120,75,22)
+	for j in 3:btn("06:%s"%["14","15","16"][j],69+j*259,621,227,67,playback.bind(j),i==j)
+	btn("Case file|केस फ़ाइल",914,621,291,67,notebook)
+func notebook():
+	if file.s.phase<3:
+		message("Duty log|ड्यूटी",t(file.book.stages[file.s.phase][1])+"\n\n"+t(file.book.brief),hud)
+		return
+	sheet(file.book.title,"CASE     /     17-A     •     "+t(profiles[file.s.difficulty]),hud)
+	label(t(file.book.complaint)+"\n\n"+t(file.book.stages[file.s.phase][1]),128,175,973,207,23)
+	btn(t("Evidence board|सबूत")+"   /   "+str(file.s.cards.size()),128,400,332,70,board.bind(""),true)
+	btn("Timeline|समय क्रम",476,400,244,70,timeline)
+	if file.s.phase==3:
+		btn("Request order|अनुमति माँगें",737,400,370,70,theory)
+		btn(t("Hint|मदद")+"    %d / 3"%file.s.hints,128,501,264,68,hint)
+		label("Each new hint costs 5 XP. Unsupported requests lower integrity and accuracy.|हर नई मदद पर 5 XP कम। बिना सबूत अनुमति माँगने पर ईमानदारी और सटीकता कम होगी।",425,481,693,126,19,FAINT)
+	else:label(stats(),128,488,984,119,22)
+func hint():
+	message("Field guidance|सुझाव",file.hint(),notebook)
+func timeline():
+	sheet("Timeline|समय क्रम","CASE    /    17-A",notebook)
+	var ids=file.s.cards.duplicate()
+	ids.sort_custom(func(a,b):return file.book.evidence[a][0]<file.book.evidence[b][0])
+	for i in ids.size():
+		var id=ids[i]
+		var e=file.book.evidence[id]
+		btn(e[0]+"   /   "+t(e[2]),127+(i/5)*500,194+(i%5)*87,475,68,message.bind(e[2],t(e[1])+"\n"+t(e[3]),timeline))
+func board(selected=""):
+	sheet("Evidence board|सबूतों की कड़ियाँ","CASE    /    17-A     •     "+str(file.s.links.size())+" LINKS",notebook)
+	var grid=Lines.new()
+	grid.game=self
+	put(grid,0,0,1280,720)
+	var ids=file.s.cards
+	for i in ids.size():
+		var id=ids[i]
+		var x=120+(i%5)*210
+		var y=192+(i/5)*144
+		var e=file.book.evidence[id]
+		grid.points[id]=Vector2(x+91,y+87 if i<5 else y-5)
+		btn(e[0]+"\n"+t(e[2]),x,y,181,82,choose.bind(selected,id),selected==id,18)
+	if selected=="":
+		label("Pick a card to read it. Pick a second to link or unlink the two. Tap the same card to deselect.|कार्ड चुनकर पढ़ें। दूसरा चुनकर कड़ी जोड़ें या हटाएँ। वही कार्ड फिर दबाकर चयन हटाएँ।",126,446,958,121,22,FAINT)
+	else:
+		var e=file.book.evidence[selected]
+		label(e[1],127,433,930,41,20,GOLD)
+		label(e[3],127,479,977,114,22)
+func choose(a,b):
+	if a=="" or file.s.phase!=3:board(b)
+	else:
+		file.link(a,b)
+		board()
+func theory():
+	sheet("Whose pickup was it?|बाइक कौन ले गया?","REQUEST    /    17-A",notebook)
+	label(["Link the vehicle to its record, clarify the sighting and hear the driver.|वाहन को रिकॉर्ड से जोड़ें, गवाही साफ़ करें और चालक से पूछें।","Connect the physical and vehicle records. Clarify the sighting and hear the driver.|वस्तु और वाहन की कड़ियाँ जोड़ें। गवाही साफ़ करें और चालक से पूछें।","Include links for both contradictions as well as physical and vehicle proof. Record a correction.|दोनों विरोधाभास, वस्तु और वाहन के सबूत जोड़ें। सुधरा बयान लें।"][file.s.difficulty],126,188,968,160,23)
+	for i in file.book.suspects.size():btn(file.book.suspects[i],127+i*329,388,310,69,request.bind(i))
+	label(t("Submit exactly %d links. Your board has %d. Remove extra links first.|ठीक %d कड़ियाँ दें। अभी %d हैं। अतिरिक्त कड़ियाँ हटाएँ।")%[[1,2,4][file.s.difficulty],file.s.links.size()],127,502,946,83,21,FAINT)
+func request(i):
+	if file.s.links.size()!=[1,2,4][file.s.difficulty]:
+		message("Review the board|कड़ियाँ जाँचें","Check the number of links first. No request sent.|पहले कड़ियाँ गिनें। अभी आवेदन नहीं भेजा।",notebook)
+		return
+	if file.request(i):
+		message("Order 17-A issued|आदेश 17-A जारी","Locate the driver at the dispatch yard and explain the order.|यार्ड में चालक को ढूँढें और आदेश समझाएँ।",hud)
+	else:message("Order refused|अनुमति नहीं मिली","The file fails to support this request. Reconsider the statements and your links. Integrity −5, accuracy −10.|फ़ाइल से इसकी पुष्टि नहीं हुई। बयान और कड़ियाँ फिर देखें। ईमानदारी −5, सटीकता −10।",notebook)
+func _notification(what):
+	if what==NOTIFICATION_WM_GO_BACK_REQUEST and page!="menu":
+		if page=="play":pause_game()
+		elif page=="sheet" and not playing:menu()
+		else:hud()
+func touch(id,pos,down):
+	if not down:
+		if id==stick_id:
+			stick_id=-1
+			joy=Vector2.ZERO
+		if id==look_id:look_id=-1
+		return
+	if duty:return
+	if side*(pos.x-640)<0 and pos.y>250 and stick_id==-1:
+		stick_id=id
+		origin=pos
+	elif look_id==-1:
+		look_id=id
+func drag(id,pos,delta):
+	if id==stick_id:joy=((pos-origin)/73).limit_length()
+	elif id==look_id:
+		yaw-=delta.x*.005
+		pitch=clampf(pitch-delta.y*.004,-.93,.42)
+func _input(e):
+	if page!="play":return
+	if e is InputEventScreenTouch and not e.pressed:touch(e.index,e.position,false)
+	if e is InputEventMouseButton and not e.pressed:touch(-2,e.position,false)
+	if e is InputEventScreenDrag:drag(e.index,e.position-ui.global_position,e.relative)
+	if e is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and e.device!=-1:
+		drag(-2,e.position-ui.global_position,e.relative)
+func _unhandled_input(e):
+	if e is InputEventKey and e.pressed and not e.echo:
+		if page=="intro":hud()
+		elif page=="play":
+			match e.keycode:
+				KEY_ESCAPE:pause_game()
+				KEY_B:notebook()
+				KEY_M:citymap()
+				KEY_E:interact()
+				KEY_V:view()
+				KEY_SPACE:jump()
+				KEY_C:toggle_crouch()
+				KEY_1,KEY_2,KEY_0:
+					if duty:order({KEY_1:0,KEY_2:1,KEY_0:-1}[e.keycode])
+		return
+	if page!="play":return
+	if e is InputEventScreenTouch and e.pressed:touch(e.index,e.position-ui.global_position,true)
+	if e is InputEventMouseButton and e.button_index==1 and e.pressed and e.device!=-1:
+		touch(-2,e.position-ui.global_position,true)
+func _physics_process(dt):
+	clock+=dt
+	if page in ["menu","intro","play"]:traffic.tick(dt,player.position)
+	if page=="intro":
+		cam.position=Vector3(10-9*minf(1,clock/7),9-5*minf(1,clock/7),4)
+		cam.look_at(Vector3(-15,1.7,-10))
+		return
+	if page!="play":return
+	gesture=maxf(0,gesture-dt)
+	if duty:
+		cam.position=Vector3(0,14,11.8)
+		cam.look_at(Vector3.ZERO)
+		animate(0,dt)
+		refresh()
+		if traffic.done():
+			duty=false
+			gesture=0
+			traffic.manual=false
+			file.clear_road(traffic.score())
+			yaw=-.95
+			message(t("Junction clear|रास्ता साफ़")+"    /    %d"%file.s.traffic,"Dispatch to Rana. Courier waiting by the shops northeast of you. Missing bike. Take her statement.|राणा, उत्तर-पूर्व की दुकानों के पास कूरियर खड़ी है। बाइक गुम है। बयान लो।",hud)
+		return
+	var vec=joy+Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
+	vec=vec.limit_length()
+	var direction=Vector3(vec.x,0,vec.y).rotated(Vector3.UP,yaw)
+	var speed=1.64 if crouch else (6.75 if sprint or Input.is_key_pressed(KEY_SHIFT) else 3.85)
+	player.velocity.x=direction.x*speed
+	player.velocity.z=direction.z*speed
+	player.velocity.y=maxf(-24,player.velocity.y-12*dt)
+	var next=player.position+player.velocity*dt
+	for c in traffic.cars:
+		var delta=next-traffic.point(c)
+		var offset=Vector2(abs(delta.x),abs(delta.z))
+		if c.lane>=2:offset=Vector2(offset.y,offset.x)
+		if offset.x<2.34 and offset.y<1.19:
+			player.velocity.x=0
+			player.velocity.z=0
+	player.move_and_slide()
+	if vec.length()>.05:avatar.rotation.y=lerp_angle(avatar.rotation.y,atan2(-direction.x,-direction.z),minf(1,14*dt))
+	animate(Vector2(player.velocity.x,player.velocity.z).length(),dt)
+	knob.position=ring.position+Vector2(54,54)+joy*56
+	camera_follow()
+	refresh()
+func animate(speed,dt):
+	var h=avatar.get_node("Hips")
+	var prev=walk
+	walk+=speed*dt*2.79
+	if int(walk/PI)!=int(prev/PI) and player.is_on_floor():sound.play("step")
+	var weight=minf(1,speed/4)
+	h.position.y=.92+abs(sin(walk))*.037*weight-(.25 if crouch else 0.0)
+	for i in [-1,1]:
+		var phase=sin(walk)*weight*i
+		h.get_node("Leg"+str(i)).rotation.x=phase*.58+(.77 if crouch else 0.0)
+		h.get_node("Leg"+str(i)+"/Knee").rotation.x=-maxf(0,-phase)*.61-(1.52 if crouch else 0.0)
+		var arm=h.get_node("Arm"+str(i))
+		var lift=minf(1,gesture*4)
+		arm.rotation.x=-phase*.54+lift*(2.65 if traffic.request==-1 else .41)
+		arm.rotation.z=i*(.11+lift*(1.44 if traffic.request==0 else .3))
+func camera_follow():
+	var pivot=player.position+Vector3.UP*(1.55 if not crouch else 1.21)
+	cam.rotation=Vector3(pitch,yaw,0)
+	var end=pivot+cam.basis.z*4.16+cam.basis.x*.49
+	var query=PhysicsRayQueryParameters3D.create(pivot,end,1,[player.get_rid()])
+	var hit=get_world_3d().direct_space_state.intersect_ray(query)
+	if hit:end=pivot.move_toward(end,maxf(0,pivot.distance_to(hit.position)-.22))
+	avatar.visible=not first and pivot.distance_to(end)>.81
+	cam.position=end if avatar.visible else pivot
+
+func incident():
+	var r=file.s.property
+	if r.is_empty():
+		sheet("Lost property|खोया सामान","RADIO    /    17-B",hud)
+		label(property_case.data.brief,127,201,945,254,24)
+		btn("Take the call|कॉल लें",128,518,515,71,start_incident,true)
+		return
+	sheet(property_case.data.objects[r.item],"RADIO    /    17-B",hud)
+	if r.done:
+		label("Property returned. The receipt is on file.|सामान वापस कर दिया। रसीद फ़ाइल में है।",127,215,990,85,24)
+		label(stats(),127,350,975,145,22,FAINT)
+		return
+	if not r.examined:
+		label(t("Check the item at |यहाँ सामान जाँचें   ")+t(file.book.places[r.spot][2]),127,211,960,135,26)
+		return
+	label(t("Contents and mark   /   |सामान और निशान   /   ")+describe(r.proof),127,189,990,58,24,GOLD)
+	for i in 3:
+		var key=property_case.data.people[i]
+		var text=describe(r.claims[i]) if key in r.seen else t("Visit claimant|दावेदार से मिलें")
+		label(t(file.book.places[key][2])+"     •     "+text,127,263+78*i,760,67,20)
+		if r.seen.size()==3:btn("Return item|सौंपें",912,263+78*i,228,58,return_item.bind(i))
+	label("Check both details before returning the item.|सामान लौटाने से पहले दोनों निशान देखें।",128,525,966,87,21,FAINT)
+func describe(pair):
+	return t(property_case.data.contents[pair[0]])+"   +   "+t(property_case.data.marks[pair[1]])
+func start_incident():
+	file.s.property=property_case.create(randi())
+	checkpoint()
+	incident()
+func return_item(index):
+	var good=property_case.resolve(file.s,index)
+	checkpoint()
+	if good:message("Receipt signed|रसीद मिली","The owner verified both features. Property returned.|दोनों निशान मिले। सामान वापस किया।",hud)
+	else:message("Handover paused|सामान रोक लिया","Details differ. Check the notes. Trust −5 on the first error.|पहचान मेल नहीं खाई। बयान देखें। पहली गलती पर भरोसा −5।",incident)
+func post_case():
+	var r=file.s.property
+	return file.s.phase==6 and not r.is_empty() and not r.done

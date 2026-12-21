@@ -1,0 +1,57 @@
+{
+ "id":"seal17",
+ "title":"The missing motorcycle|गुम हुई बाइक",
+ "stages":[
+ ["chief","Report to SI Malik inside the station|थाने में एसआई मलिक से मिलें"],
+ ["cross","Take the centre of the junction|चौराहे के बीच में जाएँ"],
+ ["owner","Meet Naina outside the market|बाज़ार के बाहर नैना से मिलें"],
+ ["","Investigate the market and yard • Build a theory|बाज़ार और यार्ड में पूछताछ करें • कड़ियाँ जोड़ें"],
+ ["driver","Serve the order at the yard|यार्ड में आदेश तामील करें"],
+ ["chief","File your findings with Malik|मलिक को अपनी रिपोर्ट दें"],
+ ["","Shift complete • Patrol Sector 17|ड्यूटी पूरी • सेक्टर 17 में गश्त करें"]
+ ],
+ "places":{
+ "chief":[-16,-16.7,"SI Meera Malik|एसआई मीरा मलिक"],
+ "cross":[0,0,"Junction 17|चौराहा 17"],
+ "owner":[11,-8.5,"Naina • Courier|नैना • कूरियर"],
+ "stand":[16,-9.8,"Parking rail|पार्किंग रेलिंग"],
+ "tea":[21,-9,"Iqbal • Tea seller|इकबाल • चायवाले"],
+ "camera":[26,-10,"Pharmacy CCTV|मेडिकल स्टोर का कैमरा"],
+ "clerk":[12,10,"Rekha • Dispatch|रेखा • डिस्पैच"],
+ "driver":[22,10,"Dev • Driver|देव • चालक"],
+ "terminal":[-11,-15,"Records terminal|रिकॉर्ड कंप्यूटर"]
+ },
+ "brief":"Rana, the lights are out. A clinic ambulance is coming from the west. Clear it first, then get both roads moving. Keep the centre clear when you switch.|राणा, बत्ती खराब है। पश्चिम से एम्बुलेंस आ रही है। पहले उसे निकालो, फिर दोनों सड़कें चलवाओ। रास्ता बदलते समय बीच का हिस्सा खाली होना चाहिए।",
+ "complaint":"I left my bike at the rail to pick up Ma’s medicine. Both keys are here. They say it was towed. Why would anyone tow a bike from a marked bay?|माँ की दवा लेने गई थी। बाइक रेलिंग के पास थी। दोनों चाबियाँ मेरे पास हैं। लोग कहते हैं कोई उठा ले गया। सही पार्किंग से बाइक कौन उठाता है?",
+ "intro":"06:40    /    SECTOR 17\nYour first shift. A dead signal. An ambulance with two minutes to spare.|06:40    /    सेक्टर 17\nपहली ड्यूटी। बंद सिग्नल। एम्बुलेंस के पास सिर्फ़ दो मिनट।",
+ "evidence":{
+ "bike":["06:11","Complaint • Medium|शिकायत • मध्यम","Blue 618|नीली 618","Naina parked blue motorcycle SN-618. No tow consent. A silver moon is painted on the tank.|नैना की नीली बाइक SN-618। टंकी पर चाँदी का चाँद। ले जाने की अनुमति नहीं दी।"],
+ "seal":["06:14","Physical • High|वस्तु • ठोस","Broken seal|टूटी सील","A fresh orange seal caught in the parking rail reads Y-41. The broken end is triangular.|रेलिंग में फँसी नारंगी सील पर Y-41 है। टूटा किनारा तिकोना है।"],
+ "rumour":["06:15","Witness • Low|गवाह • कम","Red jacket|लाल जैकेट","Iqbal thinks Ravi rode the motorcycle away. He recognised a red jacket through steam.|इकबाल को लगा रवि बाइक चला कर ले गया। भाप में लाल जैकेट दिखी थी।"],
+ "film":["06:15","Camera • High|कैमरा • ठोस","Camera 03|कैमरा 03","A blue tank with a silver moon is strapped to flatbed T-9. A red jacket hangs from its mirror. No rider.|चाँद वाली नीली बाइक T-9 पर बँधी है। शीशे पर लाल जैकेट टँगी है। बाइक पर कोई नहीं है।"],
+ "amend":["06:16","Correction • Medium|सुधार • मध्यम","Second account|दूसरा बयान","Iqbal retracts the identification. He heard the loader call out “Forty-one”.|इकबाल ने पहचान वापस ली। सामान चढ़ाने वाले ने ‘इकतालीस’ पुकारा था।"],
+ "log":["06:18","Dispatch • High|रजिस्टर • ठोस","Yard copy|यार्ड की प्रति","Dev signed for seal Y-41. The matching triangular stub is stapled here. No tow was assigned today.|देव ने Y-41 ली। तिकोना टुकड़ा रजिस्टर पर लगा है। आज कोई गाड़ी उठाने का आदेश नहीं था।"],
+ "roster":["06:00","Vehicle • High|वाहन • ठोस","T-9 register|T-9 रजिस्टर","Only Dev signed out flatbed T-9. Rekha checked the vehicle back in at 06:22.|सिर्फ़ देव ने T-9 ली। रेखा ने 06:22 पर वापसी दर्ज की।"],
+ "alibi":["06:15","Clinic • High|क्लिनिक • ठोस","Clinic entry|क्लिनिक की एंट्री","The clinic’s continuous feed shows Ravi delivering oxygen across town from 06:10 to 06:20.|क्लिनिक की रिकॉर्डिंग में रवि 06:10 से 06:20 तक शहर के दूसरे छोर पर ऑक्सीजन दे रहा है।"],
+ "denial":["06:22","Statement • Low|बयान • कम","Dev’s account|देव का बयान","Dev says T-9 never left the yard. He denies touching a seal.|देव के मुताबिक T-9 यार्ड से बाहर नहीं गई। उसने सील छूने से भी इनकार किया।"],
+ "lab":["06:33","Lab • High|लैब • ठोस","Fracture match|टुकड़ों का मिलान","The rail fragment fits the yard stub. Both bear the same batch mark.|रेलिंग और रजिस्टर वाले टुकड़े जुड़ते हैं। एक ही बैच का निशान है।"]
+ },
+ "actions":{
+ "stand":[["Examine the rail|रेलिंग जाँचें","seal",[]]],
+ "tea":[["What did you actually see?|आपने क्या देखा था?","rumour",[]],["Show the footage and ask again|वीडियो दिखाकर दोबारा पूछें","amend",["rumour","film"]]],
+ "camera":[["Review 06:14–06:16|06:14–06:16 देखें","film",[]]],
+ "clerk":[["Who issued a tow order?|गाड़ी उठाने का आदेश किसने दिया?","log",[]],["Check the driver of T-9|T-9 का चालक जाँचें","roster",["film"]]],
+ "driver":[["Where was your truck?|आपका ट्रक कहाँ था?","denial",[]]],
+ "terminal":[["Verify Ravi’s alibi|रवि का बयान जाँचें","alibi",["rumour"]],["Request a fracture comparison|टुकड़ों की जाँच करवाएँ","lab",["seal","log"]]]
+ },
+ "suspects":["Dev|देव","Ravi|रवि","Rekha|रेखा"],
+ "answer":0,
+ "required":["amend","denial"],
+ "proof":[["seal","log"],["film","roster"]],
+ "expert":[["rumour","alibi"],["roster","denial"]],
+ "casual":[["film","roster"]],
+ "findings":["A rider in red took it|लाल जैकेट वाला चला कर गया","An unauthorized flatbed pickup|बिना आदेश ट्रक पर ले गए","A voluntary handover|मर्ज़ी से बाइक सौंपी गई"],
+ "finding":1,
+ "twist":"Review accepted. Naina has her bike back. Inside the seat is a dispatch slip for eleven more bikes. It carries Malik’s badge number. It was printed yesterday.|रिपोर्ट मंज़ूर। नैना को बाइक मिल गई। सीट के नीचे ग्यारह और बाइकों की पर्ची है। उस पर मलिक का बैज नंबर है। पर्ची कल छपी थी।",
+ "hints":["Walk the market frontage, then cross south to the yard. Hear both sides.|बाज़ार की दुकानों से दक्षिण के यार्ड तक जाएँ। दोनों पक्षों को सुनें।","Check the rail, the pharmacy camera and the yard paperwork. Show the film to the tea seller.|रेलिंग, कैमरा और यार्ड की फ़ाइल देखें। चायवाले को वीडियो दिखाएँ।","Compare the two seal records and the truck in the film with the vehicle register. Ask the driver. On Expert, check the alibi at the station and contradict both statements.|दोनों सील और वीडियो के ट्रक का रजिस्टर से मिलान करें। चालक से पूछें। कठिन स्तर पर थाने में रवि की जाँच कर दोनों बयानों का खंडन करें।"]
+}

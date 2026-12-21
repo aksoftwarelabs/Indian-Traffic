@@ -1,0 +1,8 @@
+{
+ "people":["owner","tea","clerk"],
+ "spots":["stand","terminal","cross"],
+ "objects":["Canvas satchel|कैनवास का बैग","Black lunch bag|काला लंच बैग","Grey pouch|स्लेटी पाउच"],
+ "contents":["A brass key|पीतल की चाबी","A blue inhaler|नीला इनहेलर","A steel whistle|स्टील की सीटी","A silver pen|चाँदी का पेन"],
+ "marks":["A green stitch|हरा टाँका","A moon patch|चाँद की पैच","A torn label|फटा लेबल","A copper zip|तांबे की ज़िप"],
+ "brief":"Three people have reported similar bags. Examine the found item before asking each claimant to describe it. Keep the details private. Match two independent features before handing it over.|तीन लोगों ने मिलते-जुलते बैग खोने की बात कही है। पहले मिला सामान जाँचें। फिर बिना कुछ बताए तीनों से पहचान पूछें। दो निशान मिलाकर सामान लौटाएँ।"
+}

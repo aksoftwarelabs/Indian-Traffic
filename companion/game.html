@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Indian Cop • Case 17-A</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08131b;color:#f7f0dc;font:16px/1.47 system-ui,sans-serif}button{font:inherit;color:inherit;cursor:pointer;background:#182e3c;border:1px solid #375264;padding:12px 16px;border-radius:7px;min-height:46px;touch-action:manipulation}button:active,button:hover{background:#314954}button.hot{background:#ffc06a;color:#101921;font-weight:700;border-color:#ffd292}header,footer,.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}header{justify-content:space-between;padding:12px 4vw;border-bottom:1px solid #2b404c}header button{font-size:14px;padding:6px 12px;min-height:40px}small,.meta{font:700 12px/1.55 monospace;letter-spacing:1.4px;color:#ffc06a}.logo{font-weight:900;letter-spacing:1.4px}main{width:min(1140px,94vw);margin:3vh auto 10vh;display:grid;grid-template-columns:43% 1fr;gap:4%;align-items:center}article{padding:2vh 0}figure{margin:0;position:relative;overflow:hidden;background:#192e39;border-radius:12px;box-shadow:0 18px 55px #0005}img{display:block;width:100%;height:clamp(248px,62vh,570px);object-fit:cover}figure.evidence img{object-fit:contain;background:#05111a}figcaption{position:absolute;bottom:0;width:100%;background:linear-gradient(transparent,#06121aec);padding:55px 20px 14px;font-size:14px;letter-spacing:1px}h1,h2{line-height:1.07;letter-spacing:-.035em;margin:.35em 0 .52em}h1{font-size:clamp(44px,7vw,90px);font-weight:950}h1 span{display:block;color:#ffbe69;font-size:.55em;margin-top:.13em}h2{font-size:clamp(26px,3.7vw,45px)}p{color:#cedae0;margin:.68em 0 1.25em}footer{margin-top:21px;border-top:1px solid #29404c;padding-top:16px}footer button{font-size:14px;background:transparent}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.cards button{text-align:left;font-size:15px}b{color:#8be3cd}main.wide{grid-template-columns:1fr;width:min(960px,94vw)}.note{border-left:3px solid #efac57;background:#10222d;padding:12px 16px;margin:14px 0}.note p{margin:4px 0}.hidden{display:none}#warn{color:#ffc06a;padding:0 3vw}.board .row{margin:10px 0}button span{display:block;font:12px monospace;opacity:.72;margin-bottom:6px}button:focus-visible{outline:3px solid #8be3cd}html:lang(hi) h2{line-height:1.35;letter-spacing:0}
+@media(max-width:640px){main{display:block;width:91vw}img{height:27vh;min-height:165px}header{padding:9px 4vw}.logo{font-size:13px}.cards{grid-template-columns:1fr 1fr}button{font-size:15px}figcaption{padding:37px 12px 9px}article{padding:19px 0}}
+@media(orientation:landscape) and (max-height:530px){header{padding:5px 3vw}main{margin:2vh auto;align-items:start;gap:3%}article{padding:4px 0}figure{position:sticky;top:7px}img{height:74vh}button{font-size:14px;padding:8px 11px}p{font-size:14px;margin:9px 0}footer{margin-top:11px;padding:8px 0}}
+</style>
+<header><div class="logo">INDIAN COP <small> / 17-A</small></div><div class="row"><button id="home">Menu</button><button id="lang">हिन्दी</button></div></header>
+<div id="warn"></div><main></main>
+<script>
+const book=/*CASE_DATA*/, images=/*PHOTOS*/, main=document.querySelector('main'), key="AK.seal17.browser.1"
+const preload=Object.values(images).map(src=>{const im=new Image();im.src=src;return im})
+let hi=false,s,current,screen="home",selected="",frame=0
+const fresh=()=>({phase:0,cards:[],links:[],trust:70,integrity:100,accuracy:100,hints:0,points:0})
+try{s=JSON.parse(localStorage.getItem(key))}catch{}
+if(!s||!Array.isArray(s.cards)||!Array.isArray(s.links))s=fresh()
+const t=text=>text.split('|')[hi?1:0]||text.split('|')[0]
+function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{document.querySelector('#warn').textContent=t('Storage unavailable. Keep this tab open.|सेव उपलब्ध नहीं है। यह टैब खुला रखें।')}}
+function go(name,arg){current=arg;screen=name;render();window.scrollTo(0,0)}
+function button(label,fn,hot=false,parent=main.querySelector('.row')){
+ let b=document.createElement('button');b.textContent=t(label);if(hot)b.className='hot';b.onclick=fn;parent.append(b);return b
+}
+function shell(id,title,body,tag='SECTOR 17   /   01'){
+ main.className=id?'':'wide'
+ main.innerHTML=(id?'<figure><img alt="" src="'+images[id]+'"><figcaption>SURYANAGAR &nbsp; / &nbsp; '+tag+'</figcaption></figure>':'')+
+ '<article><div class="meta">'+t('CASE FILE|केस फ़ाइल')+' &nbsp; 17-A &nbsp; / &nbsp; '+t('INTEGRITY|ईमानदारी')+' '+s.integrity+'</div><h2>'+t(title)+'</h2><p>'+t(body)+'</p><div class="row"></div><footer></footer></article>'
+}
+function nav(){
+ let f=main.querySelector('footer')
+ button('Locations|जगहें',()=>go('places'),false,f)
+ button(t('Evidence|सबूत')+' · '+s.cards.length,()=>go('board'),false,f)
+ button('Request order|अनुमति माँगें',()=>go('order'),false,f)
+}
+function note(body){let box=document.createElement('div');box.className='note';box.textContent=t(body);main.querySelector('footer').before(box)}
+function next(){s.phase++;save();go('story')}
+const edge=(a,b)=>[a,b].sort().join('~')
+function render(){
+ document.documentElement.lang=hi?'hi':'en'
+ document.querySelector('#lang').textContent=hi?'English':'हिन्दी'
+ document.querySelector('#home').textContent=t('Menu|मेन्यू')
+ if(screen==='home'){
+ shell('station','', 'First day on duty. Take the call, question witnesses and decide whose account holds up.|ड्यूटी का पहला दिन। शिकायत सुनें, पूछताछ करें और जाँचें कि किसकी बात सही है।','06:40')
+ main.querySelector('.meta').textContent='AK SOFTWARE LABS    /    CASE EDITION'
+ main.querySelector('h2').outerHTML='<h1>INDIAN COP<span>CITY OF SECRETS</span></h1>'
+ if(s.phase)button('Continue|आगे खेलें',()=>go('story'),true)
+ button('New case|नया केस',()=>{if(!s.phase||confirm(t('Replace the saved case?|पुराना केस हटाकर फिर से खेलें?'))){s=fresh();save();go('story')}},!s.phase)
+ main.querySelector('footer').textContent=t('Offline • Illustrated investigation|ऑफ़लाइन • तस्वीरों के साथ जाँच')
+ return
+ }
+ if(screen==='story'){
+ switch(s.phase){
+ case 0:shell('chief',book.places.chief[2],book.brief);button('Accept duty|ड्यूटी लें',next,true);break
+ case 1:shell('cross','Ambulance approaching|एम्बुलेंस आ रही है','Which road will you open first? The other traffic will be held until it clears.|पहले कौन सा रास्ता खोलेंगे? बाकी ट्रैफ़िक तब तक रुकेगा।');['East / West|पूर्व / पश्चिम','North / South|उत्तर / दक्षिण'].forEach((v,i)=>button(v,()=>{s.points=i?65:100;next()}));break
+ case 2:shell('owner',book.places.owner[2],book.complaint,'TRAFFIC '+s.points+'/100');['Take your time. I’ll write it down.|आराम से बताइए। मैं लिख लेता हूँ।','Just give me the number.|बस नंबर बताइए।'].forEach((v,i)=>button(v,()=>{s.trust+=i?-5:5;s.cards.push('bike');next()}));break
+ case 3:go('places');break
+ case 4:shell('driver','Order 17-A|आदेश 17-A','Malik approved the request. The supervisor is present to witness the handover.|मलिक ने अनुमति दी। सुपरवाइज़र गवाह हैं।');button('Explain the order and take custody|आदेश समझाकर हिरासत में लें',next,true);break
+ case 5:shell('chief','Case findings|जाँच का नतीजा','A recovery team finds the bike under a tarp. Explain how it left the market.|टीम को तिरपाल के नीचे बाइक मिली। वह बाज़ार से कैसे गई?');book.findings.forEach((v,i)=>button(v,()=>{if(i===book.finding){s.trust+=10;next()}else{s.accuracy=Math.max(0,s.accuracy-10);save();render();note('Returned for revision. Accuracy −10.|रिपोर्ट वापस। सटीकता −10।')}}));break
+ case 6:shell('station','11 more|ग्यारह और',book.twist);note(t('Trust|भरोसा')+' '+s.trust+'   •   '+t('Accuracy|सटीकता')+' '+s.accuracy+'   •   XP '+(Math.floor(s.points/2)+Math.max(25,s.accuracy-s.hints*5)+(s.cards.includes('lab')?10:0)));button('Return to menu|मेन्यू',()=>go('home'),true)
+ }return
+ }
+ if(screen==='places'){
+ shell('stand',book.title,'Visit the market, dispatch yard and station. New questions may open as you collect evidence.|बाज़ार, यार्ड और थाने जाएँ। नए सबूत मिलने पर और सवाल पूछ सकेंगे।')
+ let row=main.querySelector('.row');row.className='cards'
+ for(let id of Object.keys(book.actions))button(book.places[id][2],()=>go('visit',id),false,row)
+ }else if(screen==='visit'){
+ let k=current
+ shell(k==='camera'?'film0':k,book.places[k][2],'Choose an inquiry.|जाँच चुनें।')
+ let hidden=false
+ for(let [title,id,requires] of book.actions[k]){
+ if(!requires.every(x=>s.cards.includes(x))){hidden=true;continue}
+ button((s.cards.includes(id)?'✓  ':'')+t(title),()=>{if(id!=='film'&&!s.cards.includes(id))s.cards.push(id);save();frame=0;go('card',[k,id])})
+ }
+ if(hidden)note('Return with more evidence.|और सबूत मिलने पर वापस आएँ।')
+ }else if(screen==='card'){
+ let [k,id]=current,e=book.evidence[id]
+ shell(id==='film'?'film'+frame:k,e[2],id==='film'&&frame!==1?(frame===0?'Blue motorcycle at the rail.|रेलिंग के पास नीली बाइक।':'Truck leaving for the junction.|ट्रक चौराहे की तरफ़ गया।'):e[3],(id==='film'?'06:'+(14+frame):e[0])+' / '+t(e[1]))
+ if(id==='film')main.querySelector('figure').className='evidence'
+ if(id==='film')[0,1,2].forEach(i=>button('06:'+(14+i),()=>{frame=i;if(i===1&&!s.cards.includes("film")){s.cards.push("film");save()}render()},i===frame))
+ button('Return|वापस',()=>go('visit',k))
+ }else if(screen==='board'){
+ shell('', 'Evidence timeline|सबूतों का समय क्रम','Select a card to read it. Select another to connect or disconnect them.|पढ़ने के लिए कार्ड चुनें। कड़ी जोड़ने या हटाने के लिए दूसरा चुनें।')
+ let row=main.querySelector('.row');row.className='cards'
+ let evidence=book.evidence
+ for(let id of [...s.cards].sort((a,b)=>evidence[a][0].localeCompare(evidence[b][0]))){
+ let e=evidence[id]
+ let b=button(e[2],()=>{
+ if(selected&&selected!==id){let link=edge(selected,id);s.links=s.links.includes(link)?s.links.filter(v=>v!==link):s.links.concat(link);selected='';save()}
+ else selected=selected===id?'':id
+ render()},selected===id,row)
+ let time=document.createElement('span');time.textContent=e[0];b.prepend(time)
+ }
+ if(selected&&s.cards.includes(selected)){let e=evidence[selected];note(t(e[1])+'   /   '+t(e[3]))}
+ if(s.links.length)note(s.links.map(l=>l.split('~').map(x=>t(evidence[x][2])).join(' ↔ ')).join('   •   '))
+ button(t('Hint|मदद')+' '+s.hints+'/3',()=>{s.hints=Math.min(3,s.hints+1);save();render();note(book.hints[s.hints-1])},false,row)
+ }else if(screen==='order'){
+ shell('chief','Request authorization|अनुमति माँगें','Submit exactly two links. Corroborate the seal and vehicle separately. Clarify the sighting and hear the driver. An unsupported request costs 5 integrity and 10 accuracy.|सिर्फ़ दो कड़ियाँ दें। सील और वाहन की अलग-अलग पुष्टि करें। गवाह और चालक से बात करें। बिना सबूत 5 ईमानदारी और 10 सटीकता कटेंगे।')
+ book.suspects.forEach((v,i)=>button(v,()=>{if(s.links.length===book.proof.length&&i===book.answer&&book.required.every(x=>s.cards.includes(x))&&book.proof.every(p=>s.links.includes(edge(...p))))next()
+ else{s.integrity=Math.max(0,s.integrity-5);s.accuracy=Math.max(0,s.accuracy-10);save();render();note('Request refused. Reconsider the file.|अनुमति नहीं मिली। दोबारा जाँचें।')}}))
+ }
+ nav()
+}
+document.querySelector('#lang').onclick=()=>{hi=!hi;render()}
+document.querySelector('#home').onclick=()=>{selected='';go('home')}
+go('home')
+</script></html>

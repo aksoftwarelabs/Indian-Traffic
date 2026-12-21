@@ -1,0 +1,60 @@
+# Indian Cop • City of Secrets
+AK Software Labs | Field test 0.1 | Godot 4.8 | English and Hindi
+
+A small offline, third-person investigation set in Suryanagar. Play the first assignment, follow a courier’s missing motorcycle through the market and decide what Malik should authorize. After the review, use Radio to take a lost-property call. This is an early playable slice with original procedural art. The campaign, target running time and device performance are unverified.
+
+## Play
+
+1. Extract the distribution. In Godot 4.8, import the **project.godot** inside IndianCop and press Run Project. The same source can be tried with the Android editor. Allow time for the first font import. No plugins, internet or accounts are required by gameplay.
+2. Pick English or हिन्दी on the title screen, select a slot, and start a new game. Select Casual for the fewest evidence links. Starting a new game writes over the active slot. Autosaves restore at the station. An unfinished traffic assignment restarts.
+3. Walk straight through the station doorway to the desk. After the briefing turn around, head southeast and stand at the centre of the crossing. Release each road long enough for three vehicles. Check the ambulance indicator. The automatic clearance delay prevents the two streams from starting together.
+4. Go northeast and listen to Naina. Walk along the shopfronts, visit dispatch to the south and check the records terminal in the station. Revisit people after collecting new evidence. The map shows landmarks. Important objects have proximity prompts.
+5. Open Case file. Tap any card to read it, then another to add or remove a connection. Use the timeline for statements and times. Select only the required number of connections. Ask for authorization, serve it in person, then report to the desk. The final decision is yours. Forensic comparison is optional.
+6. After review, call up Radio. Inspect the found item, interview all three claimants and locate the one whose account matches both attributes.
+
+Touch uses a floating movement area in the lower left and right-hand drag to look. Menu swaps sides. Sprint and crouch are toggles. View switches perspective. Use the context button near a person or object. On desktop use WASD, mouse drag, Shift, C, Space, V, E, B, M and Escape. Traffic uses 1 east/west, 2 north/south and 0 all stop. In menus, click Back to return.
+
+## Included materials
+
+- docs/Design.md describes the district and 12-chapter story direction. docs/Technical.md describes system boundaries. docs/Backlog.md and docs/QA.md distinguish current evidence from future work.
+- NOTICE.txt and docs/Assets.md cover the assets. Keep the bundled font notices.
+- The distribution includes a sibling Builds directory with a Godot resource pack. Use Godot 4.8 with the command below. A PCK requires a compatible runtime. It cannot be installed as an APK.
+- The sibling History directory holds a Git bundle. Restore the development history in a fresh directory using the second command. The working source is already included.
+
+~~~sh
+godot --main-pack Builds/IndianCop.pck
+git clone History/IndianCop.bundle IndianCop-with-history
+~~~
+
+## Development
+
+From the project directory, run the following with Godot 4.8 and Python 3. The automated test uses its own slot. Keep actual user saves out of test directories.
+
+~~~sh
+bash tools/check.sh
+godot --headless --export-debug Android build/IndianCop-debug.apk
+~~~
+
+For the second command, install matching Android export templates. Configure JDK 17, Android platform tools, SDK platform 36, build tools 36.1.0 and a local debug keystore in Editor Settings. The Android preset uses prebuilt templates, arm64 and x86_64, landscape and no internet permission. Consult the [official Android export guide](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html) and [Android editor guide](https://docs.godotengine.org/en/stable/tutorials/editor/using_the_android_editor.html). The included Actions workflow is a candidate debug builder. It has not run on GitHub. Use a disposable device or profile and expect changing debug certificates between CI runs. Keep release keys separate.
+
+## Case variants
+
+~~~sh
+python3 tools/casepack.py data/shift.json --fork data/auction.json
+python3 tools/casepack.py data/auction.json
+godot -- --case=auction
+~~~
+
+Edit the copy before launching. Use a unique identifier and keep the en|hi string pairs. Each location holds x, z and display name. Each evidence entry holds local time, category with confidence, title and observation. Each action holds question, resulting evidence ID and all prerequisite IDs. The validator checks reachability and localization fields. Keep one Casual pair, two Realistic pairs and two additional Expert pairs. The current district adapter assumes the original site IDs, a motorcycle, a camera clue called film, a complaint called bike and a driver as the eventual subject. New types of case, new locations, cinematics and chapter sequencing require adapter work. The tool supports variants of this structure.
+
+## Offline browser case
+
+The separate HTML build is an illustrated adaptation of the main investigation using stills from this scene. Open the saved file in a JavaScript-capable browser. It has a single independent save if local storage is available, one simplified traffic decision, and two required links. It omits locomotion and the radio side case. To regenerate from the Godot project on a graphical desktop, use the following.
+
+~~~sh
+mkdir -p build/stills
+STILLS_DIR="$PWD/build/stills" godot --audio-driver Dummy --fixed-fps 30 --script tools/stills.gd
+python3 companion/pack.py build/stills build/IndianCop-Case17.html
+~~~
+
+The companion source contains placeholders until packed. Browser content is local. It embeds neither third-party scripts nor trackers.

@@ -1,0 +1,30 @@
+# Field test 0.1 • test record
+
+## Executed
+
+A clean archive of local gameplay commit 15cee42 was extracted into a separate directory on Linux. The editor reported Godot v4.8.stable.official.6b1d9928d. The full tools/check.sh command exited successfully with no errors or warnings in its output. All 188 checks here are automated assertions. They do not represent 188 manual test sessions.
+
+| Check | Observed result | Scope |
+| --- | --- | --- |
+| Python content validation | 10 reachable clues | All declared prerequisite references, bilingual pairs and proof endpoints checked for this pack |
+| GDScript regression | 100 passed, 0 failed | Three difficulties, link requirements, blanket-link rejection, order, custody, score, wrong report, hint cap, corrupted primary recovery, traffic and property generation |
+| Junction | 56 east/west and 50 north/south passages in each 120 s run | 30 and 60 simulation steps per second, straight lanes, alternating control, no overlap under test; additional pedestrian stop and restart |
+| Property generator | 500 seeds inside one regression check | One exact match per item, mismatch penalty and no duplicate reward |
+| Scene playthrough | 88 passed, 0 failed | Controller calls for two fingers and walking to the desk, collision, simulated button signals, traffic progress, interviews, footage, case closure, save and reload, property call and Hindi toggle. Later locations use direct placement to isolate interactions. |
+| PCK | Exported under Android preset and booted headlessly for eight frames with desktop Godot | Includes both JSON files and bundled fonts. No APK runtime verification. |
+| Render | 1280 × 720 Godot Compatibility on Mesa llvmpipe | Captured title, station, desk, junction, market, camera, board and Hindi screens. Rigid-part merging reduced observed junction draw calls from 1,424 to 426. Software renderer warned that V-Sync mode could not be changed. No mobile FPS claim. |
+| Browser case | Desktop WebKit GTK, scripted UI actions at landscape and portrait sizes | Observed language switch, rejected request, board and final review. Repeated the final flow at 390 × 780 with the relevant CCTV frame visible. Chromium executable was unavailable. The optional Playwright script is unverified. |
+
+## Reproduction and open risks
+
+- Use bash tools/check.sh from a clean project directory. For render inspection, run the following from the project root under a graphical desktop. A separate data directory avoids touching live saves.
+
+~~~sh
+mkdir -p build/frames build/temp-data
+XDG_DATA_HOME="$PWD/build/temp-data" CAPTURE_DIR="$PWD/build/frames" godot --audio-driver Dummy --fixed-fps 30 --script tests/capture.gd
+~~~
+
+- The first accelerated scene test quit with a WAV playback warning. Stopping effects and waiting for the dummy audio mixer to drain produced a clean exit. Long-session memory use remains unmeasured.
+- A first post-case save test rejected JSON numeric indices after reload. Normalizing bounded integral indices fixed the failure. Resume is in the playthrough suite.
+- The Android debug export was attempted and failed at setup. The local machine lacked Godot Android templates, Android platform-tools, configured JDK and debug keystore. The proposed Actions workflow has not been executed. GitHub rejected initial file creation with HTTP 403. No files were pushed.
+- No physical phone testing. Check notches, two-finger release, button reach, app suspension during autosave, heat and audio interruption. Perform independent walk-throughs and measure real completion time. Inspect boundary walls, vehicle proximity, clipping around pillars and line-of-sight for prompts. The current collision model is simplified. The custody scene uses a confirmation and a textual handover. The animation, detailed faces, road geometry, living pedestrians and soundscape need production passes.
