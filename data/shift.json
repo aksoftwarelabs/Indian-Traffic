@@ -25,7 +25,7 @@
  "complaint":"I left my bike at the rail to pick up Ma’s medicine. Both keys are here. They say it was towed. Why would anyone tow a bike from a marked bay?|माँ की दवा लेने गई थी। बाइक रेलिंग के पास थी। दोनों चाबियाँ मेरे पास हैं। लोग कहते हैं कोई उठा ले गया। सही पार्किंग से बाइक कौन उठाता है?",
  "intro":"14 MAY    /    06:40    /    SECTOR 17\nYour first shift. A dead signal. An ambulance with two minutes to spare.|14 मई    /    06:40    /    सेक्टर 17\nपहली ड्यूटी। बंद सिग्नल। एम्बुलेंस के पास सिर्फ़ दो मिनट।",
  "evidence":{
- "bike":["06:11","Complaint • Medium|शिकायत • मध्यम","Blue 618|नीली 618","Naina parked blue motorcycle SN-618. No tow consent. A silver moon is painted on the tank.|नैना की नीली बाइक SN-618। टंकी पर चाँदी का चाँद। ले जाने की अनुमति नहीं दी।"],
+ "bike":["06:11","Complaint • Medium|शिकायत • मध्यम","Blue 618|नीली 618","Naina parked blue motorcycle SN-618. No tow consent. A silver moon is painted on the tank. Warranty card • frame M-0837.|नैना की नीली बाइक SN-618। टंकी पर चाँदी का चाँद। ले जाने की अनुमति नहीं दी। वारंटी कार्ड • फ्रेम M-0837।"],
  "seal":["06:14","Physical • High|वस्तु • ठोस","Broken seal|टूटी सील","A fresh orange seal caught in the parking rail reads Y-41. The broken end is triangular.|रेलिंग में फँसी नारंगी सील पर Y-41 है। टूटा किनारा तिकोना है।"],
  "rumour":["06:15","Witness • Low|गवाह • कम","Red jacket|लाल जैकेट","Iqbal thinks Ravi rode the motorcycle away. He recognised a red jacket through steam.|इकबाल को लगा रवि बाइक चला कर ले गया। भाप में लाल जैकेट दिखी थी।"],
  "film":["06:15","Camera • High|कैमरा • ठोस","Camera 03|कैमरा 03","A blue tank with a silver moon is strapped to flatbed T-9. A red jacket hangs from its mirror. No rider.|चाँद वाली नीली बाइक T-9 पर बँधी है। शीशे पर लाल जैकेट टँगी है। बाइक पर कोई नहीं है।"],
@@ -33,17 +33,56 @@
  "log":["06:18","Dispatch • High|रजिस्टर • ठोस","Yard copy|यार्ड की प्रति","Dev signed for seal Y-41. The matching triangular stub is stapled here. No tow was assigned today.|देव ने Y-41 ली। तिकोना टुकड़ा रजिस्टर पर लगा है। आज कोई गाड़ी उठाने का आदेश नहीं था।"],
  "roster":["06:00","Vehicle • High|वाहन • ठोस","T-9 register|T-9 रजिस्टर","Only Dev signed out flatbed T-9. Rekha checked the vehicle back in at 06:22.|सिर्फ़ देव ने T-9 ली। रेखा ने 06:22 पर वापसी दर्ज की।"],
  "alibi":["06:15","Clinic • High|क्लिनिक • ठोस","Clinic entry|क्लिनिक की एंट्री","The clinic’s continuous feed shows Ravi delivering oxygen across town from 06:10 to 06:20.|क्लिनिक की रिकॉर्डिंग में रवि 06:10 से 06:20 तक शहर के दूसरे छोर पर ऑक्सीजन दे रहा है।"],
- "denial":["06:22","Statement • Low|बयान • कम","Dev’s account|देव का बयान","Dev says T-9 never left the yard. He denies touching a seal.|देव के मुताबिक T-9 यार्ड से बाहर नहीं गई। उसने सील छूने से भी इनकार किया।"],
+ "denial":["06:22","Statement • Low|बयान • कम","Dev’s account|देव का बयान","Dev says T-9 never left the yard. He denies signing for a seal.|देव के मुताबिक T-9 यार्ड से बाहर नहीं गई। उसने सील लेने के दस्तख़त से भी इनकार किया।"],
  "lab":["06:33","Lab • High|लैब • ठोस","Fracture match|टुकड़ों का मिलान","The rail fragment fits the yard stub. Both bear the same batch mark.|रेलिंग और रजिस्टर वाले टुकड़े जुड़ते हैं। एक ही बैच का निशान है।"]
  },
  "actions":{
  "stand":[["Examine the rail|रेलिंग जाँचें","seal",[]]],
- "tea":[["What did you actually see?|आपने क्या देखा था?","rumour",[]],["Show the footage and ask again|वीडियो दिखाकर दोबारा पूछें","amend",["rumour","film"]]],
+ "tea":[["What did you actually see?|आपने क्या देखा था?","rumour",[]],["Show evidence and ask again|सबूत दिखाकर दोबारा पूछें","amend",["rumour","film"]]],
  "camera":[["Review 06:14–06:16|06:14–06:16 देखें","film",[]]],
  "clerk":[["Who issued a tow order?|गाड़ी उठाने का आदेश किसने दिया?","log",[]],["Check the driver of T-9|T-9 का चालक जाँचें","roster",["film"]]],
  "driver":[["Where was your truck?|आपका ट्रक कहाँ था?","denial",[]]],
  "terminal":[["Verify Ravi’s alibi|रवि का बयान जाँचें","alibi",["rumour"]],["Request a fracture comparison|टुकड़ों की जाँच करवाएँ","lab",["seal","log"]]]
  },
+ "recovery":{
+ "correct":1,
+ "plates":["SN 681","SN 618","SN 618"],
+ "frames":["M-0876","M-0837","M-0873"],
+ "colours":["105d9e","105d9e","214f91"],
+ "marks":[true,true,false]
+ },
+ "interviews":{
+  "tea": {
+    "original": "rumour",
+    "accept": [
+      "film",
+      "alibi"
+    ],
+    "claim": "“I recognised Ravi by his red jacket. He rode straight past my stall.”|“लाल जैकेट से रवि को पहचाना। मेरी दुकान के सामने से बाइक चलाकर निकला।”",
+    "prompt": "Which exhibit challenges what Iqbal says he saw?|इकबाल ने जो देखा उसके खिलाफ़ कौन सा सबूत है?",
+    "responses": {
+      "film": "‘Stop there. That sleeve is hanging from the mirror. I thought it was an arm. I heard the loader shout forty-one.’|‘वहीं रोकिए। आस्तीन शीशे से लटक रही है। मुझे हाथ लगा। लोडर ने इकतालीस पुकारा था।’",
+      "alibi": "‘He was at the clinic? Then I only saw a jacket. I heard the loader call forty-one. Please correct my statement.’|‘वो क्लिनिक में था? तब मैंने बस जैकेट देखी। लोडर ने इकतालीस कहा था। मेरा बयान ठीक कर दीजिए।’"
+    },
+    "other": "‘I can’t see what that tells us about the rider. The steam was in the way. Show me something from that minute.’|‘इससे सवार का क्या पता लगता है? बीच में भाप थी। उसी मिनट का कुछ दिखाइए।’"
+  },
+  "driver": {
+    "original": "denial",
+    "accept": [
+      "film",
+      "roster",
+      "log"
+    ],
+    "claim": "“T-9 stayed in the yard all morning. I never signed for a seal.”|“T-9 पूरी सुबह यार्ड में था। मैंने कोई सील नहीं ली।”",
+    "prompt": "Present a record that contradicts a specific part of Dev’s account.|देव के बयान की किसी एक बात से टकराने वाला रिकॉर्ड चुनें।",
+    "responses": {
+      "film": "‘Yes, that’s T-9. I moved the bike. They told me it was a bank recovery. Ask who printed the slip before the shift.’|‘हाँ, वो T-9 है। बाइक मैंने उठाई। बैंक की रिकवरी बताई थी। पूछो ड्यूटी से पहले पर्ची किसने छापी।’",
+      "roster": "‘That’s my signature. I drove out at six. They promised to clear my father’s loan if I skipped the desk.’|‘दस्तख़त मेरे हैं। छह बजे निकला था। बोले, डेस्क पर मत जाना, पिता का कर्ज़ माफ़ हो जाएगा।’",
+      "log": "‘I did sign for Y-41. The order came folded inside the envelope. Check under the seat before you blame the clerk.’|‘Y-41 के लिए मैंने दस्तख़त किए। आदेश लिफ़ाफ़े में मिला। क्लर्क को दोष देने से पहले सीट के नीचे देखना।’"
+    },
+    "other": "‘That doesn’t show my truck leaving or my signature. What exactly are you asking me to explain?’|‘इसमें न मेरा ट्रक निकलता दिखता है, न मेरे दस्तख़त। आप मुझसे किस बात का जवाब चाहते हैं?’"
+  }
+},
  "suspects":["Dev|देव","Ravi|रवि","Rekha|रेखा"],
  "answer":0,
  "required":["amend","denial"],
@@ -52,6 +91,6 @@
  "casual":[["film","roster"]],
  "findings":["A rider in red took it|लाल जैकेट वाला चला कर गया","An unauthorized flatbed pickup|बिना आदेश ट्रक पर ले गए","A voluntary handover|मर्ज़ी से बाइक सौंपी गई"],
  "finding":1,
- "twist":"Review accepted. Naina has her bike back. Inside the seat is a dispatch slip for eleven more bikes. It carries Malik’s badge number. It was printed yesterday.|रिपोर्ट मंज़ूर। नैना को बाइक मिल गई। सीट के नीचे ग्यारह और बाइकों की पर्ची है। उस पर मलिक का बैज नंबर है। पर्ची कल छपी थी।",
+ "twist":"Review accepted. Naina has her bike back. Malik reads the slip you recovered. “My badge. Eleven more bikes. But I was on leave yesterday.”|रिपोर्ट मंज़ूर। नैना को बाइक मिल गई। मलिक ने बरामद पर्ची पढ़ी। “मेरा बैज। ग्यारह और बाइक। लेकिन कल तो मैं छुट्टी पर थी।”",
  "hints":["Walk the market frontage, then cross south to the yard. Hear both sides.|बाज़ार की दुकानों से दक्षिण के यार्ड तक जाएँ। दोनों पक्षों को सुनें।","Check the rail, the pharmacy camera and the yard paperwork. Show the film to the tea seller.|रेलिंग, कैमरा और यार्ड की फ़ाइल देखें। चायवाले को वीडियो दिखाएँ।","Compare the two seal records and the truck in the film with the vehicle register. Ask the driver. On Expert, check the alibi at the station and contradict both statements.|दोनों सील और वीडियो के ट्रक का रजिस्टर से मिलान करें। चालक से पूछें। कठिन स्तर पर थाने में रवि की जाँच कर दोनों बयानों का खंडन करें।"]
 }

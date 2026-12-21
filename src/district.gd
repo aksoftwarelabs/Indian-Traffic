@@ -6,6 +6,8 @@ const BRICK="a55339"
 const PANE="385465"
 var actors={}
 var lights=[]
+var heads=[]
+var signal_phase=-3
 var lamp
 var sky
 var stroll=[]
@@ -272,6 +274,29 @@ func streetlight(x,z,signal_head=true):
 	link(Vector3(x,6,z),Vector3(x-sign(x)*2,6.3,z),.11,INK)
 	block(Vector3(x-sign(x)*2,6.27,z),Vector3(.81,.145,.37),"dad1aa")
 	if signal_head:
-		block(Vector3(x,3.54,z),Vector3(.61,1.67,.48),"1c272e")
+		var axis=0 if x*z<0 else 1
+		var box=group(world,Vector3(x,3.54,z))
+		box.rotation.y=PI/2*sign(x) if axis==0 else 0 if z>0 else PI
+		piece(box,"b",Vector3.ZERO,Vector3(.61,1.67,.48),"1c272e")
+		var lenses=[]
 		for i in 3:
-			piece(world,"o",Vector3(x,4.05-i*.51,z),Vector3(.39,.39,.57),["6b3833","846a38","34594c"][i])
+			var point=Vector3(0,.51-i*.51,.239)
+			piece(box,"b",point+Vector3(0,.212,.131),Vector3(.487,.041,.284),"172229")
+			piece(box,"o",point,Vector3(.39,.39,.147),"21282c")
+			var bulb=box.get_child(box.get_child_count()-1)
+			var colour=["fc392d","ffb92b","31ed8b"][i]
+			var bright=mat(colour)
+			bright.emission_enabled=true
+			bright.emission=Color(colour)
+			bright.emission_energy_multiplier=2
+			lenses.append([bulb,bright])
+		heads.append([axis,lenses])
+func signals(active,manual):
+	var phase=-2 if manual else active
+	if phase==signal_phase:return
+	signal_phase=phase
+	for head in heads:
+		var lit=-1 if manual else 2 if active==head[0] else 0
+		for i in 3:
+			var pair=head[1][i]
+			pair[0].material_override=pair[1] if i==lit else mat("21282c")

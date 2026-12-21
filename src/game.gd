@@ -10,6 +10,8 @@ const FAINT="adc1c8"
 const INK="0a171f"
 const PANEL="132630"
 const GREEN="75dfc6"
+var yard=preload("res://src/yard.gd").new()
+var exhibits=preload("res://src/exhibits.gd").new()
 var file=Case.new()
 var district
 var truck
@@ -21,11 +23,19 @@ var regular=FontVariation.new()
 var bold=FontVariation.new()
 var player=CharacterBody3D.new()
 var avatar
+var portrait_fill=OmniLight3D.new()
 var cam=Camera3D.new()
 var ui=Control.new()
 var page=""
 var hindi=false
 var slot=1
+var special=false
+var marker=""
+var sensitivity=1.0
+var sprint_button
+var crouch_button
+var prefs_path="user://controls.cfg"
+var nav=preload("res://src/field.gd").new()
 var quality=1
 var yaw=0.0
 var pitch=-.24
@@ -58,6 +68,7 @@ func _ready():
 			var pack=arg.trim_prefix("--case=")
 			if pack.is_valid_identifier() and FileAccess.file_exists("res://data/"+pack+".json"):
 				file=Case.new("res://data/"+pack+".json")
+	nav.load_prefs(self)
 	Engine.max_fps=fps_limit
 	regular.base_font=preload("res://fonts/NotoSans-Regular.ttf")
 	bold.base_font=preload("res://fonts/BarlowCondensed_700Bold.ttf")
@@ -66,7 +77,9 @@ func _ready():
 	add_child(sound)
 	district=District.new(self)
 	district.build(file.book)
+	district.lamp.shadow_enabled=quality==1
 	file.book.places.merge(District.SITES)
+	if file.book.has("recovery"):yard.create(self)
 	truck=district.recovery_truck(self)
 	motorcycle=district.bike(self)
 	truck.visible=false
@@ -81,6 +94,11 @@ func _ready():
 	player.add_child(collision)
 	avatar=district.person(player,Vector3.ZERO,"c4a26e",true)
 	add_child(cam)
+	add_child(portrait_fill)
+	portrait_fill.light_color=Color("ffe9d5")
+	portrait_fill.omni_range=2.5
+	portrait_fill.light_energy=.75
+	portrait_fill.visible=false
 	cam.fov=63
 	cam.near=.075
 	for i in traffic.cars.size():
@@ -104,6 +122,7 @@ func t(s):
 	var bits=s.split("|")
 	return bits[1] if hindi and bits.size()>1 else bits[0]
 func path():
+	if special:return "user://%s_inquiry_%d.json"%[file.book.id.validate_filename(),slot]
 	return "user://%s_%d.json"%[file.book.id.validate_filename(),slot]
 func checkpoint():
 	last_error=""
@@ -111,6 +130,7 @@ func checkpoint():
 		last_error=t("Save failed|सेव नहीं हुआ")
 		push_error(last_error)
 func spawn():
+	marker=""
 	cam.fov=60
 	avatar.visible=true
 	crouch=false
@@ -126,8 +146,15 @@ func spawn():
 	duty=false
 	traffic.reset(false)
 func on_story():
-	return file.s.phase==6 and not post_case() and not file.s.season.is_empty()
+	return file.s.phase==6 and not post_case() and not file.relief.active(file.s) and not file.s.season.is_empty()
+func route():
+	if marker!="" and marker in file.book.places:return marker
+	return target()
 func target():
+	if yard.active(self):return yard.KEY
+	if file.relief.active(file.s):
+		var remaining=file.relief.pending(file.s.relief)
+		return remaining[0] if not remaining.is_empty() else ""
 	if on_story():
 		var todo=file.season.pending(file.s)
 		return todo[0] if not todo.is_empty() else ""
@@ -141,13 +168,14 @@ func loc(id):
 	return Vector3(a[0],0,a[1])
 func nearest():
 	var pool=file.book.places.keys() if file.s.phase==3 else [target()]
+	if file.relief.active(file.s):pool=file.relief.pending(file.s.relief)
 	if on_story():pool=file.season.pending(file.s)
 	if post_case() and file.s.property.examined:pool=property_case.data.people
 	var best=""
 	var distance=3.18
 	for id in pool:
 		if id=="":continue
-		if file.s.phase==3 and (id in ["cross","owner"] or id in District.SITES):continue
+		if file.s.phase==3 and (id in ["cross","owner",yard.KEY] or id in District.SITES):continue
 		var d=player.position.distance_to(loc(id))
 		if d<distance and (id!="cross" or d<1.19):
 			distance=d
@@ -203,7 +231,13 @@ func btn(words,x,y,w,h,fn,primary=false,sz=21,parent=null):
 	b.pressed.connect(fn)
 	return put(b,x,y,w,h,parent)
 func clear(next):
+	if page=="recovery":
+		cam.fov=60
+		yard.refresh(self)
+		camera_follow()
+	if page in ["seal","lab","cctv"]:exhibits.close(self)
 	if page=="interview":
+		portrait_fill.visible=false
 		cam.fov=60
 		camera_follow()
 	if page=="cctv":
@@ -230,6 +264,8 @@ func sheet(title,subtitle,back):
 	label(title,126,111,903,67,47,WHITE,true)
 	btn("Back|वापस",1030,88,124,58,back)
 func menu():
+	special=false
+	for model in yard.bikes:model.visible=false
 	district.weather(0)
 	clear("menu")
 	playing=false
@@ -256,9 +292,25 @@ func menu():
 	btn("New game|नई शुरुआत",60,463,404,62,new_screen,not FileAccess.file_exists(path()))
 	btn(t("Save slot  |सेव स्लॉट  ")+str(slot),60,540,195,57,cycle_slot)
 	btn("हिन्दी|English",269,540,195,57,toggle_lang)
-	label("OFFLINE     /     FIELD TEST    0.2",61,630,395,42,19,FAINT,true)
+	btn("Investigation only|सिर्फ़ जाँच",60,610,404,58,quick_screen)
+	label("OFFLINE     /     FIELD TEST    0.3",61,673,395,32,16,FAINT,true)
+func quick_screen():
+	special=true
+	sheet("Investigation only|सिर्फ़ जाँच","17-A    /    "+t("INDEPENDENT SAVE|अलग सेव")+"   "+str(slot),menu)
+	label("Meet Naina at the market and work the motorcycle case on Realistic. This skips the briefing and traffic duty. No traffic XP. Starting again replaces this separate case slot.|बाज़ार में नैना से मिलें और यथार्थ स्तर पर बाइक का केस जाँचें। ब्रीफ़िंग और ट्रैफ़िक ड्यूटी छोड़ेंगे। ट्रैफ़िक XP नहीं मिलेगा। दोबारा शुरू करने पर सिर्फ़ यह अलग सेव बदलेगा।",127,193,974,212,24)
+	if Case.new().restore(path()):btn("Resume inquiry|जाँच जारी रखें",129,426,660,78,resume_save,true)
+	btn("Start inquiry|जाँच शुरू करें",129,518,660,78,quick_start,not FileAccess.file_exists(path()))
+func quick_start():
+	special=true
+	file.reset(1)
+	file.s.phase=2
+	spawn()
+	player.position=Vector3(11,.01,-6.85)
+	checkpoint()
+	hud()
 func toggle_lang():
 	hindi=not hindi
+	nav.save_prefs(self)
 	menu()
 func cycle_slot():
 	slot=slot%3+1
@@ -288,6 +340,7 @@ func start(level):
 	sound.play("radio")
 func hud():
 	clear("play")
+	yard.refresh(self)
 	playing=true
 	district.actors.driver.visible=file.s.phase<5
 	panel(25,24,559,97,"0a1923e8")
@@ -298,7 +351,11 @@ func hud():
 	minimap.game=self
 	put(minimap,1084,22,166,166)
 	btn("Map|नक्शा",1084,192,166,49,citymap)
-	if file.s.phase==6:
+	if file.relief.active(file.s):
+		btn("Radio • 17-C|रेडियो • 17-C",610,24,158,56,file.relief.screen.bind(self),true,18)
+	elif file.s.phase==6 and special:
+		btn("Radio • 17-C|रेडियो • 17-C",610,24,158,56,file.relief.screen.bind(self),true,18)
+	elif file.s.phase==6:
 		btn("Radio|रेडियो",610,24,158,56,incident,post_case())
 		if not post_case():
 			var caption="Chapter 2|अध्याय 2" if not on_story() else "Story • %02d|कहानी • %02d"
@@ -318,8 +375,8 @@ func hud():
 	knob=panel(115,517,70,70,"f9efce91",35)
 	label("MOVE|चलें",ring.position.x+44,641,90,40,17,WHITE,true,true)
 	btn("View|दृश्य",1119,613,119,61,view)
-	btn("Rise|उठें" if crouch else "Crouch|झुकें",976,613,132,61,toggle_crouch)
-	btn("Walk|चलें" if sprint else "Sprint|दौड़ें",834,613,130,61,toggle_sprint)
+	crouch_button=btn("Rise|उठें" if crouch else "Crouch|झुकें",976,613,132,61,toggle_crouch)
+	sprint_button=btn("Walk|चलें" if sprint else "Sprint|दौड़ें",834,613,130,61,toggle_sprint)
 	btn("Jump|कूदें",1119,534,119,61,jump)
 	action=btn("",853,448,384,72,interact,true)
 	if side<0:
@@ -329,7 +386,9 @@ func hud():
 func refresh():
 	var id=target()
 	var text=t(file.book.stages[file.s.phase][1])
-	if post_case():
+	if file.relief.active(file.s):
+		text="17-C   •   "+(t(file.book.places[id][2]) if id!="" else t("Open radio to review|रेडियो खोलकर जाँचें"))
+	elif post_case():
 		text=t("Interview all three claimants • Radio|तीनों से मिलें • रेडियो") if id=="" else t("Inspect item|सामान जाँचें")+"   /   "+t(file.book.places[id][2])
 	elif on_story():
 		text=t(file.book.places[id][2]) if id!="" else t("Open Story to review findings|नतीजे देखने के लिए कहानी खोलें")
@@ -337,6 +396,12 @@ func refresh():
 	elif file.s.phase==3:
 		if id!="":text=t(file.book.places[id][2])
 		elif (file.s.difficulty==0 or file.s.hints>=2) and file.missing().is_empty():text=t("Case file • Connect evidence and request order|केस फ़ाइल • कड़ियाँ जोड़कर अनुमति लें")
+	if file.s.phase==3 and marker=="" and id=="driver" and "denial" in file.s.cards and file.needs_reply():text=t("Revisit Dev • Challenge his statement|देव से दोबारा पूछताछ करें")
+	if yard.active(self):text=t("Inspect the seized bikes at dispatch|डिस्पैच पर ज़ब्त बाइक जाँचें")
+	if marker!="" and player.position.distance_to(loc(marker))<2.7:marker=""
+	if marker!="":
+		id=marker
+		text=t("Pin  /  |निशान  /  ")+t(file.book.places[id][2])
 	if id!="":text+="   •   %d m"%roundi(player.position.distance_to(loc(id)))
 	stage_label.text=text
 	minimap.queue_redraw()
@@ -349,14 +414,17 @@ func refresh():
 	if key!="":action.text=t(file.book.places[key][2])+"   ›"
 func view():
 	first=not first
+func update_motion_labels():
+	sprint_button.text=t("Walk|चलें" if sprint else "Sprint|दौड़ें")
+	crouch_button.text=t("Rise|उठें" if crouch else "Crouch|झुकें")
 func toggle_sprint():
 	sprint=not sprint
 	crouch=false
-	hud()
+	update_motion_labels()
 func toggle_crouch():
 	crouch=not crouch
 	sprint=false
-	hud()
+	update_motion_labels()
 func jump():
 	if player.is_on_floor() and not crouch:player.velocity.y=4.4
 func citymap():
@@ -365,8 +433,10 @@ func citymap():
 	m.game=self
 	m.large=true
 	put(m,133,183,449,449)
-	label("NW    Station and records\nNE     Market and pharmacy\nSE      Dispatch yard\nSW    Clinic|उत्तर-पश्चिम    थाना और रिकॉर्ड\nउत्तर-पूर्व    बाज़ार और दवाखाना\nदक्षिण-पूर्व    यार्ड\nदक्षिण-पश्चिम    क्लिनिक",631,209,512,218,25)
-	label("Gold marks your destination. The arrow points where you are looking. Drag on the right to turn.|सुनहरा निशान मंज़िल है। तीर नज़र की दिशा दिखाता है। घूमने के लिए दाईं तरफ़ खींचें।",632,431,489,176,21,GOLD)
+	nav.locations(self)
+func set_route(id):
+	marker=id
+	hud()
 func pause_game():
 	sheet(t(file.season.rank(file.s))+t(" Arjun Rana| अर्जुन राणा"),"CAREER    /    "+t(profiles[file.s.difficulty]),hud)
 	label(stats(),128,179,967,93,23)
@@ -376,22 +446,28 @@ func pause_game():
 	btn("30 / 60 FPS   •   "+str(fps_limit),126,385,304,65,cycle_fps)
 	btn(t("Shadows|छाया")+"   "+str(quality),455,385,309,65,toggle_quality)
 	btn("Swap controls|कंट्रोल बदलें",786,385,314,65,swap)
-	label("Left pad to move. Drag opposite side to look. Keyboard: WASD, drag, Shift, Space, C, V, E, B, M, Esc. Traffic: 1, 2, 0.\nSaves resume at the station. Unfinished traffic restarts.|पैड से चलें। दूसरी ओर खींचकर घूमें। सेव खोलने पर थाने से शुरू करेंगे। अधूरी ट्रैफ़िक ड्यूटी फिर करनी होगी।",128,468,984,158,20,FAINT)
+	btn(t("Look speed|कैमरा गति")+"   "+str(sensitivity)+"×",127,471,322,66,nav.speed.bind(self))
+	btn("Case diary|केस डायरी",469,471,285,66,nav.diary.bind(self))
+	label("Left pad to move. Drag opposite side to look. Keyboard: WASD, drag, Shift, Space, C, V, E, B, M, Esc. Traffic: 1, 2, 0.\nSaves resume at the station. Unfinished traffic restarts.|पैड से चलें। दूसरी ओर खींचकर घूमें। सेव खोलने पर थाने से शुरू करेंगे। अधूरी ट्रैफ़िक ड्यूटी फिर करनी होगी।",128,545,984,102,17,FAINT)
 func stats():
 	var s=file.s
 	return t("Trust %d     •     Integrity %d     •     Accuracy %d     •     XP %d\nTraffic %d/100      /      Hints %d      /      Revisions %d|भरोसा %d     •     ईमानदारी %d     •     सटीकता %d     •     XP %d\nट्रैफ़िक %d/100      /      मदद %d      /      संशोधन %d")%[s.trust,s.integrity,s.accuracy,s.xp,s.traffic,s.season.get("hints",s.hints),s.faults]
 func switch_in_game():
 	hindi=not hindi
+	nav.save_prefs(self)
 	pause_game()
 func swap():
 	side=-side
+	nav.save_prefs(self)
 	pause_game()
 func cycle_fps():
 	fps_limit=90-fps_limit
+	nav.save_prefs(self)
 	Engine.max_fps=fps_limit
 	pause_game()
 func toggle_quality():
 	quality=1-quality
+	nav.save_prefs(self)
 	district.lamp.shadow_enabled=quality==1
 	pause_game()
 func exit_game():
@@ -407,6 +483,14 @@ func interact():
 	var key=nearest()
 	if key=="":return
 	sound.play("radio")
+	if file.relief.active(file.s):
+		if file.relief.visit(file.s.relief,key):
+			checkpoint()
+			file.relief.screen(self)
+		return
+	if key==yard.KEY:
+		yard.inspect(self)
+		return
 	if post_case():
 		property_case.visit(file.s.property,key)
 		checkpoint()
@@ -447,6 +531,8 @@ func portrait(key,line):
 	npc.rotation.y=(PI if front==1 else 0)+.16
 	var eye=npc.position+Vector3.UP*1.57*npc.scale.y
 	cam.position=eye+Vector3(.19*front,-.034,1.84*front)
+	portrait_fill.position=eye+Vector3(-.61*front,.44,.89*front)
+	portrait_fill.visible=true
 	cam.fov=37
 	cam.look_at(eye+Vector3(.055*front,-.236,0))
 	panel(-900,-850,3400,883,"051119e8",0)
@@ -467,7 +553,7 @@ func order(axis):
 func serve():
 	file.serve()
 	district.actors.driver.visible=false
-	message("Custody recorded|हिरासत दर्ज","Dev hands over the yard key. A recovery team finds the motorcycle under a tarpaulin. Return to the duty desk.|देव ने यार्ड की चाबी दे दी। टीम को तिरपाल के नीचे बाइक मिली। थाने लौटें।",hud)
+	message("Custody recorded|हिरासत दर्ज","Dev hands over the yard key. Compare the three bikes by the yard shutter with Naina’s warranty.|देव ने यार्ड की चाबी दे दी। शटर के पास तीन बाइक नैना की वारंटी से मिलाएँ।",hud)
 func finish(i):
 	if file.submit(i):
 		message("11 more|ग्यारह और",t(file.book.twist)+"\n\n"+stats(),hud,"Continue patrol|गश्त जारी रखें")
@@ -480,38 +566,50 @@ func question(key):
 			var prefix="✓   " if a[1] in file.s.cards else ""
 			btn(prefix+t(a[0]),125,218+j*96,964,74,record.bind(key,a[1]))
 			j+=1
+	if key=="driver" and "denial" in file.s.cards and file.book.has("interviews") and file.s.reply=="":
+		btn("Challenge the statement|बयान पर सवाल करें",125,218+j*96,964,74,present.bind("driver"),true)
 	if j<file.book.actions.get(key,[]).size():
 		label("Return when you have more evidence.|और सबूत मिलने पर वापस आएँ।",128,507,910,89,22,FAINT)
+func present(key):
+	var q=file.book.interviews[key]
+	sheet(file.book.places[key][2],"17-A    /    "+t("PRESENT EVIDENCE|सबूत दिखाएँ"),question.bind(key))
+	label(q.claim,126,182,990,86,22)
+	label(q.prompt,126,271,990,68,20,GOLD)
+	var j=0
+	for id in file.s.cards:
+		if id==q.original:continue
+		var row=file.book.evidence[id]
+		btn(t(row[2]),126+j%3*337,355+int(j/3)*91,319,73,confront.bind(key,id),false,19)
+		j+=1
+func confront(key,id):
+	var q=file.book.interviews[key]
+	var ok=file.challenge(key,id)
+	portrait(key,q.responses.get(id,q.other))
+	if ok:btn("Record correction|सुधार दर्ज करें",67,608,490,71,confirm_statement.bind(key,id),true)
+	else:btn("Review evidence|सबूत देखें",67,608,490,71,present.bind(key))
+func confirm_statement(key,id):
+	if not file.challenge(key,id):return
+	if key=="tea":record_verified("tea","amend")
+	else:
+		file.revise(id)
+		message("Amended statement|संशोधित बयान",file.book.interviews.driver.responses[id],question.bind("driver"),"Return to questions|वापस जाएँ")
 func record(key,id):
-	if id!="film":file.take(key,id)
+	if file.book.has("interviews") and id not in file.s.cards:
+		match id:
+			"seal":exhibits.inspect(self);return
+			"film":exhibits.footage(self);return
+			"lab":exhibits.compare(self);return
+			"amend":present("tea");return
+	record_verified(key,id)
+func record_verified(key,id):
+	file.take(key,id)
 	var e=file.book.evidence[id]
-	if id=="film":
-		playback(0)
-	else:message(e[2],e[0]+"    /    "+t(e[1])+"\n\n"+t(e[3]),question.bind(key),"Return to questions|वापस जाएँ")
+	message(e[2],e[0]+"    /    "+t(e[1])+"\n\n"+t(e[3]),question.bind(key),"Return to questions|वापस जाएँ")
 func playback(i):
-	if i==1:file.take("camera","film")
-	clear("cctv")
-	avatar.visible=false
-	for c in traffic.cars:c.model.visible=false
-	for npc in district.actors.values():npc.visible=false
-	for row in district.stroll:row[0].visible=false
-	truck.visible=i>0
-	truck.position=Vector3([16,16,9][i],0,-3.85)
-	truck.rotation.y=PI/2
-	motorcycle.position=Vector3(16,0,-8.61) if i==0 else truck.position+Vector3(.75,.895,0)
-	motorcycle.rotation.y=PI/2
-	motorcycle.visible=true
-	cam.position=Vector3(22.5,4.56,-10.3)
-	cam.look_at(Vector3(15,.73,-5.63))
-	panel(-900,-900,3200,978,"04111af9",0)
-	panel(-900,518,3200,1200,"04111af9",0)
-	label("CAM 03    /    06:%s    •    SECTOR 17"%["14","15","16"][i],66,12,846,53,26,WHITE,true)
-	btn("Back|वापस",1059,12,161,54,question.bind("camera"))
-	var frames=["A blue motorcycle rests against the rail. The tank has a silver moon.|रेलिंग के पास नीली बाइक है। टंकी पर चाँदी का चाँद है।",file.book.evidence.film[3],"The truck heads west toward the junction. The parking rail springs back into view.|ट्रक चौराहे की ओर मुड़ा। पार्किंग रेलिंग फिर दिख रही है।"]
-	label(frames[i],70,531,1120,75,22)
-	for j in 3:btn("06:%s"%["14","15","16"][j],69+j*259,621,227,67,playback.bind(j),i==j)
-	btn("Case file|केस फ़ाइल",914,621,291,67,notebook)
+	exhibits.footage(self)
+	exhibits.scrub([0,5,10][i],self)
 func notebook():
+	if file.relief.active(file.s):file.relief.screen(self);return
 	if on_story():
 		file.season.open(self)
 		return
@@ -522,6 +620,7 @@ func notebook():
 	label(t(file.book.complaint)+"\n\n"+t(file.book.stages[file.s.phase][1]),128,175,973,207,23)
 	btn(t("Evidence board|सबूत")+"   /   "+str(file.s.cards.size()),128,400,332,70,board.bind(""),true)
 	btn("Timeline|समय क्रम",476,400,244,70,timeline)
+	btn("Case diary|केस डायरी",128,588,264,58,nav.diary.bind(self))
 	if file.s.phase==3:
 		btn("Request order|अनुमति माँगें",737,400,370,70,theory)
 		btn(t("Hint|मदद")+"    %d / 3"%file.s.hints,128,501,264,68,hint)
@@ -531,6 +630,7 @@ func hint():
 	message("Field guidance|सुझाव",file.hint(),notebook)
 func timeline():
 	sheet("Timeline|समय क्रम","CASE    /    17-A",notebook)
+	if file.s.reply!="":btn("Driver’s reply|चालक का जवाब",651,100,344,68,message.bind("Amended statement|संशोधित बयान",file.book.interviews.driver.responses[file.s.reply],timeline))
 	var ids=file.s.cards.duplicate()
 	ids.sort_custom(func(a,b):return file.book.evidence[a][0]<file.book.evidence[b][0])
 	for i in ids.size():
@@ -556,6 +656,8 @@ func board(selected=""):
 		var e=file.book.evidence[selected]
 		label(e[1],127,433,930,41,20,GOLD)
 		label(e[3],127,479,977,114,22)
+	if selected=="seal" and file.s.phase==3:btn("Inspect again|फिर जाँचें",779,586,336,62,exhibits.inspect.bind(self))
+	if selected=="film":btn("Replay CCTV|फिर देखें",779,586,336,62,exhibits.footage.bind(self))
 func choose(a,b):
 	if a=="" or file.s.phase!=3:board(b)
 	else:
@@ -567,6 +669,9 @@ func theory():
 	for i in file.book.suspects.size():btn(file.book.suspects[i],127+i*329,388,310,69,request.bind(i))
 	label(t("Submit exactly %d links. Your board has %d. Remove extra links first.|ठीक %d कड़ियाँ दें। अभी %d हैं। अतिरिक्त कड़ियाँ हटाएँ।")%[[1,2,4][file.s.difficulty],file.s.links.size()],127,502,946,83,21,FAINT)
 func request(i):
+	if file.needs_reply():
+		message("Record the driver’s reply|चालक का जवाब लें","Go back to the driver. Present a record that contradicts his statement and record his response.|चालक के पास लौटें। उसके बयान से टकराने वाला रिकॉर्ड दिखाकर जवाब दर्ज करें।",notebook)
+		return
 	if file.s.links.size()!=[1,2,4][file.s.difficulty]:
 		message("Review the board|कड़ियाँ जाँचें","Check the number of links first. No request sent.|पहले कड़ियाँ गिनें। अभी आवेदन नहीं भेजा।",notebook)
 		return
@@ -594,9 +699,12 @@ func touch(id,pos,down):
 func drag(id,pos,delta):
 	if id==stick_id:joy=((pos-origin)/73).limit_length()
 	elif id==look_id:
-		yaw-=delta.x*.005
-		pitch=clampf(pitch-delta.y*.004,-.93,.42)
+		yaw-=delta.x*.005*sensitivity
+		pitch=clampf(pitch-delta.y*.004*sensitivity,-.93,.42)
 func _input(e):
+	if page=="seal" and ((e is InputEventScreenDrag) or (e is InputEventMouseMotion and e.device!=-1 and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))):
+		exhibits.flip_goal+=e.relative.x*.014
+		exhibits.angle=exhibits.flip_goal
 	if page!="play":return
 	if e is InputEventScreenTouch and not e.pressed:touch(e.index,e.position,false)
 	if e is InputEventMouseButton and not e.pressed:touch(-2,e.position,false)
@@ -623,9 +731,11 @@ func _unhandled_input(e):
 	if e is InputEventMouseButton and e.button_index==1 and e.pressed and e.device!=-1:
 		touch(-2,e.position-ui.global_position,true)
 func _physics_process(dt):
+	exhibits.tick(self,dt)
 	clock+=dt
 	if page in ["menu","intro","play"]:
 		traffic.tick(dt,player.position)
+		district.signals(traffic.active,duty or (file.s.phase==1 and page=="play"))
 		district.life(dt,player.position)
 	if page=="menu":gait.update(avatar,0,dt)
 	if page=="interview":
@@ -664,6 +774,12 @@ func _physics_process(dt):
 		if offset.x<2.34 and offset.y<1.19:
 			player.velocity.x=0
 			player.velocity.z=0
+	if yard.active(self):
+		for model in yard.bikes:
+			var gap=model.to_local(player.position+player.velocity*dt)
+			if abs(gap.x)<.55 and abs(gap.z)<1.22 and gap.length_squared()<model.to_local(player.position).length_squared():
+				player.velocity.x=0
+				player.velocity.z=0
 	player.move_and_slide()
 	turn=angle_difference(avatar.rotation.y,atan2(-direction.x,-direction.z)) if vec.length()>.05 else 0.0
 	if vec.length()>.05:avatar.rotation.y=lerp_angle(avatar.rotation.y,atan2(-direction.x,-direction.z),minf(1,14*dt))
@@ -689,12 +805,14 @@ func incident():
 	if r.is_empty():
 		sheet("Lost property|खोया सामान","RADIO    /    17-B",hud)
 		label(property_case.data.brief,127,201,945,254,24)
-		btn("Take the call|कॉल लें",128,518,515,71,start_incident,true)
+		btn("Take the call|कॉल लें",128,518,443,71,start_incident,true)
+		btn("17-C   /   The flood list|17-C   /   बाढ़ राहत सूची",602,518,506,71,file.relief.screen.bind(self))
 		return
 	sheet(property_case.data.objects[r.item],"RADIO    /    17-B",hud)
 	if r.done:
 		label("Property returned. The receipt is on file.|सामान वापस कर दिया। रसीद फ़ाइल में है।",127,215,990,85,24)
 		label(stats(),127,350,975,145,22,FAINT)
+		btn("17-C   /   The flood list|17-C   /   बाढ़ राहत सूची",127,515,590,71,file.relief.screen.bind(self),true)
 		return
 	if not r.examined:
 		label(t("Check the item at |यहाँ सामान जाँचें   ")+t(file.book.places[r.spot][2]),127,211,960,135,26)

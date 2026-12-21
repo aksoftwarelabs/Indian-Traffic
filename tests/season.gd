@@ -45,10 +45,12 @@ func run():
 	for i in 8:
 		var lead=f.missing()
 		check(not lead.is_empty() and f.take(lead[0],lead[1]),"adaptive lead")
+	check(f.missing()[1]=="reply" and f.revise("log"),"driver responds to seal log")
 	check(f.missing().is_empty(),"all key evidence")
 	for p in f.book.proof+f.book.expert:f.link(p[0],p[1])
 	check(f.request(0),"permission")
 	f.serve()
+	check(f.recover(1) and f.bag(),"seizure")
 	check(f.submit(1),"chapter one")
 	var base=f.s.duplicate(true)
 	base.erase("season")

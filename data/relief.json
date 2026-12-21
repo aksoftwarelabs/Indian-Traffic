@@ -1,0 +1,10 @@
+{
+ "title":"The flood list|बाढ़ राहत की सूची",
+ "brief":"Vimla, retired teacher • ‘Thirty families signed for new homes. The last copy went missing at the sorting shed. The clerk says my son stole it.’ Find the sealed packet before the allotment desk closes. A misroute is possible.|विमला, पूर्व अध्यापिका • ‘तीस परिवारों ने नए घरों के लिए दस्तख़त किए थे। आख़िरी कॉपी छँटाई केंद्र से गायब है। क्लर्क मेरे बेटे को चोर बता रहा है।’ दफ़्तर बंद होने से पहले पैकेट ढूँढें। गलत रूट भी संभव है।",
+ "sites":["archive","camera","terminal"],
+ "routes":["bus","rail","store"],
+ "routeNames":["Bus depot|बस डिपो","Rail parcels|रेल पार्सल","Warehouse|गोदाम"],
+ "marks":["Lotus|कमल","Wheel|पहिया","Kite|पतंग","Lamp|दीया"],
+ "tips":["One clue points to two routes. Compare the other clue.|एक सुराग से दो रास्ते निकलते हैं। दूसरे से मिलाओ।","Use the truck emblem and the actual departure minute together.|ट्रक का चिह्न और निकलने का असली मिनट साथ मिलाओ।","Subtract the camera’s lead in minutes. Find the row with that time and the same emblem.|कैमरा जितने मिनट आगे है उतने घटाओ। उसी समय और चिह्न वाली पंक्ति ढूँढो।"],
+ "ending":"The packet is intact. Two labels were stuck together. The clerk retracts his accusation. Vimla hands her son a pen. ‘You sign the receipt this time.’|पैकेट सुरक्षित है। दो लेबल चिपक गए थे। क्लर्क ने आरोप वापस लिया। विमला ने बेटे को कलम दी। ‘इस बार रसीद पर तू दस्तख़त कर।’"
+}

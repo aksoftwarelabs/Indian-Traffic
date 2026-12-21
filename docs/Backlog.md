@@ -11,3 +11,7 @@
 
 ## Next playtest
 Give five new players the mission without explaining the clues. Record their first theory, what made them change it, and any prompt they miss twice. Check that Expert players can explain how they eliminated a false account. A successful run should reflect reasoning. If users guess links by combining everything, redesign the board before adding districts.
+
+## 0.3 update
+
+Implemented in the Android test branch and CPU-tested in Godot: seal rotation and transcription, fragment comparison, three scrub-enabled camera excerpts, evidence-specific interviews, bike inspection and slip recovery, diary, map pins, persistent controls, investigation-only slot, signal heads and a new seeded relief call. Remaining work includes native device profiling, more natural motion transitions, higher-detail face and vehicle art, independent driving, intersection turns, larger districts and longer branching chapter missions.

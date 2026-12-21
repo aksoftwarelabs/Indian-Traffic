@@ -1,7 +1,7 @@
 # Indian Cop • City of Secrets
-AK Software Labs | Field test 0.2 | Godot 4.8 | English and Hindi
+AK Software Labs | Field test 0.3 | Godot 4.8 | English and Hindi
 
-A small offline, third-person investigation set in Suryanagar. Play the first assignment, follow a courier’s missing motorcycle through the market and decide what Malik should authorize. After the review, use Radio to take a lost-property call. The Chapter 2 button starts eleven short investigations with a shared story and three possible endings. This is a compact pre-production campaign. The full-length campaign, city and device targets remain in development. Android 0.2 uses a separate app ID and has its own saves.
+A small offline, third-person investigation set in Suryanagar. Play the first assignment, follow a courier’s missing motorcycle through the market and decide what Malik should authorize. After the review, use Radio to take a lost-property call. The Chapter 2 button starts eleven short investigations with a shared story and three possible endings. This is a compact pre-production campaign. The full-length campaign, city and device targets remain in development. Android 0.3 uses a separate app ID and has its own saves.
 
 ## Play
 
@@ -63,3 +63,13 @@ python3 companion/pack.py build/stills build/IndianCop-Case17.html
 ~~~
 
 The companion source contains placeholders until packed. Browser content is local. It embeds neither third-party scripts nor trackers.
+
+## Field test 0.3
+
+To try the investigation straight away, choose **Investigation only** and **Start inquiry**. This runs 17-A at Realistic difficulty with an independent checkpoint per slot. It skips traffic and does not award traffic XP or launch the season. Choose **New game** for the connected story and junction duty. This Android test package installs separately from 0.2. The two apps have distinct private saves.
+
+- Rotate the tag by dragging or tapping Flip. Check both faces, then log both marks. At the terminal, compare each torn edge with the rail fragment. Use Separate to see the profiles.
+- The camera has three short excerpts with time gaps. Play or scrub, pause, then tag the clearest frame. Record only what you can see. Both the witness and the driver can respond to particular cards. Realistic and Expert require a recorded reply from the driver.
+- After the order, compare the bikes in dispatch with the warranty, check the frame, try the key and collect the slip. Report to Malik. The case diary tracks the opening case. Reports inside Story tracks the later reviews.
+- Open Radio after 17-A to take The Flood List. In story mode use the 17-C button on the lost property screen, after completing any active 17-B call. The packet case pauses the active chapter. Replay uses a new seed and gives no extra XP.
+- Select a map pin for a direct bearing, or Follow current case to clear it. Pins do not calculate walkable paths. Settings persist for handedness, camera speed, language, shadows and frame cap.

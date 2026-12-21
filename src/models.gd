@@ -301,7 +301,7 @@ func combine(node):
 		merged.mesh=builder.commit()
 		merged.material_override=mats.vertex
 		node.add_child(merged)
-func bike(parent):
+func bike(parent,paint="105d9e",moon=true):
 	var n=group(parent)
 	for i in [-1,1]:
 		var tyre=TorusMesh.new()
@@ -317,10 +317,23 @@ func bike(parent):
 		piece(n,"c",Vector3(.081*i,.651,-.579),Vector3(.057,.782,.057),"505660",Vector3(.33,0,0))
 		piece(n,"c",Vector3(.146*i,.4,.474),Vector3(.088,.7,.088),"c6bdaf",Vector3(1.79,0,0))
 	piece(n,"b",Vector3(0,.41,0),Vector3(.347,.386,.55),"343435")
-	piece(n,"o",Vector3(0,.739,-.19),Vector3(.49,.37,.74),"105d9e")
-	piece(n,"o",Vector3(.225,.739,-.211),Vector3(.062,.195,.178),"f9eee5")
-	piece(n,"o",Vector3(.241,.776,-.18),Vector3(.049,.153,.148),"105d9e")
-	piece(n,"o",Vector3(0,.76,.424),Vector3(.443,.184,.946),"302a25")
+	piece(n,"o",Vector3(0,.739,-.19),Vector3(.49,.37,.74),paint)
+	if moon:piece(n,"o",Vector3(.225,.739,-.211),Vector3(.062,.195,.178),"f9eee5")
+	if moon:piece(n,"o",Vector3(.241,.776,-.18),Vector3(.049,.153,.148),paint)
+	var seat=group(n,Vector3(0,.76,.04))
+	seat.name="Seat"
+	piece(seat,"o",Vector3(0,0,.384),Vector3(.443,.184,.946),"302a25")
+	for j in 7:
+		piece(n,"b",Vector3(0,.281+j*.039,0),Vector3(.392,.014,.436),"6c6b63")
+	for side in [-1,1]:
+		piece(n,"c",Vector3(.295*side,1.155,-.493),Vector3(.019,.234,.019),"27292b",Vector3(.42,0,side*-.27))
+		piece(n,"o",Vector3(.327*side,1.258,-.439),Vector3(.157,.10,.062),"292e31")
+		piece(n,"o",Vector3(.327*side,1.258,-.412),Vector3(.132,.081,.024),"9fafa9")
+		piece(n,"b",Vector3(.236*side,.26,.13),Vector3(.154,.036,.061),"27292b")
+		piece(n,"o",Vector3(.167*side,.86,-.638),Vector3(.084,.066,.099),"f09f28")
+		piece(n,"c",Vector3(.103*side,.525,.48),Vector3(.055,.45,.055),"9fafa9",Vector3(-.92,0,0))
+	piece(n,"b",Vector3(0,.654,.471),Vector3(.316,.086,.719),"343435")
+	piece(n,"b",Vector3(0,.696,.873),Vector3(.26,.09,.04),"b22d1f")
 	piece(n,"c",Vector3(0,.93,-.62),Vector3(.223,.207,.223),"eeddaf",Vector3(PI/2,0,0))
 	piece(n,"c",Vector3(0,1.056,-.42),Vector3(.05,.77,.05),"171f26",Vector3(0,0,PI/2))
 	combine(n)

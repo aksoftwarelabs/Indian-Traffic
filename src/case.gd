@@ -1,5 +1,6 @@
 extends RefCounted
 signal changed
+var relief=preload("res://src/relief.gd").new()
 var season=preload("res://src/season.gd").new()
 var book:Dictionary
 var s:Dictionary
@@ -7,7 +8,7 @@ func _init(file="res://data/shift.json"):
 	book=JSON.parse_string(FileAccess.get_file_as_string(file))
 	reset(1)
 func reset(level):
-	s={"version":1,"case":book.id,"phase":0,"difficulty":level,"cards":[],"links":[],"hints":0,"trust":70,"integrity":100,"accuracy":100,"xp":0,"traffic":0,"faults":0,"choice":-1,"respect":false,"property":{},"season":{}}
+	s={"version":2,"case":book.id,"phase":0,"difficulty":level,"cards":[],"links":[],"hints":0,"trust":70,"integrity":100,"accuracy":100,"xp":0,"traffic":0,"faults":0,"choice":-1,"respect":false,"relief":{},"property":{},"season":{},"reply":"","recovered":false,"bagged":false}
 func advance():
 	s.phase+=1
 	changed.emit()
@@ -44,7 +45,19 @@ func link(a,b):
 	if key in s.links:s.links.erase(key)
 	else:s.links.append(key)
 	changed.emit()
+func challenge(place,id):
+	if s.phase!=3 or not book.has("interviews") or not book.interviews.has(place):return false
+	var q=book.interviews[place]
+	return has_all([q.original,id]) and id in q.accept
+func revise(id):
+	if not challenge("driver",id) or s.reply!="":return false
+	s.reply=id
+	changed.emit()
+	return true
+func needs_reply():
+	return book.has("interviews") and s.difficulty!=0 and s.reply==""
 func proof_ok():
+	if s.phase==3 and needs_reply():return false
 	var pairs=book.casual if s.difficulty==0 else book.proof.duplicate()
 	if s.difficulty==2:pairs+=book.expert
 	if s.links.size()!=pairs.size():return false
@@ -64,8 +77,23 @@ func request(who):
 	return true
 func serve():
 	if s.phase==4 and s.choice==book.answer and proof_ok():advance()
+func recover(index):
+	if s.phase!=5 or s.recovered or index not in [0,1,2]:return false
+	if index!=book.recovery.correct:
+		s.accuracy=maxi(0,s.accuracy-4)
+		s.faults+=1
+		changed.emit()
+		return false
+	s.recovered=true
+	changed.emit()
+	return true
+func bag():
+	if s.phase!=5 or not s.recovered or s.bagged:return false
+	s.bagged=true
+	changed.emit()
+	return true
 func submit(index):
-	if s.phase!=5:return false
+	if s.phase!=5 or (book.has("recovery") and not s.bagged):return false
 	if index!=book.finding:
 		s.accuracy=maxi(0,s.accuracy-10)
 		s.faults+=1
@@ -76,7 +104,7 @@ func submit(index):
 	advance()
 	return true
 func missing():
-	if book.id!="seal17" or s.phase!=3:return []
+	if not book.has("interviews") or s.phase!=3:return []
 	var order=["rumour","film","amend","roster","denial"]
 	if s.difficulty>0:order+=["seal","log"]
 	if s.difficulty==2:order.append("alibi")
@@ -85,12 +113,13 @@ func missing():
 		for site in book.actions:
 			for a in book.actions[site]:
 				if a[1]==id and has_all(a[2]):return [site,id,a[0]]
+	if needs_reply():return ["driver","reply","Challenge the claim that the truck stayed in the yard. Use a direct record of movement.|ट्रक यार्ड में रहने के दावे पर सवाल करें। आवाजाही का सीधा रिकॉर्ड दिखाएँ।"]
 	return []
 func hint():
 	if s.phase!=3:return ""
 	s.hints=mini(3,s.hints+1)
 	changed.emit()
-	if s.hints==1 or book.id!="seal17":return book.hints[s.hints-1]
+	if s.hints==1 or not book.has("interviews"):return book.hints[s.hints-1]
 	var lead=missing()
 	if not lead.is_empty():
 		var place=book.places[lead[0]][2].split("|")
@@ -111,6 +140,14 @@ func hint():
 func valid(d):
 	if typeof(d)!=TYPE_DICTIONARY:return false
 	if not d.has("season"):d.season={}
+	if not d.has("relief"):d.relief={}
+	if typeof(d.relief)!=TYPE_DICTIONARY or not relief.valid(d.relief):return false
+	if not d.relief.is_empty() and d.get("phase",-1)!=6:return false
+	if d.get("version",0)==1:
+		d.version=2
+		d.reply=""
+		d.recovered=d.get("phase",0)==6
+		d.bagged=d.recovered
 	if typeof(d.season)!=TYPE_DICTIONARY or not season.valid(d.season):return false
 	if not d.season.is_empty() and d.get("phase",-1)!=6:return false
 	for k in s:
@@ -119,10 +156,16 @@ func valid(d):
 			if typeof(d[k]) not in [TYPE_INT,TYPE_FLOAT] or int(d[k])!=d[k]:return false
 			d[k]=int(d[k])
 		elif typeof(s[k])!=typeof(d[k]):return false
-	if d.version!=1 or d.case!=book.id or d.phase not in range(7) or d.difficulty not in range(3) or d.hints not in range(4):return false
+	if d.version!=2 or d.case!=book.id or d.phase not in range(7) or d.difficulty not in range(3) or d.hints not in range(4):return false
+	if (d.recovered and d.phase<5) or (d.bagged and not d.recovered) or (book.has("recovery") and d.phase==6 and not d.bagged):return false
 	if d.choice < -1 or d.choice>=book.suspects.size():return false
+	var seen={}
 	for id in d.cards:
-		if typeof(id)!=TYPE_STRING or id not in book.evidence:return false
+		if typeof(id)!=TYPE_STRING or id not in book.evidence or seen.has(id):return false
+		seen[id]=true
+	if d.phase<3 and (not d.cards.is_empty() or not d.links.is_empty()):return false
+	if d.recovered and not book.has("recovery"):return false
+	if d.reply!="" and (not book.has("interviews") or d.reply not in book.interviews.driver.accept or d.reply not in d.cards or "denial" not in d.cards):return false
 	for key in d.links:
 		if typeof(key)!=TYPE_STRING:return false
 		var p=key.split("~")
@@ -130,6 +173,7 @@ func valid(d):
 	if d.phase>=3 and "bike" not in d.cards:return false
 	if not d.property.is_empty():
 		if d.phase!=6 or not preload("res://src/property.gd").new().valid(d.property):return false
+	if relief.active(d) and not d.property.is_empty() and not d.property.done:return false
 	var old=s
 	s=d
 	var good=d.phase<4 or (d.choice==book.answer and proof_ok())

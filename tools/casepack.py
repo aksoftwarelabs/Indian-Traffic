@@ -37,6 +37,18 @@ def validate(data):
     for diff in ['casual','proof','expert']:
         require(data[diff],'No proof rules')
         for a,b in data[diff]:require(a!=b and {a,b}<=reachable,'Bad connection')
+    if 'interviews' in data:
+        for who,tree in data['interviews'].items():
+            require(who in places and tree['original'] in cards, 'Missing witness or statement')
+            for field in ('claim','prompt','other'): bilingual(tree[field])
+            require(set(tree['accept'])==set(tree['responses']) and set(tree['accept'])<=reachable, 'Unreachable reply')
+            for reply in tree['responses'].values(): bilingual(reply)
+    if 'recovery' in data:
+        row=data['recovery']
+        require(all(len(row[k])==3 for k in ('plates','frames','colours','marks')), 'Recovery requires three bikes')
+        require(len(set(row['frames']))==3 and row['correct'] in range(3), 'Recovery must have one solution')
+        for text in cards['bike'][3].split('|'):
+            require(row['frames'][row['correct']] in text, 'Missing warranty number')
     print(data['id'],len(reachable),'reachable cards, all proof endpoints and translations present')
 if __name__=='__main__':
     parser=argparse.ArgumentParser()

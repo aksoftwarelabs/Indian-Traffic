@@ -38,6 +38,8 @@ func run():
 		c.link("bike","amend")
 		check(not c.proof_ok(),"reject blanket linking")
 		c.link("bike","amend")
+		check(c.proof_ok()==(level==0),"driver correction gate")
+		check(not c.revise("rumour") and c.revise("film") and not c.revise("roster"),"specific evidence required")
 		check(not c.request(2) and c.s.integrity==90,"wrong suspect")
 		for _i in 4:c.hint()
 		check(c.s.hints==3,"hint cost capped")
@@ -45,6 +47,9 @@ func run():
 		c.link("film","roster")
 		c.serve()
 		check(c.s.phase==5,"custody gate")
+		check(not c.submit(1) and not c.bag(),"no report before seizure")
+		check(not c.recover(0) and not c.recover(2) and c.recover(1),"frame comparison")
+		check(not c.submit(1) and c.bag() and not c.bag(),"one sealed slip")
 		check(not c.submit(0),"wrong finding")
 		check(c.submit(1),"review")
 		var xp=c.s.xp
@@ -57,6 +62,19 @@ func run():
 		stream.close()
 		var restored=Case.new()
 		check(restored.restore(path) and restored.s==checkpoint,"recover backup")
+		var legacy=c.s.duplicate(true)
+		legacy.version=1
+		for k in ["reply","bagged","recovered","relief"]:legacy.erase(k)
+		check(c.valid(legacy) and legacy.version==2 and legacy.bagged,"v1 checkpoint migration")
+		var partial=c.s.duplicate(true)
+		partial.recovered=false
+		check(not c.valid(partial),"slip without bike")
+		partial=c.s.duplicate(true)
+		partial.reply="rumour"
+		check(not c.valid(partial),"invalid reply")
+		partial=c.s.duplicate(true)
+		partial.cards.append("bike")
+		check(not c.valid(partial),"duplicate evidence")
 		var broken=c.s.duplicate(true)
 		broken.links=[]
 		check(not c.valid(broken),"missing authorization")
