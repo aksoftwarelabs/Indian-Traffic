@@ -16,6 +16,8 @@ Touch uses a floating movement area in the lower left and right-hand drag to loo
 
 ## Included materials
 
+For a GitHub checkout, open project.godot in the repository root. The sibling Builds and History folders below apply only to the separately packaged ZIP.
+
 - docs/Design.md describes the district and 12-chapter story direction. docs/Technical.md describes system boundaries. docs/Backlog.md and docs/QA.md distinguish current evidence from future work.
 - NOTICE.txt and docs/Assets.md cover the assets. Keep the bundled font notices.
 - The distribution includes a sibling Builds directory with a Godot resource pack. Use Godot 4.8 with the command below. A PCK requires a compatible runtime. It cannot be installed as an APK.
@@ -35,7 +37,7 @@ bash tools/check.sh
 godot --headless --export-debug Android build/IndianCop-debug.apk
 ~~~
 
-For the second command, install matching Android export templates. Configure JDK 17, Android platform tools, SDK platform 36, build tools 36.1.0 and a local debug keystore in Editor Settings. The Android preset uses prebuilt templates, arm64 and x86_64, landscape and no internet permission. Consult the [official Android export guide](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html) and [Android editor guide](https://docs.godotengine.org/en/stable/tutorials/editor/using_the_android_editor.html). The included Actions workflow is a candidate debug builder. It has not run on GitHub. Use a disposable device or profile and expect changing debug certificates between CI runs. Keep release keys separate.
+For the second command, install matching Android export templates. Configure JDK 17, Android platform tools, SDK platform 36, build tools 36.1.0 and a local debug keystore in Editor Settings. The Android preset uses prebuilt templates, arm64 and x86_64, landscape and no internet permission. Consult the [official Android export guide](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html) and [Android editor guide](https://docs.godotengine.org/en/stable/tutorials/editor/using_the_android_editor.html). The [Field test workflow](https://github.com/aksoftwarelabs/Indian-Traffic/actions/workflows/field-test.yml) builds a debug APK after the tests. Open a successful run and download IndianCop-debug from Artifacts. Extract the ZIP before installation. Use a disposable device or profile and expect changing debug certificates between CI runs. Keep release keys separate.
 
 ## Case variants
 

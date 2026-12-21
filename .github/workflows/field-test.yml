@@ -38,11 +38,12 @@ jobs:
         run: |
           set -eu
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "build-tools;36.1.0" "platforms;android-36"
-          mkdir -p "$HOME/.local/share/godot/keystores"
-          debug="$HOME/.local/share/godot/keystores/debug.keystore"
+          # Godot may have already initialized its default debug key during import.
+          debug="$RUNNER_TEMP/field-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.keystore"
           keytool -genkeypair -alias androiddebugkey -keystore "$debug" -storepass android -keypass android -keyalg RSA -validity 365 -dname "CN=Android Debug,O=Test,C=IN" -noprompt
           settings="$HOME/.config/godot/editor_settings-4.8.tres"
           sed -i "s|^export/android/android_sdk_path = .*|export/android/android_sdk_path = \"$ANDROID_HOME\"|; s|^export/android/java_sdk_path = .*|export/android/java_sdk_path = \"$JAVA_HOME\"|; s|^export/android/debug_keystore = .*|export/android/debug_keystore = \"$debug\"|" "$settings"
+          grep -Fq "$debug" "$settings"
           godot --headless --export-debug Android build/IndianCop-debug.apk
           "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify build/IndianCop-debug.apk
       - uses: actions/upload-artifact@v4
