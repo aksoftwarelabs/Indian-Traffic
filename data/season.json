@@ -1,0 +1,515 @@
+[
+  {
+    "title": "The Missing Motorcycle|गुम हुई मोटरसाइकिल",
+    "intro": "15 May. A second SN-618 arrived at the yard. Naina says, ‘They didn’t just take my bike. They made another one.’|15 मई। यार्ड में दूसरी SN-618 आई। नैना बोली, ‘उन्होंने मेरी बाइक चुराई ही नहीं, एक और बना दी।’",
+    "leads": [
+      [
+        "owner",
+        "Naina • My father welded the left footrest. You can still see the seam.|नैना • पापा ने बायाँ फुटरेस्ट जोड़ा था। निशान अभी भी है।"
+      ],
+      [
+        "clerk",
+        "Yard photo • Truck bike has no weld and a disc brake. Stamp reads 618.|यार्ड की फ़ोटो • ट्रक वाली बाइक पर जोड़ नहीं है। डिस्क ब्रेक है। नंबर 618 है।"
+      ],
+      [
+        "terminal",
+        "Factory card 618 • Drum brakes. Repair history confirms the left weld.|कारखाने का कार्ड 618 • ड्रम ब्रेक। बाएँ फुटरेस्ट की मरम्मत दर्ज है।"
+      ]
+    ],
+    "question": "Which bike should be held for a stamp check?|नंबर की जाँच के लिए किस बाइक को रोकें?",
+    "answer": [
+      1,
+      "Naina altered her number|नैना ने नंबर बदला",
+      "Truck bike • suspected copy|ट्रक वाली बाइक • नकल का शक",
+      "Both bikes are originals|दोनों असली हैं"
+    ],
+    "tips": [
+      "Look past the number.|नंबर के अलावा भी देखो।",
+      "Compare a repair with a factory feature.|मरम्मत और कारखाने की बनावट मिलाओ।",
+      "Which brake was fitted to frame 618?|फ्रेम 618 पर कौन सा ब्रेक लगा था?"
+    ],
+    "ending": "The frame lab confirms a second stamp over a different number. A parcel tag leads to Om. Saroj calls that night. ‘Why hasn’t my husband come home?’|लैब में दूसरे नंबर के ऊपर नई छाप मिली। पार्सल टैग से ओम का पता चला। रात को सरोज का फ़ोन आया। ‘मेरे पति अभी तक घर क्यों नहीं आए?’",
+    "choice": null,
+    "light": 0,
+    "date": "15 MAY  •  09:10",
+    "source": "Rekha • Intake slip|रेखा • आवक पर्ची",
+    "record": "‘I almost handed it back to her.’ Both keys turn in the ignition. The carrier signed in as Om, parcel office.|‘मैं तो उसे वापस देने वाली थी।’ दोनों चाबियाँ लगती हैं। पार्सल घर के ओम ने डिलीवरी पर दस्तख़त किए हैं।",
+    "challenge": "Rekha trusts the keys. Cite the two records that show a brake mismatch.|रेखा को चाबियों पर भरोसा है। ब्रेक का फ़र्क किन दो रिकॉर्ड में है?",
+    "pair": "BC",
+    "reason": "The truck photo shows a disc. The factory registered a drum. That discrepancy warrants a frame check. It cannot identify who copied the number.|ट्रक की फ़ोटो में डिस्क है, रिकॉर्ड में ड्रम। फ्रेम की जाँच ज़रूरी है। नंबर किसने बदला, यह अभी पता नहीं।",
+    "interviews": {
+      "owner": [
+        "‘If this is mine too, why do I still owe the bank for the first one?’|‘ये भी मेरी है तो बैंक की किस्त पहली वाली की ही क्यों भर रही हूँ?’",
+        "How can you tell yours apart?|अपनी बाइक कैसे पहचानोगी?",
+        "‘My father couldn’t afford a new footrest. He fixed the old one the night before my first shift.’|‘पापा नया फुटरेस्ट नहीं खरीद पाए। पहली ड्यूटी से एक रात पहले पुराना ही जोड़ दिया था।’",
+        "What about the keys?|चाबियों का क्या?",
+        "‘Both turn. Look at the weld instead. Papa taught me never to trust just a lock.’|‘दोनों लगती हैं। आप जोड़ देखो। पापा कहते थे सिर्फ़ ताले पर भरोसा मत करना।’"
+      ],
+      "clerk": [
+        "‘The bank wants the photograph back by lunch.’|‘बैंक वाले दोपहर तक फ़ोटो वापस माँग रहे हैं।’",
+        "Keep a signed copy of the photograph|फ़ोटो की हस्ताक्षर वाली प्रति लो",
+        "‘Here. Zoom in on the front brake. That plate looks brand new.’|‘ये लो। आगे का ब्रेक देखो। नंबर प्लेट बिल्कुल नई है।’",
+        "Who delivered it?|इसे कौन लाया?",
+        "‘Om signed for it. Look at the front wheel before the truck leaves.’|‘ओम ने दस्तख़त किए हैं। ट्रक जाने से पहले अगला पहिया देख लो।’"
+      ]
+    }
+  },
+  {
+    "title": "The Last Phone Call|आखिरी फ़ोन",
+    "intro": "Om left a message. ‘I got on the bus before they found the register.’ His wife wants a time. The camera clock is wrong.|ओम का संदेश है। ‘उन्हें रजिस्टर मिलने से पहले मैं बस में बैठ गया।’ पत्नी समय पूछ रही है। कैमरे की घड़ी गलत है।",
+    "leads": [
+      [
+        "camera",
+        "Camera 2 • 21:19, Om boards Route 6. The door shuts behind him.|कैमरा 2 • 21:19 पर ओम रूट 6 में चढ़ा। दरवाज़ा बंद हुआ।"
+      ],
+      [
+        "bus",
+        "Calibration • Camera 2 showed 20:05 at the exact 20:00 depot bell.|जाँच • डिपो की 20:00 की घंटी पर कैमरा 2 में 20:05 थे।"
+      ],
+      [
+        "rail",
+        "Parcel office • Camera 2 maintenance book shows no clock adjustments or outages after 19:00.|पार्सल घर • कैमरा 2 के रिकॉर्ड में 19:00 के बाद न घड़ी बदली, न बिजली गई।"
+      ]
+    ],
+    "question": "Enter the actual boarding time • HHMM|बस में चढ़ने का सही समय लिखें • HHMM",
+    "answer": "2114",
+    "tips": [
+      "Use a shared event.|एक ही घटना का समय मिलाओ।",
+      "The depot bell is the reference.|डिपो की घंटी सही समय पर बजी।",
+      "The camera runs five minutes fast.|कैमरा पाँच मिनट आगे चलता है।"
+    ],
+    "ending": "Om’s ticket is genuine. A witness swore he was at the yard at 21:15. The yard is twelve minutes away.|टिकट असली है। एक गवाह ने कहा था कि ओम 21:15 पर यार्ड में था। यार्ड बारह मिनट दूर है।",
+    "choice": null,
+    "light": 2,
+    "date": "15 MAY  •  22:10",
+    "source": "Saroj • Om’s wife|सरोज • ओम की पत्नी",
+    "record": "‘I heard a bus bell. He said, tell our daughter I kept my promise.’ The message reached me at 21:29. I never saw him board.|‘घंटी सुनाई दी। बोले, बेटी को बताना मैंने वादा निभाया।’ मुझे संदेश 21:29 पर मिला। मैंने उन्हें चढ़ते नहीं देखा।",
+    "challenge": "Which exhibits give a visible boarding event and a measured clock offset?|बस में चढ़ने का दृश्य और घड़ी का अंतर किन दो सबूतों में है?",
+    "pair": "AB",
+    "reason": "21:19 minus five gives 21:14. Message delivery only proves when Saroj received it. Obtain the bus recording before relying on the yard witness.|21:19 से पाँच मिनट घटाकर 21:14। संदेश सिर्फ़ मिलने का समय बताता है। यार्ड के बयान से पहले बस का वीडियो लो।"
+  },
+  {
+    "title": "The False Witness|झूठा गवाह",
+    "intro": "Kunal says Om drove K2 at 21:15. He is facing eviction. His rent was paid the morning after he signed. Find a conflict, not a motive.|कुणाल के मुताबिक ओम ने 21:15 पर K2 चलाई। कुणाल का किराया बयान के अगले दिन किसी ने चुकाया। शक से पहले बयान की जाँच करो।",
+    "leads": [
+      [
+        "tea",
+        "Iqbal saw a white van at the tea stall at 21:05. No plate visible.|इकबाल ने 21:05 पर सफ़ेद वैन देखी। नंबर नहीं दिखा।"
+      ],
+      [
+        "chief",
+        "Signed statement. Om drove K2 through the yard at 21:15.|लिखित बयान। ओम ने 21:15 पर यार्ड में K2 चलाई।"
+      ],
+      [
+        "bus",
+        "Onboard film. Om stays seated from 21:14 until 21:32 without a stop.|बस का वीडियो। ओम 21:14 से 21:32 तक सीट पर था। बस नहीं रुकी।"
+      ]
+    ],
+    "question": "Select the conflicting pair|विरोधी बयान चुनें",
+    "answer": [
+      "BC",
+      "A",
+      "B",
+      "C"
+    ],
+    "tips": [
+      "A van is not a driver.|वैन दिखने से चालक का पता नहीं लगता।",
+      "Track one person across two places.|एक ही व्यक्ति को दो जगह खोजो।",
+      "Which continuous record includes 21:15?|कौन से लगातार रिकॉर्ड में 21:15 आता है?"
+    ],
+    "ending": "The witness withdraws his statement. He was paid with a refund voucher issued by the yard.|गवाह ने बयान वापस ले लिया। उसे यार्ड के रिफंड वाउचर से पैसे मिले।",
+    "choice": [
+      0,
+      "Iqbal asks you to keep his address out of the public brief.|इकबाल कहता है कि उसका पता सार्वजनिक रिपोर्ट में न आए।",
+      "Seal the address with the review officer|पता समीक्षा अधिकारी के पास सीलबंद रखें",
+      "Put his full details on the notice board|पूरा पता नोटिस बोर्ड पर लगाएँ"
+    ],
+    "light": 1,
+    "date": "16 MAY  •  06:35",
+    "source": "Kunal • Gate guard|कुणाल • गेट गार्ड",
+    "record": "‘I was asked to sign a blank page.’ The original signature matches Kunal’s pay sheet. The printed text could have been added later.|‘खाली कागज़ पर दस्तख़त करवाए थे।’ हस्ताक्षर वेतन पर्ची से मिले। लिखाई बाद में भी जोड़ी जा सकती थी।",
+    "challenge": "Which two exhibits show why a signed statement is still unreliable about Om’s location?|कौन से दो सबूत ओम की जगह के बारे में लिखित बयान को गलत दिखाते हैं?",
+    "pair": "BC",
+    "reason": "Only the signed claim puts Om at the yard during the continuous bus recording. Kunal was paid with voucher 22. We still need to trace the payment.|बस के लगातार वीडियो के दौरान सिर्फ़ लिखित बयान ओम को यार्ड में बताता है। कुणाल को वाउचर 22 मिला। भुगतान का पता लगाना बाकी है।",
+    "interviews": {
+      "tea": [
+        "‘Last time I helped you, I nearly sent Ravi to jail.’|‘पिछली बार मेरी वजह से रवि जेल जाते-जाते बचा।’",
+        "Describe only what you saw|जो देखा बस वही बताओ",
+        "‘A white van before the last bus. A man walked past. I never saw his face.’|‘आख़िरी बस से पहले सफ़ेद वैन। आदमी गुज़रा लेकिन चेहरा नहीं दिखा।’",
+        "Was Om inside?|ओम अंदर था क्या?",
+        "‘You’re saying his name. I didn’t. Don’t write that down as my word.’|‘नाम आप ले रहे हो। मैंने नहीं लिया। इसे मेरा बयान मत लिखना।’"
+      ],
+      "chief": [
+        "‘The rent receipt made me suspicious too. Suspicion won’t put Om on that bus.’|‘किराए की रसीद पर मुझे भी शक हुआ। शक से ओम का बस में होना साबित नहीं होता।’",
+        "Read the signed line aloud|दस्तख़त वाली लाइन पढ़ें",
+        "‘Kunal says he saw Om’s face in the gate light at 21:15. A very precise minute.’|‘कुणाल कहता है गेट की रोशनी में 21:15 पर चेहरा देखा। एकदम सही मिनट बताया।’",
+        "Can we trust the signature?|हस्ताक्षर पर भरोसा करें?",
+        "‘The signature is his. Whether the words are his is a different question.’|‘हस्ताक्षर उसके हैं। शब्द उसके हैं या नहीं, ये अलग सवाल है।’"
+      ]
+    }
+  },
+  {
+    "title": "Digital Shadows|डिजिटल परछाइयाँ",
+    "intro": "A fee was collected once. The books show three credits. Work out the excess that actually left the fund.|फ़ीस एक बार मिली। बही में तीन भुगतान हैं। फ़ंड से कितनी अतिरिक्त रकम सच में गई?",
+    "leads": [
+      [
+        "archive",
+        "Receipt 22 • A single refund of ₹1,850 was approved.|रसीद 22 • सिर्फ़ एक बार ₹1,850 लौटाने की मंज़ूरी थी।"
+      ],
+      [
+        "terminal",
+        "Ledger • Three credits for receipt 22, each ₹1,850. References P, Q and R.|बही • रसीद 22 के तीन भुगतान P, Q और R। हर एक ₹1,850 का।"
+      ],
+      [
+        "clerk",
+        "Settlement • P and Q cleared. R was reversed in full before payout.|हिसाब • P और Q का भुगतान हुआ। R पूरा वापस हो गया।"
+      ]
+    ],
+    "question": "Excess paid in rupees|अतिरिक्त भुगतान रुपये में",
+    "answer": "1850",
+    "tips": [
+      "Check what actually settled.|देखो कौन से भुगतान पूरे हुए।",
+      "A reversal cancels one entry.|वापसी से एक एंट्री हट जाती है।",
+      "Subtract the authorised amount from P plus Q.|P और Q के जोड़ से मंज़ूर रकम घटाओ।"
+    ],
+    "ending": "Q went to the warehouse contractor. A voucher stub in Kunal’s rent envelope bears the same W4 seal. The gatekeeper has stopped answering.|Q गोदाम के ठेकेदार को गया। कुणाल के किराए के लिफ़ाफ़े में उसी W4 की मुहर मिली। चौकीदार फ़ोन नहीं उठा रहा।",
+    "choice": null,
+    "light": 2,
+    "date": "16 MAY  •  19:20",
+    "source": "Fund auditor • Bank return|फ़ंड ऑडिटर • बैंक विवरण",
+    "record": "Return slip Q • Beneficiary W4 Storage, ₹1,850. This slip does not show whether Q cleared. P was paid to the rightful claimant.|वापसी पर्ची Q • W4 स्टोरेज को ₹1,850। पर्ची से भुगतान पूरा होना साबित नहीं होता। P सही दावेदार को गया।",
+    "challenge": "Show that Q actually settled and identify the beneficiary. A ledger entry alone is insufficient.|Q का भुगतान पूरा हुआ और किसे मिला, दोनों साबित करें। अकेली बही काफ़ी नहीं।",
+    "pair": "CD",
+    "reason": "The settlement marks Q paid. The return slip names W4. This connects the warehouse to the excess, without identifying the person who approved it.|हिसाब में Q पूरा है। पर्ची पर W4 है। अतिरिक्त रकम गोदाम तक पहुँची। किसने मंज़ूर किया, यह बाकी है।",
+    "interviews": {
+      "clerk": [
+        "‘Three entries. They’ll say I pocketed three refunds.’|‘तीन एंट्री हैं। वो कहेंगे तीनों पैसे मैंने रख लिए।’",
+        "Show which transfers actually settled|कौन से भुगतान पूरे हुए?",
+        "‘P went through. Q too. R came back before it reached them.’|‘P गया। Q भी गया। R पहुँचने से पहले लौट आया।’",
+        "Who paid the gatekeeper?|चौकीदार को किसने दिया?",
+        "‘I can’t see that here. Ask the auditor for the name behind Q.’|‘यहाँ नाम नहीं है। ऑडिटर से Q का नाम पूछो।’"
+      ]
+    }
+  },
+  {
+    "title": "The Silent Warehouse|खामोश गोदाम",
+    "intro": "An empty lorry entered the warehouse. The manifest says it left with packing crates alone. How many bikes could the extra weight conceal?|खाली ट्रक गोदाम गया। कागज़ में सिर्फ़ पेटियाँ लदी हैं। बाकी वज़न कितनी बाइकों का है?",
+    "leads": [
+      [
+        "store",
+        "12 May • Lorry in 3,120 kg, out 3,765 kg. Same fuel and driver. Manifest marked empty crates.|12 मई • अंदर 3,120 किलो, बाहर 3,765 किलो। तेल और चालक समान। कागज़ पर खाली पेटियाँ।"
+      ],
+      [
+        "rail",
+        "Packing invoice • Five empty crates, 15 kg each. No pallets.|पैकिंग बिल • पाँच खाली पेटियाँ, हर एक 15 किलो। और कोई पैकिंग नहीं।"
+      ],
+      [
+        "owner",
+        "Workshop sheet • Each stripped bike weighs 114 kg before packing.|वर्कशॉप पर्ची • पैकिंग से पहले हर बाइक 114 किलो की है।"
+      ]
+    ],
+    "question": "Number of bikes if the load is uniform|एक जैसे माल में बाइकों की संख्या",
+    "answer": "5",
+    "tips": [
+      "Compare the two scale tickets.|दोनों वज़न मिलाओ।",
+      "Remove all packaging from the difference.|फ़र्क से पूरी पैकिंग का वज़न घटाओ।",
+      "Divide the remaining 570 kg by one bike’s weight.|बचे 570 किलो को एक बाइक के वज़न से बाँटो।"
+    ],
+    "ending": "The five bikes were part of the eleven on Naina’s slip. The gatekeeper hands you an order to move the remaining six. Malik’s number again.|नैना की पर्ची वाली ग्यारह में ये पाँच भी थीं। चौकीदार ने बाकी छह हटाने का आदेश दिया। फिर मलिक का नंबर है।",
+    "choice": [
+      1,
+      "The gatekeeper fears retaliation. A van is waiting outside his home.|चौकीदार डरा है। घर के बाहर वैन खड़ी है।",
+      "Broadcast his route to the yard staff|यार्ड स्टाफ को उसका रास्ता बता दें",
+      "Arrange a discreet escort to the clinic|चुपचाप सुरक्षा के साथ क्लिनिक भेजें"
+    ],
+    "light": 2,
+    "date": "16 MAY  •  23:40",
+    "source": "Rail team • Recovery memo|रेल टीम • बरामदगी",
+    "record": "Five stripped frames were recovered in wagon 4. The crate seals match the warehouse exit sheet. The train has not moved.|वैगन 4 में पाँच फ्रेम मिले। पेटियों की सील गोदाम के निकासी रिकॉर्ड से मिलीं। ट्रेन अभी खड़ी है।",
+    "challenge": "Which documents establish the lorry’s weight change and a recovery tied to that exit? Weight alone is an estimate.|ट्रक के बदले वज़न और उसी निकासी से जुड़ी बरामदगी के रिकॉर्ड चुनें। वज़न सिर्फ़ अनुमान है।",
+    "pair": "AD",
+    "reason": "Weight after packing suggests five frames. A signed recovery matching the seals makes the count physical. The warning was sent before the recovery.|पैकिंग घटाने पर पाँच फ्रेम का अनुमान था। मिलती सील की बरामदगी ने गिनती पक्की की। चेतावनी पहले भेजी गई थी।",
+    "interviews": {
+      "owner": [
+        "‘I took this sheet off the garage wall. Those frames are how eleven people earn their living.’|‘गैराज की दीवार से पर्ची उतारी। ग्यारह घर इन्हीं से चलते हैं।’",
+        "Is that the packed weight?|क्या पैकिंग का वज़न भी है?",
+        "‘Bare bike. We remove the mirrors and drain the tank before loading.’|‘सिर्फ़ बाइक। शीशे निकालते हैं और टंकी खाली करते हैं।’",
+        "Are these all the same model?|सब एक मॉडल हैं?",
+        "‘Same model, same missing parts. Compare the workshop slip to the scale.’|‘एक ही मॉडल, एक जैसे पुर्ज़े निकाले। पर्ची और वज़न मिलाओ।’"
+      ]
+    }
+  },
+  {
+    "title": "Betrayal|विश्वासघात",
+    "intro": "Malik has disappeared. Someone sent the search team to the wrong gate. Put the three events in time order.|मलिक गायब हैं। किसी ने टीम को गलत गेट पर भेजा। तीन घटनाएँ समय के क्रम में लगाओ।",
+    "leads": [
+      [
+        "terminal",
+        "The false order was printed at 05:51 on a clock six minutes fast.|गलत आदेश 05:51 पर छपा। घड़ी छह मिनट आगे थी।"
+      ],
+      [
+        "archive",
+        "The deputy’s office collected Malik’s old stamp from the print shop at 05:39, verified time.|डिप्टी के दफ़्तर ने 05:39 पर प्रिंटिंग प्रेस से मलिक की पुरानी मुहर ली। समय सही है।"
+      ],
+      [
+        "camera",
+        "Search van departs at 05:48, after correction for clock error.|घड़ी की गलती सुधारने के बाद वैन निकलने का समय 05:48 था।"
+      ]
+    ],
+    "question": "Tap events from earliest to latest|पहले से आख़िर तक क्रम चुनें",
+    "answer": [
+      "BAC",
+      "A",
+      "B",
+      "C"
+    ],
+    "tips": [
+      "Use one clock for all three.|तीनों का एक ही समय मानो।",
+      "Only A still needs correction.|सिर्फ़ A का समय सुधरना बाकी है।",
+      "Printing occurred at 05:45.|आदेश 05:45 पर छपा।"
+    ],
+    "ending": "The stamp had already changed hands. A nurse calls. Malik left her badge at the night shelter and walked away with a bleeding man.|मुहर पहले ही दूसरे के पास थी। नर्स ने बताया कि मलिक रैन बसेरे में बैज छोड़कर एक घायल आदमी के साथ गईं।",
+    "choice": null,
+    "light": 1,
+    "date": "17 MAY  •  06:00",
+    "source": "Deputy Bedi • Office reply|डिप्टी बेदी • दफ़्तर का जवाब",
+    "record": "‘The stamp never left Malik’s desk before the order.’ Bedi supplies a photograph of the desk taken a month ago.|‘आदेश से पहले मुहर मलिक की मेज़ से नहीं हटी।’ बेदी ने एक महीने पुरानी फ़ोटो भेजी।",
+    "challenge": "Which two timed records put the stamp in someone else’s custody before printing?|किन दो समय वाले रिकॉर्ड से छपाई से पहले मुहर दूसरे के पास थी?",
+    "pair": "AB",
+    "reason": "05:39 transfer precedes 05:45 printing. Bedi’s office had access. A stamp does not prove authorship. Get the signed printing instruction.|05:39 पर मुहर दी गई, 05:45 पर छपाई हुई। बेदी के दफ़्तर को मुहर मिली थी। आदेश किसने दिया, उसके हस्ताक्षर चाहिए।"
+  },
+  {
+    "title": "The Missing Officer|लापता अफ़सर",
+    "intro": "Malik sent a torn ticket and a note. ‘Meet where this service ends. Bring a doctor. Keep the radio quiet.’|मलिक की पर्ची और फटा टिकट मिला। ‘जहाँ बस खत्म होती है वहाँ डॉक्टर लेकर आना। रेडियो पर मत बताना।’",
+    "leads": [
+      [
+        "clinic",
+        "Nurse • The edge reads 6. She left at 23:05 with Om.|नर्स • किनारे पर 6 लिखा था। वो 23:05 पर ओम को ले गईं।"
+      ],
+      [
+        "bus",
+        "Route 6 • Day service ends at Civil Lines. After 22:00 it ends at the rail depot.|रूट 6 • दिन में सिविल लाइंस आख़िरी स्टॉप है। 22:00 के बाद रेल डिपो।"
+      ],
+      [
+        "rail",
+        "Duty register • Night diversion to the market was cancelled yesterday.|ड्यूटी रजिस्टर • रात को बाज़ार वाला बदला रास्ता कल से बंद है।"
+      ]
+    ],
+    "question": "Where should help go?|मदद कहाँ भेजें?",
+    "answer": [
+      2,
+      "Civil Lines|सिविल लाइंस",
+      "Market|बाज़ार",
+      "Rail depot|रेल डिपो"
+    ],
+    "tips": [
+      "Check when they left.|निकलने का समय देखो।",
+      "Compare the route with the night timetable.|रूट को रात की समय सारणी से मिलाओ।",
+      "The diversion no longer applies.|बदला रास्ता अब लागू नहीं है।"
+    ],
+    "ending": "Om survives. ‘They sell the bikes on paper, then steal them to fill the orders. Malik got me out.’ He hands over the yard deed.|ओम बच गया। ‘पहले कागज़ों पर बाइक बेचते हैं, फिर ऑर्डर पूरा करने को चोरी करते हैं। मलिक ने मुझे बचाया।’ उसने यार्ड के कागज़ दिए।",
+    "choice": [
+      0,
+      "Om asks for one night before anyone knows he survived.|ओम चाहता है कि आज रात उसके बचने की ख़बर बाहर न जाए।",
+      "Notify only the protected review team|सिर्फ़ सुरक्षित समीक्षा टीम को बताएँ",
+      "Send his location over the shared radio|साझा रेडियो पर उसकी जगह बताएँ"
+    ],
+    "light": 2,
+    "date": "17 MAY  •  23:25",
+    "source": "Om • Sealed note|ओम • बंद पर्ची",
+    "record": "Route 6, same night, 23:06. ‘I kept the first page. Lot 4812 was sold before they ever took it.’ The note bears no signature.|उसी रात 23:06, रूट 6। ‘पहला पन्ना मेरे पास है। 4812 को उठाने से पहले ही बेच दिया था।’ पर्ची पर दस्तख़त नहीं हैं।",
+    "challenge": "Independently establish departure with Om and the scheduled night terminus without relying on the anonymous note.|बिना हस्ताक्षर वाली पर्ची के बिना ओम के साथ निकलना और रात का तय आख़िरी स्टॉप दिखाएँ।",
+    "pair": "AB",
+    "reason": "The nurse places them together after 23:00. Route 6 ends at rail after 22:00. A rescue team checks the site rather than assuming a location is certain.|नर्स ने दोनों को 23:00 के बाद देखा। रूट 6 रात को रेल डिपो जाता है। टीम मौके पर पुष्टि करती है।"
+  },
+  {
+    "title": "The Powerful Man|रसूखदार आदमी",
+    "intro": "Three names appear on the yard deed. Who could actually authorise the land transfer alone?|यार्ड की रजिस्ट्री पर तीन नाम हैं। अकेले ज़मीन बेचने की मंज़ूरी कौन दे सकता था?",
+    "leads": [
+      [
+        "archive",
+        "Deed • A transfer requires at least 60 voting units. Holding title is not a vote.|रजिस्ट्री • बिक्री के लिए कम से कम 60 वोट ज़रूरी। नाम होना वोट नहीं है।"
+      ],
+      [
+        "terminal",
+        "Fund register • Kapoor holds 48 votes, Puri 32, trustee Das 20.|फ़ंड रजिस्टर • कपूर के 48 वोट, पुरी के 32 और ट्रस्टी दास के 20 हैं।"
+      ],
+      [
+        "clerk",
+        "Signed proxy • Das gave all 20 votes to Kapoor for this transfer only.|अधिकार पत्र • सिर्फ़ इस बिक्री के लिए दास ने पूरे 20 वोट कपूर को दिए।"
+      ]
+    ],
+    "question": "Who controlled the vote?|वोट किसके नियंत्रण में थे?",
+    "answer": [
+      0,
+      "Kapoor|कपूर",
+      "Puri|पुरी",
+      "Das|दास"
+    ],
+    "tips": [
+      "Read the transfer clause.|बिक्री की शर्त पढ़ो।",
+      "Check delegated votes.|दूसरे को दिए वोट देखो।",
+      "The 20 votes move to the recipient.|20 वोट पाने वाले में जोड़ो।"
+    ],
+    "ending": "Kapoor signed the sale. A cleaner suddenly confesses to moving the five bikes. ‘You won’t need to call the sahib now, will you?’|बिक्री पर कपूर के दस्तख़त हैं। तभी एक सफ़ाईकर्मी ने पाँच बाइक ले जाना कबूल किया। ‘अब साहब को तो नहीं बुलाना पड़ेगा ना?’",
+    "choice": null,
+    "light": 0,
+    "date": "18 MAY  •  10:00",
+    "source": "Land registrar • Transfer|रजिस्ट्रार • बिक्री",
+    "record": "The original bears Kapoor’s signature for lot 4812. An attached board minute mentions a proxy. The sale date is torn away.|4812 के मूल पत्र पर कपूर के हस्ताक्षर हैं। बैठक में दूसरे के वोट का ज़िक्र है। बिक्री की तारीख़ फटी है।",
+    "challenge": "Which two documents establish Kapoor’s own votes and the extra votes assigned to him?|कपूर के अपने वोट और उसे दिए गए अतिरिक्त वोट किनमें दर्ज हैं?",
+    "pair": "BC",
+    "reason": "48 plus 20 gives 68. That is authority to sign, not proof of fraud. Recover a dated duplicate and the actual seizure date.|48 और 20 मिलाकर 68। हस्ताक्षर का अधिकार था। धोखा साबित करने को तारीख़ वाली कॉपी और जब्ती का समय चाहिए।",
+    "interviews": {
+      "clerk": [
+        "‘Das signed a folded sheet. He never saw the name above the fold.’|‘दास ने मुड़े कागज़ पर दस्तख़त किए। ऊपर नाम नहीं देखा।’",
+        "Read the scope of the proxy|अधिकार पत्र की सीमा पढ़ो",
+        "‘One transfer. All twenty votes. Kapoor is named.’|‘एक बिक्री। पूरे बीस वोट। कपूर का नाम है।’",
+        "Was Das paid?|दास को पैसे मिले थे?",
+        "‘I don’t know. The proxy only tells us where his votes went.’|‘पता नहीं। कागज़ से बस ये पता है वोट किसे गए।’"
+      ]
+    }
+  },
+  {
+    "title": "Under Pressure|दबाव",
+    "intro": "The review is due at noon. Rafiq confesses to driving the five stolen frames out himself. Which records make his claim impossible?|दोपहर में समीक्षा है। रफ़ीक ने पाँच फ्रेम ख़ुद ले जाने की बात कबूली। कौन से रिकॉर्ड उसका दावा गलत साबित करते हैं?",
+    "leads": [
+      [
+        "clinic",
+        "12 May • Rafiq in monitored care from 08:10 to 09:05. Nurse and duty doctor both signed.|12 मई • रफ़ीक 08:10 से 09:05 तक निगरानी में। नर्स और डॉक्टर दोनों के हस्ताक्षर।"
+      ],
+      [
+        "tea",
+        "Iqbal saw Rafiq near the depot at 07:30.|इकबाल ने रफ़ीक को 07:30 पर डिपो के पास देखा।"
+      ],
+      [
+        "store",
+        "12 May • Verified gate film shows that lorry leaving at 08:42. No driver’s face visible.|12 मई • जाँचे हुए वीडियो में वही ट्रक 08:42 पर निकला। चालक का चेहरा नहीं दिखा।"
+      ]
+    ],
+    "question": "Pick two records to challenge the confession|कबूलनामे की जाँच के लिए दो रिकॉर्ड चुनें",
+    "answer": [
+      "AC",
+      "A",
+      "B",
+      "C"
+    ],
+    "tips": [
+      "A confession needs checking.|कबूलनामा भी जाँचो।",
+      "An earlier visit is possible.|पहले आना संभव है।",
+      "Compare departure with the treatment window.|निकलने और इलाज का समय मिलाओ।"
+    ],
+    "ending": "Rafiq gives you retired constable Lata’s address. ‘She kept a copy for people like me. Do you think my daughter can still go to school?’|रफ़ीक ने रिटायर्ड सिपाही लता का पता दिया। ‘उन्होंने मेरे जैसों के लिए प्रति रखी थी। मेरी बेटी स्कूल तो जा पाएगी ना?’",
+    "choice": [
+      1,
+      "The deputy wants the confession on top of the file.|डिप्टी कबूलनामा सबसे ऊपर लगाना चाहता है।",
+      "Omit the treatment sheet to meet noon review|समय बचाने के लिए इलाज की पर्ची हटाएँ",
+      "Attach the alibi and request more time|इलाज का सबूत लगाकर समय माँगें"
+    ],
+    "light": 1,
+    "date": "18 MAY  •  11:50",
+    "source": "Rafiq • Second interview|रफ़ीक • दूसरा बयान",
+    "record": "‘My daughter starts school on Monday. He said he’d pay if I did this.’ A promise is not a receipt. Rafiq won’t name the caller.|‘बेटी सोमवार को स्कूल जाएगी। उसने कहा, मान लूँ तो फ़ीस भर देगा।’ वादा रसीद नहीं है। रफ़ीक ने नाम नहीं बताया।",
+    "challenge": "Challenge the driving admission with independent records covering the exact departure.|ट्रक निकलने के समय के स्वतंत्र रिकॉर्ड से रफ़ीक के ड्राइविंग के दावे को जाँचें।",
+    "pair": "AC",
+    "reason": "The admission conflicts with monitored treatment. Clear Rafiq of driving that load. The scholarship promise must be verified separately.|इलाज के समय रफ़ीक ट्रक नहीं चला सकता था। उस खेप के ड्राइवर के रूप में उसे हटाओ। वज़ीफ़े का दावा अलग से जाँचो।",
+    "interviews": {
+      "tea": [
+        "‘He buys tea here for his daughter before school.’|‘स्कूल जाने से पहले बेटी के लिए यहाँ चाय लेता है।’",
+        "What time did you serve him?|चाय कब दी?",
+        "‘Half past seven. My receipt roll ran out right then.’|‘साढ़े सात। तभी बिल की रोल खत्म हुई थी।’",
+        "Did he drive the truck?|ट्रक उसने चलाया?",
+        "‘No idea. I saw him an hour earlier, not at the gate.’|‘पता नहीं। मैंने एक घंटा पहले देखा था, गेट पर नहीं।’"
+      ]
+    }
+  },
+  {
+    "title": "The Hidden Truth|छिपा सच",
+    "intro": "A retired constable kept a carbon copy of the auction book. Find the four-digit lot that was sold before seizure.|रिटायर्ड सिपाही ने नीलामी की कॉपी रखी थी। जब्ती से पहले बिके लॉट के चार अंक खोजो।",
+    "leads": [
+      [
+        "archive",
+        "Carbon copy • 4812 sold 11 May. 4821 sold 14 May. 4182 sold 10 May.|कार्बन कॉपी • 4812 की बिक्री 11 मई, 4821 की 14 मई, 4182 की 10 मई।"
+      ],
+      [
+        "terminal",
+        "Seizures • 4182 on 8 May, 4812 on 12 May, 4821 on 13 May.|जब्ती • 4182 की 8 मई, 4812 की 12 मई, 4821 की 13 मई।"
+      ],
+      [
+        "rail",
+        "Rail receipt • Lot 4812 physically arrived only on 12 May. All dates same year.|रेल रसीद • लॉट 4812 असल में 12 मई को ही पहुँचा। सभी तारीखें एक साल की हैं।"
+      ]
+    ],
+    "question": "Lot sold too early|पहले बिके लॉट का नंबर",
+    "answer": "4812",
+    "tips": [
+      "Match numbers before dates.|पहले नंबर फिर तारीखें मिलाओ।",
+      "Look for a negative gap.|बिक्री से जब्ती घटाने पर ऋणात्मक अंतर खोजो।",
+      "Check the sale on 11 May.|11 मई की बिक्री देखो।"
+    ],
+    "ending": "Lata unfolds a second paper. It is the print shop’s address. ‘Ask why they kept an extra copy.’ The panel meets at nine.|लता दूसरी पर्ची खोलती हैं। उस पर प्रिंटिंग प्रेस का पता है। ‘पूछना, एक प्रति और क्यों रखी थी।’ सुबह नौ बजे समीक्षा है।",
+    "choice": null,
+    "light": 2,
+    "date": "18 MAY  •  21:20",
+    "source": "Retired HC Lata • Duplicate|सेवानिवृत्त मुख्य सिपाही लता • प्रति",
+    "record": "‘I kept the carbon after my register went missing.’ It carries Kapoor’s verified signature. The lot number is clear, the signature has no date beside it.|‘रजिस्टर खोया तो कार्बन बचाकर रखी।’ कपूर के हस्ताक्षर की पुष्टि हुई। लॉट साफ़ है, हस्ताक्षर के पास तारीख़ नहीं है।",
+    "challenge": "Prove sale before seizure using both official dates, independent of when the parcel arrived.|पार्सल पहुँचने की तारीख़ छोड़कर बिक्री और जब्ती के दोनों दर्ज दिन दिखाओ।",
+    "pair": "AB",
+    "reason": "The auction copy and seizure register put sale a day before seizure. Arrival at rail is separate. Lata identifies the signature, but her copy cannot establish who ordered the tow.|नीलामी और जब्ती में बिक्री एक दिन पहले है। रेल पर पहुँचना अलग घटना है। लता की कॉपी गाड़ी उठाने का आदेश देने वाले को नहीं बताती।"
+  },
+  {
+    "title": "The Final Duty|आख़िरी ड्यूटी",
+    "intro": "Bedi offers to resign if the panel leaves Kapoor out. Malik says, ‘My badge, my problem.’ Om says, ‘My daughter will inherit their debt.’ Reconstruct lot 4812.|बेदी ने कपूर को छोड़ने पर इस्तीफ़े की बात की। मलिक बोलीं, ‘बैज मेरा, ज़िम्मेदारी मेरी।’ ओम बोला, ‘कर्ज़ तो मेरी बेटी चुकाएगी।’ लॉट 4812 का क्रम बनाओ।",
+    "leads": [
+      [
+        "chief",
+        "Tow instruction for 4812 dated 12 May. Malik’s old stamp used five days before Bedi took official custody of it.|4812 का आदेश 12 मई का। मलिक की पुरानी मुहर बेदी को आधिकारिक रूप से मिलने से पाँच दिन पहले लगी।"
+      ],
+      [
+        "clerk",
+        "Duplicate refund on lot 4812 paid to the warehouse on 13 May.|लॉट 4812 का दूसरा रिफंड 13 मई को गोदाम को मिला।"
+      ],
+      [
+        "archive",
+        "Kapoor’s signed advance sale for 4812 dated 11 May.|4812 की बिक्री पर कपूर के 11 मई के दस्तख़त।"
+      ]
+    ],
+    "question": "Reconstruct the chain from first to last|घटनाओं को सही क्रम में लगाएँ",
+    "answer": [
+      "CAB",
+      "A",
+      "B",
+      "C"
+    ],
+    "tips": [
+      "Separate payment from sale.|भुगतान और बिक्री अलग करो।",
+      "Trace lot 4812 across three days.|तीन दिन लॉट 4812 को देखो।",
+      "The tow happened between sale and refund.|बिक्री और रिफंड के बीच गाड़ी उठाई गई।"
+    ],
+    "ending": "Malik places her old badge on the review table. ‘Your first morning here, I asked you to clear a road. You made me answer for my own number.’|मलिक मेज़ पर पुराना बैज रखती हैं। ‘पहली सुबह मैंने तुमसे सड़क खाली करवाई थी। आज तुमने मुझसे मेरे ही बैज का हिसाब लिया।’",
+    "choice": null,
+    "light": 0,
+    "date": "19 MAY  •  09:00",
+    "source": "Review panel • Print order|समीक्षा दल • छपाई आदेश",
+    "record": "Signed 11 May instruction P-17 from Deputy Bedi directs the printer to use Malik’s retired stamp on 4812. The printer identifies him in a recorded statement.|11 मई के डिप्टी बेदी के हस्ताक्षर वाले P-17 में 4812 पर मलिक की पुरानी मुहर लगाने का आदेश है। प्रिंटर वाले ने दर्ज बयान में बेदी को पहचाना।",
+    "challenge": "Identify who signed the advance sale and who personally directed the false stamping. Do not substitute a badge for a signature.|पहले बिक्री किसने की और झूठी मुहर का आदेश किसने दिया? बैज को हस्ताक्षर मत मानो।",
+    "pair": "CD",
+    "reason": "Kapoor signed the sale. Bedi ordered the misuse of Malik’s stamp. The payment points to W4, not a personal account. Submit only what each document supports.|बिक्री पर कपूर के हस्ताक्षर हैं। मुहर का गलत इस्तेमाल बेदी ने करवाया। भुगतान W4 को गया, निजी खाते को नहीं। दस्तावेज़ से साबित बातें ही दर्ज करो।",
+    "interviews": {
+      "chief": [
+        "‘You can still leave my name on the order. I’m used to it.’|‘आदेश पर मेरा नाम रहने दो। मुझे आदत है।’",
+        "Who had the stamp on 12 May?|12 मई को मुहर किसके पास थी?",
+        "‘The print shop. The department retired that stamp in April. I forgot to ask for its destruction slip.’|‘प्रिंटिंग प्रेस के पास। अप्रैल में मुहर रद्द हुई। मैंने उसे नष्ट करने की पर्ची नहीं माँगी।’",
+        "Will you face the panel?|समीक्षा दल के सामने आओगी?",
+        "‘Yes. My negligence belongs in the file. So does whoever ordered the print.’|‘हाँ। मेरी लापरवाही दर्ज होनी चाहिए। जिसने छपवाया उसका नाम भी।’"
+      ],
+      "clerk": [
+        "‘My mother signed the first loan on that bike. I couldn’t let them take the register.’|‘पहले लोन पर माँ के दस्तख़त थे। रजिस्टर उन्हें कैसे दे देती?’",
+        "Match the lot to the payment|लॉट से भुगतान मिलाओ",
+        "‘4812. It went to W4 on the thirteenth. I kept the bank return.’|‘4812। तेरह को W4 को गया। मैंने बैंक का कागज़ रखा था।’",
+        "Can you identify the final recipient?|आख़िर में पैसे किसे मिले?",
+        "‘Only as far as W4. Beyond that, anything I say would be a guess.’|‘सिर्फ़ W4 तक। आगे बोलूँ तो अंदाज़ा होगा।’"
+      ]
+    }
+  }
+]

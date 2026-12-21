@@ -8,6 +8,16 @@ var actors={}
 var lights=[]
 var lamp
 var sky
+var stroll=[]
+var idle={}
+const Gait=preload("res://src/locomotion.gd")
+const SITES={
+	"clinic":[-17,10,"Clinic • Admissions|क्लिनिक • भर्ती"],
+	"bus":[34,-8.9,"Bus stop • Route 6|बस स्टॉप • रूट 6"],
+	"store":[7,-29,"Warehouse 4|गोदाम 4"],
+	"archive":[-34,9,"Land records|ज़मीन के रिकॉर्ड"],
+	"rail":[-7,30,"Rail parcel office|रेल पार्सल घर"]
+}
 func build(book):
 	lamp=DirectionalLight3D.new()
 	lamp.rotation_degrees=Vector3(-34,-39,0)
@@ -61,8 +71,8 @@ func build(book):
 				facade(x,z,8,3+(i%3),-d,["b87855","a19783","dfb475","a17c69","d2b99c"][i])
 			for i in [16,24]:
 				facade(34*side,d*i,10,3,-d,"ad835f")
-		wall(Vector3(side*30,1,0),Vector3(.4,4,66))
-		wall(Vector3(0,1,side*26),Vector3(66,4,.4))
+		wall(Vector3(side*41,1,0),Vector3(.4,4,84))
+		wall(Vector3(0,1,side*41),Vector3(84,4,.4))
 		for j in [-21,-11,11,21]:
 			streetlight(side*6.6,j,false)
 		for h in [5.6,5.82,6.07]:
@@ -119,7 +129,82 @@ func build(book):
 		npc.rotation.y=PI if loc[1]<0 else 0.0
 		wall(npc.position+Vector3.UP*.83,Vector3(.53,1.66,.48))
 		actors[key]=npc
+		idle[key]=Gait.new()
+		idle[key].phase_time=actors.size()
+	for route in [[-6.02,-36,36,1.16,"5b7979"],[6.12,34,-37,1.42,"ac4340"],[-7.03,36,13,1.05,"965744"]]:
+		var who=person(world,Vector3(route[0],0,route[1]),route[4])
+		stroll.append([who,Gait.new(),route[1],route[2],route[3]])
+	for i in [-1,1]:
+		block(Vector3(34+2.45*i,1.35,-10),Vector3(.082,2.7,.08),INK,true)
+		block(Vector3(34+1.5*i,.25,-9.82),Vector3(.13,.5,.47),INK,true)
+	block(Vector3(34,2.75,-9.6),Vector3(5.4,.14,1.68),"24636a")
+	block(Vector3(34,1.55,-10),Vector3(5,1.5,.09),INK,true)
+	block(Vector3(34,.51,-9.73),Vector3(4,.11,.6),"956e54",true)
+	signboard(world,"06    /    CIVIL LINES      •      SECTOR 17",Vector3(34,1.77,-9.92),.31)
+	for row in [[-34,11,"LAND   RECORDS"],[-8,30,"PARCELS    /    RAIL"],[8,-29,"04   •   STORAGE"],[-17,11.6,"ADMISSIONS   +"]]:
+		var angle=PI if row[0]<-9 else PI*.5
+		var n=Vector3(sin(angle),0,cos(angle))
+		var c=Vector3(row[0],1.46,row[1])
+		block(c,Vector3(2.8,2.92,.24),"314351",true,Vector3(0,angle,0))
+		for i in 12:block(c+n*.131+Vector3.UP*(i*.148-1.19),Vector3(2.54,.14,.051),"637678",false,Vector3(0,angle,0))
+		signboard(world,row[2],c+n*.18+Vector3.UP*.993,.286,TRIM,angle)
+	for i in 3:
+		var c=Vector3(6.36,.44,-27.32+i*.02)
+		c.z+=i*.88
+		block(c,Vector3(.81,.88,.81),"956e54",true)
+		for d in [-1,1]:block(c+Vector3(0,d*.31,0),Vector3(.83,.063,.83),INK)
+	for i in [-1,1]:
+		for x in [20,31]:
+			tree(i*x,i*9.75 if i<0 else 6.89)
+	for x in [-19,18]:
+		for z in [-8,8]:
+			var l=OmniLight3D.new()
+			l.position=Vector3(x,4,z)
+			l.omni_range=13
+			l.light_color=Color("ffd095")
+			l.light_energy=2
+			world.add_child(l)
+			lights.append(l)
 	bake()
+	weather(0)
+func weather(index):
+	var night=index==2
+	var dusk=index==1
+	lamp.light_color=Color("9cbbea" if night else "ffac72" if dusk else "ffdfbe")
+	lamp.rotation_degrees=Vector3(-48 if night else -19 if dusk else -34,-39,0)
+	lamp.light_energy=.27 if night else .72 if dusk else .68
+	sky.ambient_light_energy=.23 if night else .39 if dusk else .48
+	sky.ambient_light_color=Color("95b1d5" if night else "c5d6e6")
+	sky.sky.sky_material.sky_top_color=Color("0a152b" if night else "4c6484" if dusk else "5384a6")
+	sky.sky.sky_material.sky_horizon_color=Color("34405b" if night else "fc9a60" if dusk else "ffddb1")
+	sky.fog_light_color=Color("223149" if night else "f8b184" if dusk else "efdcc5")
+	sky.fog_density=.012 if index else .0055
+	for l in lights:l.visible=index!=0
+	for tint in ["dad1aa","fff9d1","385465"]:
+		var m=mat(tint)
+		m.emission_enabled=index!=0
+		m.emission=Color("a76537" if tint=="385465" else "fff5cb")
+		m.emission_energy_multiplier=.65 if tint=="385465" else 2.0
+func life(dt,pos):
+	for key in actors:
+		var who=actors[key]
+		var d=pos-who.position
+		if d.length_squared()<196 and who.visible:
+			idle[key].update(who,0,dt)
+			var face=atan2(-d.x,-d.z) if d.length_squared()<13 else PI if who.position.z<0 else 0.0
+			who.rotation.y=lerp_angle(who.rotation.y,face,minf(1,dt*4))
+	for row in stroll:
+		var walker=row[0]
+		var step=sign(row[3]-row[2])
+		var gap=pos-walker.position
+		var pace=row[4] if not (abs(gap.x)<.65 and gap.z*step>0 and gap.z*step<1.1) else 0.0
+		walker.position.z+=step*pace*dt
+		walker.rotation.y=lerp_angle(walker.rotation.y,PI if step>0 else 0.0,minf(1,dt*8))
+		if step*(walker.position.z-row[3])>=0:
+			var end=row[2]
+			row[2]=row[3]
+			row[3]=end
+		if gap.length_squared()<1156:row[1].update(walker,pace,dt)
 func facade(x,z,w,floors,dir,col):
 	var front=z+dir*4
 	var h=floors*3.36

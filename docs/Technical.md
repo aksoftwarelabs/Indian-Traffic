@@ -8,3 +8,11 @@ Static repeated scenery is grouped by mesh and material. Movement and intersecti
 
 ## Expansion
 Move the authored block into addressable cells with shared portals. Load neighbours asynchronously, sleep distant actors and persist incident seeds and entity IDs. Profile geometry, draw calls, physics and save stalls on physical 4 and 6 GB devices before adding crowds. Target 33.3 ms frame time at 30 FPS, optional 16.7 ms at 60. Measure 20 minutes warm with traffic, low battery, interruptions and restore. Compare shadow distance, resolution, ETC2 textures and baked interiors. Require reproducible saves, graph reachability tests and bilingual UI checks for each new story pack.
+
+## Field test 0.2
+
+The game loads data/season.json separately from the first case. Each row has three ordered lead records, a follow-up record, a two-letter citation, an explanation, three hints and optional interview and decision branches. A string answer opens the digit pad. An array with a numeric first element selects an option by zero-based index. An array beginning with letters requires a pair (unordered) or an event sequence (ordered). Keep IDs stable when revising packs. Update the independent solver fixtures and both translations. Do not reorder released episodes without migrating saves.
+
+The first case's final phase remains intact while an episode is active. The season stores the chapter index, found sites, hint count, errors, stage, choices and accepted report citations. Stage 0 collects leads and tests a hypothesis. Stage 3 requires corroboration. Stage 1 waits for an ethical choice. Stage 2 permits advancing. An active property call takes temporary priority. Earlier v1 saves without a season load as an empty season. Android test packages use separate storage. Rank is a fictional compressed score preview. It confers no actual real-world rank.
+
+The character rig shares cached head and hand geometry and merges rigid meshes per joint. The ankle target follows a distance-based cycle and the knee is solved for two equal-length limb sections. Ankle orientation compensates for the thigh and knee. Air, sprint, lean and crouch use blended offsets. NPC gait evaluation is distance-limited. Surface shading is applied after static batching. Three authored light states follow chapter time, without a continuous weather simulation.

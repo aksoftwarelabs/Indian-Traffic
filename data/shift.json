@@ -1,6 +1,6 @@
 {
  "id":"seal17",
- "title":"The missing motorcycle|गुम हुई बाइक",
+ "title":"First day on duty|ड्यूटी का पहला दिन",
  "stages":[
  ["chief","Report to SI Malik inside the station|थाने में एसआई मलिक से मिलें"],
  ["cross","Take the centre of the junction|चौराहे के बीच में जाएँ"],
@@ -23,7 +23,7 @@
  },
  "brief":"Rana, the lights are out. A clinic ambulance is coming from the west. Clear it first, then get both roads moving. Keep the centre clear when you switch.|राणा, बत्ती खराब है। पश्चिम से एम्बुलेंस आ रही है। पहले उसे निकालो, फिर दोनों सड़कें चलवाओ। रास्ता बदलते समय बीच का हिस्सा खाली होना चाहिए।",
  "complaint":"I left my bike at the rail to pick up Ma’s medicine. Both keys are here. They say it was towed. Why would anyone tow a bike from a marked bay?|माँ की दवा लेने गई थी। बाइक रेलिंग के पास थी। दोनों चाबियाँ मेरे पास हैं। लोग कहते हैं कोई उठा ले गया। सही पार्किंग से बाइक कौन उठाता है?",
- "intro":"06:40    /    SECTOR 17\nYour first shift. A dead signal. An ambulance with two minutes to spare.|06:40    /    सेक्टर 17\nपहली ड्यूटी। बंद सिग्नल। एम्बुलेंस के पास सिर्फ़ दो मिनट।",
+ "intro":"14 MAY    /    06:40    /    SECTOR 17\nYour first shift. A dead signal. An ambulance with two minutes to spare.|14 मई    /    06:40    /    सेक्टर 17\nपहली ड्यूटी। बंद सिग्नल। एम्बुलेंस के पास सिर्फ़ दो मिनट।",
  "evidence":{
  "bike":["06:11","Complaint • Medium|शिकायत • मध्यम","Blue 618|नीली 618","Naina parked blue motorcycle SN-618. No tow consent. A silver moon is painted on the tank.|नैना की नीली बाइक SN-618। टंकी पर चाँदी का चाँद। ले जाने की अनुमति नहीं दी।"],
  "seal":["06:14","Physical • High|वस्तु • ठोस","Broken seal|टूटी सील","A fresh orange seal caught in the parking rail reads Y-41. The broken end is triangular.|रेलिंग में फँसी नारंगी सील पर Y-41 है। टूटा किनारा तिकोना है।"],

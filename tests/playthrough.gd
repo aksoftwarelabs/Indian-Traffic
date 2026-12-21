@@ -42,7 +42,7 @@ func run():
 	check(g.yaw<0 and g.pitch<-.19,"independent look finger")
 	g.yaw=0
 	g.drag(2,Vector2(154,460),Vector2(0,-100))
-	await ticks(140)
+	await ticks(260)
 	g.touch(2,Vector2.ZERO,false)
 	g.touch(3,Vector2.ZERO,false)
 	check(g.player.position.z<original.z-5 and g.player.position.z> -15,"walk through door and collide with desk")

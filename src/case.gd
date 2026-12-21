@@ -1,12 +1,13 @@
 extends RefCounted
 signal changed
+var season=preload("res://src/season.gd").new()
 var book:Dictionary
 var s:Dictionary
 func _init(file="res://data/shift.json"):
 	book=JSON.parse_string(FileAccess.get_file_as_string(file))
 	reset(1)
 func reset(level):
-	s={"version":1,"case":book.id,"phase":0,"difficulty":level,"cards":[],"links":[],"hints":0,"trust":70,"integrity":100,"accuracy":100,"xp":0,"traffic":0,"faults":0,"choice":-1,"respect":false,"property":{}}
+	s={"version":1,"case":book.id,"phase":0,"difficulty":level,"cards":[],"links":[],"hints":0,"trust":70,"integrity":100,"accuracy":100,"xp":0,"traffic":0,"faults":0,"choice":-1,"respect":false,"property":{},"season":{}}
 func advance():
 	s.phase+=1
 	changed.emit()
@@ -74,13 +75,44 @@ func submit(index):
 	s.trust+=10
 	advance()
 	return true
+func missing():
+	if book.id!="seal17" or s.phase!=3:return []
+	var order=["rumour","film","amend","roster","denial"]
+	if s.difficulty>0:order+=["seal","log"]
+	if s.difficulty==2:order.append("alibi")
+	for id in order:
+		if id in s.cards:continue
+		for site in book.actions:
+			for a in book.actions[site]:
+				if a[1]==id and has_all(a[2]):return [site,id,a[0]]
+	return []
 func hint():
 	if s.phase!=3:return ""
 	s.hints=mini(3,s.hints+1)
 	changed.emit()
-	return book.hints[s.hints-1]
+	if s.hints==1 or book.id!="seal17":return book.hints[s.hints-1]
+	var lead=missing()
+	if not lead.is_empty():
+		var place=book.places[lead[0]][2].split("|")
+		if s.hints==2:return "Try the next lead at "+place[0]+". Check the map.|अगला सुराग यहाँ देखें • "+place[1]+"। नक्शा खोलें।"
+		if lead[1]=="film":return "At the pharmacy camera, freeze the middle minute. What is moving the bike?|मेडिकल स्टोर के कैमरे पर 06:15 का दृश्य रोकें। बाइक कैसे जा रही है?"
+		var a=lead[2].split("|")
+		return place[0]+"   /   "+a[0]+"|"+place[1]+"   /   "+a[1]
+	if proof_ok():return "Review each suspect against the board and request an order.|कड़ियों से हर संदिग्ध का मिलान करके अनुमति माँगें।"
+	if s.hints==2:return "Read the times and compare the vehicle records. Which statements can you verify independently?|समय और वाहन रिकॉर्ड मिलाओ। किन बयानों की अलग से पुष्टि हो सकती है?"
+	var pairs=book.casual if s.difficulty==0 else book.proof.duplicate()
+	if s.difficulty==2:pairs+=book.expert
+	for pair in pairs:
+		if edge(pair[0],pair[1]) not in s.links:
+			var a=book.evidence[pair[0]][2].split("|")
+			var b=book.evidence[pair[1]][2].split("|")
+			return "Compare these cards on the board • "+a[0]+" + "+b[0]+"|बोर्ड पर इन कार्डों का मिलान करो • "+a[1]+" + "+b[1]
+	return "Remove extra connections. Check the link count under Request order.|अतिरिक्त कड़ियाँ हटाओ। अनुमति में ज़रूरी संख्या देखो।"
 func valid(d):
 	if typeof(d)!=TYPE_DICTIONARY:return false
+	if not d.has("season"):d.season={}
+	if typeof(d.season)!=TYPE_DICTIONARY or not season.valid(d.season):return false
+	if not d.season.is_empty() and d.get("phase",-1)!=6:return false
 	for k in s:
 		if not d.has(k):return false
 		if typeof(s[k]) in [TYPE_INT,TYPE_FLOAT]:

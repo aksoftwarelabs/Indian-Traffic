@@ -3,7 +3,7 @@ var game
 var large=false
 func _draw():
 	var center=size/2
-	var factor=size.x/68
+	var factor=size.x/88
 	draw_rect(Rect2(Vector2.ZERO,size),Color("10202bee"))
 	for axis in 2:
 		var v=Vector2.RIGHT.rotated(axis*PI/2)

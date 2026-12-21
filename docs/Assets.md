@@ -1,8 +1,9 @@
 # Asset register
 | Resource | Origin | Use and obligations |
 | --- | --- | --- |
-| District, vehicles, player, NPCs, signs, props | Original procedural meshes and Godot labels in src/models.gd and src/district.gd | Pre-production models created for this project. No imported game assets. |
-| Character motions and signals | Original pivot animation in src/game.gd | Test animation. Replace with authored rig and transitions for production. |
+| District, vehicles, uniforms, body profiles, signs, props | Original procedural meshes and Godot labels in src/models.gd and src/district.gd | Pre-production models created for this project. |
+| Head and hand anatomy | [MakeHuman base.obj](https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj), source blob d26635e9326e3cca30778fd7b9c00062b03cce09. The header records the September 2020 CC0 release by Data Collection AB, Joel Palmius and Jonas Hauquier. | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Extracted, reoriented, triangulated geometry stored in data/anatomy.json. Vertex colouring, fingers, eyes, hair and uniforms are adapted in code. |
+| Character motions and signals | Original joint hierarchy, two-bone leg motion and upper body animation in src/locomotion.gd | Procedural motion. Needs device and animation review. |
 | Whistle, steps, radio chirp, button and horn waveforms | Generated offline by src/sound.gd | Original synthesized effects. Horn generator is available, no full traffic soundscape yet. |
 | Case files, names, script, localized text and radio scenarios | Original fictional writing in data and src | No real person records or database connections. |
 | Browser stills | Godot renders made with tools/stills.gd | Same provenance as scene assets. Browser UI uses system fonts. |

@@ -1,7 +1,10 @@
 Indian Cop • City of Secrets / AK Software Labs / pre-production
-Original procedural district, persons, vehicle geometry, generated sound effects, dialogue, case file and screenshots made for this project.
+Original procedural district, uniforms, vehicle geometry, generated sound effects, dialogue, case file and screenshots made for this project.
 Barlow Condensed Bold is distributed under SIL OFL 1.1. See fonts/OFL.txt.
 Noto Sans Regular and Noto Sans Devanagari Regular are distributed under SIL OFL 1.1. See fonts/Noto-notice.txt.
 Godot Engine is available under the MIT license at https://godotengine.org/license/
 Engine and dependency notices for future binary distributions: https://godotengine.org/license/#third-party-licenses
-The archive contains project data only and no Godot executable. All ranks, orders, investigative tools and personal records are fictional.
+All ranks, orders, investigative tools and personal records are fictional.
+Head and hand geometry adapted from MakeHuman base.obj (2020 Data Collection AB, Joel Palmius, Jonas Hauquier), released as CC0 in September 2020.
+https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj
+https://creativecommons.org/publicdomain/zero/1.0/

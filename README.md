@@ -1,7 +1,7 @@
 # Indian Cop • City of Secrets
-AK Software Labs | Field test 0.1 | Godot 4.8 | English and Hindi
+AK Software Labs | Field test 0.2 | Godot 4.8 | English and Hindi
 
-A small offline, third-person investigation set in Suryanagar. Play the first assignment, follow a courier’s missing motorcycle through the market and decide what Malik should authorize. After the review, use Radio to take a lost-property call. This is an early playable slice with original procedural art. The campaign, target running time and device performance are unverified.
+A small offline, third-person investigation set in Suryanagar. Play the first assignment, follow a courier’s missing motorcycle through the market and decide what Malik should authorize. After the review, use Radio to take a lost-property call. The Chapter 2 button starts eleven short investigations with a shared story and three possible endings. This is a compact pre-production campaign. The full-length campaign, city and device targets remain in development. Android 0.2 uses a separate app ID and has its own saves.
 
 ## Play
 
@@ -11,6 +11,9 @@ A small offline, third-person investigation set in Suryanagar. Play the first as
 4. Go northeast and listen to Naina. Walk along the shopfronts, visit dispatch to the south and check the records terminal in the station. Revisit people after collecting new evidence. The map shows landmarks. Important objects have proximity prompts.
 5. Open Case file. Tap any card to read it, then another to add or remove a connection. Use the timeline for statements and times. Select only the required number of connections. Ask for authorization, serve it in person, then report to the desk. The final decision is yours. Forensic comparison is optional.
 6. After review, call up Radio. Inspect the found item, interview all three claimants and locate the one whose account matches both attributes.
+
+7. Finish the optional call or go directly to Chapter 2. Visit all three leads in any order. Tap the name, ask a question where available and record the statement. Story opens the file again. Review findings unlocks the number pad, evidence sequence or hypothesis menu. Hints adapt to missing records and the current step.
+8. Read the new exhibit. Tap two letters that support the review question and file the pair. Reports contains earlier rulings. Four decisions and the quality of the file determine the outcome. The compressed rank track is fictional. No real records or law enforcement databases are used.
 
 Touch uses a floating movement area in the lower left and right-hand drag to look. Menu swaps sides. Sprint and crouch are toggles. View switches perspective. Use the context button near a person or object. On desktop use WASD, mouse drag, Shift, C, Space, V, E, B, M and Escape. Traffic uses 1 east/west, 2 north/south and 0 all stop. In menus, click Back to return.
 

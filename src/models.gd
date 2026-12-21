@@ -47,7 +47,14 @@ func bake():
 		for i in unit.instance_count:unit.set_instance_transform(i,batches[key][i])
 		var batch=MultiMeshInstance3D.new()
 		batch.multimesh=unit
-		batch.material_override=mat(key.substr(1))
+		var tint=key.substr(1)
+		if tint in ["454a50","9c8c79","cfb999","e0c497","a55339","cea477","b88066","d3ac83","ad9478","956e54","ccba98","b87855","a19783","dfb475","a17c69","d2b99c","ad835f"]:
+			var finish=ShaderMaterial.new()
+			finish.shader=preload("res://src/surface.gdshader")
+			finish.set_shader_parameter("base",Color(tint))
+			finish.set_shader_parameter("kind",0.0 if tint=="454a50" else 1.0 if tint=="9c8c79" else 2.0)
+			batch.material_override=finish
+		else:batch.material_override=mat(tint)
 		world.add_child(batch)
 	batches.clear()
 func signboard(parent,words,p,px,colour="fff6df",angle=0.0,hindi=false):
@@ -104,67 +111,134 @@ func loft(parent,sections,col,axis=false):
 	n.material_override=mat(col)
 	parent.add_child(n)
 
+var anatomy=JSON.parse_string(FileAccess.get_file_as_string("res://data/anatomy.json"))
+var anatomies={}
+func skin_part(node,kind,skin,side,variant):
+	var code=kind+skin+str(side)+str(variant)
+	if not anatomies.has(code):
+		var source=anatomy[kind]
+		var st=SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in range(0,source[0].size(),3):
+			var x=source[0][i]
+			var y=source[0][i+1]
+			var z=source[0][i+2]
+			var col=Color(skin)
+			var pos:Vector3
+			if kind=="head":
+				var ax=abs(x)
+				pos=Vector3(x*(.11+.005*variant),.53+(y-5.8)*.107,(.45-z)*.104)
+				if z>1.22:
+					if abs(y-6.585)<.073 and ax<.231:col=col.lerp(Color("843e38"),.64)
+					if abs(y-7.25)<.152 and ax>.132 and ax<.515:col=col.darkened(.14)
+					if ax>.135 and ax<.545 and abs(y-(7.49-.65*abs(ax-.34)))<.048:col=Color("362321")
+					if variant==1 and y<6.48:col=col.darkened(.26)
+				if y>7.85-.68*maxf(0,1.37-z) or (z<.57 and y>6.88):col=Color("241b19")
+			else:
+				var curl=clampf((y-.68)/1.1,0,1)
+				pos=Vector3(-(x*.079+.054*curl*curl)*side,-.249-y*.098+.023*curl*curl,-z*(.096-.023*curl))
+			st.set_color(col)
+			st.add_vertex(pos)
+		for i in range(0,source[1].size(),3):
+			var rev=kind=="hand" and side<0
+			for k in ([0,2,1] if rev else [0,1,2]):st.add_index(int(source[1][i+k]))
+		st.generate_normals()
+		anatomies[code]=st.commit()
+	var mesh=MeshInstance3D.new()
+	mesh.mesh=anatomies[code]
+	mesh.material_override=mats.vertex
+	node.add_child(mesh)
+
 func person(parent,p,shirt,police=false):
 	var body=group(parent,p)
-	var skin={"c8a574":"ac7152","167c79":"a86445","e8c9a1":"8a5033","ac4340":"b37656","4c6380":"9f5f46"}.get(shirt,"a56243")
+	var skin={"c4a26e":"a66b49","c8a574":"bd805a","167c79":"b97852","e8c9a1":"905837","ac4340":"b37656","4c6380":"995838"}.get(shirt,"ad6c48")
 	var tied=shirt in ["c8a574","167c79","ac4340"]
-	var pants="927348" if police else "263744"
-	var dark="241f20"
-	var hips=group(body,Vector3(0,0.92,0))
+	var pants="917449" if police else "273849"
+	var dark="291d1b"
+	var hips=group(body,Vector3(0,.91,0))
 	hips.name="Hips"
-	loft(hips,[[-.11,.14,.10,0],[.01,.173,.135,0],[.15,.15,.105,0],[.36,.21,.14,-.01],[.49,.216,.111,0],[.54,.095,.083,0],[.55,0,0,0]],shirt)
-	piece(hips,"o",Vector3(0,.018,0),Vector3(.378,.071,.309),dark)
-	piece(hips,"b",Vector3(0,.02,-.146),Vector3(.071,.046,.018),"d8b763")
-	piece(hips,"c",Vector3(0,.566,0),Vector3(.131,.138,.131),skin)
-	loft(hips,[[.56,.045,.045,-.05],[.613,.079,.096,-.022],[.70,.099,.119,-.01],[.79,.089,.106,0],[.83,.072,.075,0],[.843,0,0,0]],skin)
-	piece(hips,"o",Vector3(0,.751,.033),Vector3(.218,.221,.217),dark)
-	piece(hips,"o",Vector3(0,.626,-.12),Vector3(.056,.011,.011),"763e2c")
+	var chest=group(hips)
+	chest.name="Chest"
+	var head=group(chest)
+	head.name="Head"
+	loft(chest,[[-.045,.162,.121,0],[.023,.168,.122,0],[.048,.18,.135,.001],[.065,.17,.126,.002],[.16,.158,.125,.003],[.23,.179,.13,-.003],[.34,.212,.147,-.007],[.398,.209,.138,-.006],[.454,.224,.113,.002],[.489,.174,.096,.002],[.518,.081,.078,0],[.51,0,0,0]],shirt)
+	loft(hips,[[-.144,.11,.09,.016],[-.097,.172,.135,.013],[.018,.171,.126,0]],pants)
+	loft(hips,[[-.024,.18,.139,0],[.036,.18,.14,0]],dark)
+	piece(hips,"b",Vector3(0,.005,-.14),Vector3(.073,.045,.014),"c29950")
+	piece(chest,"c",Vector3(0,.527,0),Vector3(.13,.13,.13),skin)
+	piece(chest,"c",Vector3(0,.518,0),Vector3(.17,.054,.17),pants if police else shirt)
+	piece(chest,"b",Vector3(0,.273,-.149),Vector3(.019,.198,.009),shirt)
+	for k in 5:
+		piece(chest,"o",Vector3(0,.405-k*.058,-.153+abs(k-1)*.007),Vector3(.014,.014,.012),"594326")
+	var hair="241b19"
+	piece(head,"o",Vector3(0,.751,.004),Vector3(.184,.157,.216),hair)
+	piece(head,"o",Vector3(0,.723,.052),Vector3(.164,.161,.12),hair)
 	if tied:
-		piece(hips,"o",Vector3(0,.704,.127),Vector3(.147,.152,.122),dark)
+		piece(head,"o",Vector3(0,.685,.118),Vector3(.13,.125,.107),hair)
 		if not police:
-			piece(hips,"o",Vector3(0,.578,.148),Vector3(.117,.34,.078),dark)
-			piece(hips,"o",Vector3(0,.458,-.144),Vector3(.383,.109,.069),"cba367")
+			piece(head,"o",Vector3(0,.555,.144),Vector3(.11,.263,.085),hair)
+			piece(chest,"o",Vector3(0,.465,-.096),Vector3(.359,.101,.137),"d09a67")
+			piece(chest,"b",Vector3(.145,.277,-.143),Vector3(.085,.41,.026),"c78b56",Vector3(0,0,-.19))
 	elif shirt=="e8c9a1":
-		piece(hips,"o",Vector3(0,.646,-.115),Vector3(.118,.033,.029),"4a3931")
-		piece(hips,"o",Vector3(0,.601,-.068),Vector3(.156,.083,.113),"4a3931")
-	piece(hips,"o",Vector3(0,.683,-.125),Vector3(.033,.05,.04),skin)
+		piece(head,"o",Vector3(0,.604,-.086),Vector3(.117,.086,.081),"4a3931")
 	for side in [-1,1]:
-		var x=side*.096
-		piece(hips,"o",Vector3(x,.685,0),Vector3(.037,.065,.04),skin)
-		piece(hips,"o",Vector3(x*.41,.713,-.122),Vector3(.034,.014,.014),"d2bbaa")
-		piece(hips,"o",Vector3(x*.41,.713,-.128),Vector3(.014,.014,.012),dark)
-		piece(hips,"o",Vector3(x*.43,.738,-.118),Vector3(.06,.01,.014),dark)
-		piece(hips,"b",Vector3(x,.33,-.132),Vector3(.109,.119,.019),shirt)
-		var arm=group(hips,Vector3(side*.21,.439,0))
+		var x=side*.092
+		piece(head,"o",Vector3(side*.034,.687,-.0855),Vector3(.031,.021,.027),"b1917a")
+		piece(head,"o",Vector3(side*.034,.687,-.0985),Vector3(.012,.010,.003),"291b18")
+		piece(head,"o",Vector3(side*.035,.689,-.100),Vector3(.0016,.0016,.001),"fffcea")
+		piece(head,"o",Vector3(side*.035,.706,-.101),Vector3(.043,.005,.009),hair,Vector3(0,.17*side,-.09*side))
+		if not tied:
+			piece(head,"o",Vector3(side*.016,.624,-.113),Vector3(.042,.011,.016),hair,Vector3(0,.2*side,-.22*side))
+		piece(chest,"b",Vector3(x,.317,-.144),Vector3(.112,.105,.014),shirt,Vector3(0,-side*.21,0))
+		piece(chest,"b",Vector3(x,.368,-.152),Vector3(.118,.033,.013),pants if police else shirt,Vector3(0,-side*.21,0))
+		piece(chest,"o",Vector3(x,.363,-.162),Vector3(.014,.014,.012),"af813e")
+		piece(chest,"b",Vector3(side*.054,.464,-.117),Vector3(.061,.095,.018),shirt,Vector3(.24,0,side*.45))
+		var arm=group(chest,Vector3(side*.202,.429,0))
 		arm.name="Arm"+str(side)
-		arm.rotation.z=side*.11
-		piece(arm,"o",Vector3(0,-.078,0),Vector3(.134,.29,.149),shirt)
-		piece(arm,"c",Vector3(0,-.185,0),Vector3(.122,.07,.122),shirt)
-		piece(arm,"o",Vector3(0,-.29,0),Vector3(.097,.265,.097),skin)
-		var elbow=group(arm,Vector3(0,-.306,0))
+		arm.rotation.z=side*.13
+		loft(arm,[[-.226,.055,.059,0],[-.209,.066,.07,0],[-.185,.064,.067,0],[-.12,.061,.065,0],[-.05,.069,.079,0],[.014,.068,.065,0],[.044,.046,.046,0],[.055,0,0,0]],shirt)
+		piece(arm,"c",Vector3(0,-.203,0),Vector3(.135,.028,.143),pants if police else shirt)
+		piece(arm,"o",Vector3(0,-.259,0),Vector3(.099,.181,.101),skin)
+		var elbow=group(arm,Vector3(0,-.297,0))
+		elbow.name="Elbow"
 		elbow.rotation.x=.19
-		piece(elbow,"o",Vector3(0,-.113,0),Vector3(.087,.284,.084),skin)
-		piece(elbow,"o",Vector3(0,-.287,-.006),Vector3(.07,.139,.094),skin)
-		var leg=group(hips,Vector3(x,-.039,0))
+		loft(elbow,[[-.258,.031,.029,0],[-.19,.034,.034,0],[-.086,.047,.05,0],[-.03,.049,.048,0],[.01,.039,.037,0]],skin)
+		if side<0:
+			piece(elbow,"c",Vector3(0,-.216,0),Vector3(.077,.029,.076),dark)
+			piece(elbow,"o",Vector3(-.038,-.217,0),Vector3(.013,.044,.044),"28323b")
+		var leg=group(hips,Vector3(x,-.034,0))
 		leg.name="Leg"+str(side)
-		loft(leg,[[-.447,.066,.075,0],[-.34,.08,.084,0],[-.11,.092,.114,0],[.012,.094,.105,0],[.059,0,0,0]],pants)
-		var knee=group(leg,Vector3(0,-.41,0))
+		loft(leg,[[-.46,.052,.056,0],[-.417,.068,.076,-.006],[-.389,.073,.08,-.004],[-.371,.066,.073,0],[-.24,.083,.102,0],[-.121,.094,.12,0],[.012,.091,.11,0],[.051,0,0,0]],pants)
+		var knee=group(leg,Vector3(0,-.43,0))
 		knee.name="Knee"
-		loft(knee,[[-.40,.072,.078,0],[-.19,.076,.088,.014],[0,.068,.078,0],[.039,.066,.069,0]],pants)
-		piece(knee,"o",Vector3(0,-.413,-.043),Vector3(.155,.127,.282),dark)
+		loft(knee,[[-.401,.057,.066,0],[-.364,.066,.071,0],[-.345,.06,.063,0],[-.31,.061,.064,0],[-.159,.075,.088,.013],[-.081,.068,.072,.004],[-.049,.069,.078,.001],[0,.068,.075,0],[.035,.06,.068,0]],pants)
+		var foot=group(knee,Vector3(0,-.43,0))
+		foot.name="Boot"
+		loft(foot,[[-.087,.065,.143,-.06],[-.065,.067,.146,-.06],[-.03,.065,.139,-.056],[.008,.06,.106,-.025],[.045,.054,.067,0],[.107,.053,.059,0]],"241d1b")
+		piece(foot,"b",Vector3(0,-.081,-.06),Vector3(.106,.017,.245),"100f10")
+		for k in 4:piece(foot,"b",Vector3(0,.019+k*.011,-.115+k*.013),Vector3(.067,.006,.009),"524036")
 		if police:
-			piece(hips,"b",Vector3(side*.174,.504,0),Vector3(.156,.028,.077),"655033",Vector3(0,0,-side*.16))
-			piece(arm,"b",Vector3(side*.06,-.089,0),Vector3(.014,.076,.072),"233956")
+			piece(chest,"b",Vector3(side*.164,.487,0),Vector3(.152,.024,.069),"705333",Vector3(0,0,-side*.17))
+			piece(chest,"o",Vector3(side*.123,.508,0),Vector3(.023,.009,.023),"e3b86f")
+			piece(arm,"b",Vector3(side*.063,-.086,0),Vector3(.017,.081,.064),"1d354e")
+			piece(arm,"b",Vector3(side*.074,-.08,0),Vector3(.005,.014,.059),"b84930")
+			piece(hips,"b",Vector3(side*.111,.002,.121),Vector3(.074,.109,.051),"38241b")
+			piece(hips,"b",Vector3(side*.111,.023,.149),Vector3(.077,.038,.015),"493024")
 	if police:
-		piece(hips,"c",Vector3(0,.81,0),Vector3(.255,.082,.255),"ae8b56")
-		piece(hips,"c",Vector3(0,.783,0),Vector3(.257,.03,.257),"482d23")
-		piece(hips,"o",Vector3(0,.767,-.101),Vector3(.218,.019,.205),dark)
-		piece(hips,"b",Vector3(0,.818,-.129),Vector3(.045,.047,.012),"ffdda2")
-		piece(hips,"b",Vector3(.165,.027,.076),Vector3(.077,.153,.07),"222632")
-		piece(hips,"c",Vector3(.165,.146,.076),Vector3(.012,.108,.012),"24252c")
-		piece(hips,"b",Vector3(0,.36,.128),Vector3(.242,.086,.023),"493e30")
-		signboard(hips,"POLICE",Vector3(0,.36,.142),.075)
+		loft(head,[[.746,.098,.119,-.011],[.764,.11,.129,-.012],[.783,.115,.132,-.011],[.809,.119,.132,-.015],[.825,.086,.094,-.014],[.833,0,0,0]],"9d7943")
+		piece(head,"c",Vector3(0,.761,-.012),Vector3(.218,.029,.256),"4c3427")
+		piece(head,"o",Vector3(0,.743,-.11),Vector3(.215,.017,.185),"30271c")
+		piece(head,"o",Vector3(0,.786,-.145),Vector3(.032,.046,.011),"edc274")
+		piece(hips,"b",Vector3(.164,.031,.07),Vector3(.066,.148,.06),"242830")
+		piece(hips,"c",Vector3(.164,.153,.07),Vector3(.01,.113,.01),"24252c")
+		piece(chest,"b",Vector3(0,.361,.139),Vector3(.227,.072,.019),"433528")
+		signboard(chest,"POLICE",Vector3(0,.361,.151),.071)
+		piece(chest,"b",Vector3(-.103,.411,-.134),Vector3(.109,.027,.016),"2a211e")
+		signboard(chest,"MALIK" if tied else "RANA",Vector3(-.103,.411,-.144),.025,"ffeec3",PI)
 	combine(body)
+	skin_part(head,"head",skin,1,-1 if tied else 1)
+	for side in [-1,1]:skin_part(chest.get_node("Arm"+str(side)+"/Elbow"),"hand",skin,side,0)
+	if tied:body.scale=Vector3(.91,.945,.93)
 	return body
 
 func car(parent,tint,medic=false):
