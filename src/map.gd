@@ -3,8 +3,10 @@ var game
 var large=false
 func _draw():
 	var center=size/2
-	var factor=size.x/88
+	var factor=size.x/120
 	draw_rect(Rect2(Vector2.ZERO,size),Color("10202bee"))
+	var ring=Vector2.ONE*47*factor
+	draw_rect(Rect2(center-ring,ring*2),Color("3d515d"),false,11.8*factor)
 	for axis in 2:
 		var v=Vector2.RIGHT.rotated(axis*PI/2)
 		draw_line(center-v*size.x/2,center+v*size.x/2,Color("3d515d"),factor*10.8)
@@ -33,6 +35,10 @@ func _draw():
 		if large and id in ["chief","tea","clerk","cross"]:
 			var label={"chief":"Station|थाना","tea":"Market|बाज़ार","clerk":"Yard|यार्ड","cross":"17"}[id]
 			draw_string(font,pt+Vector2(-37,-18),game.t(label),HORIZONTAL_ALIGNMENT_CENTER,74,18)
+	if not game.drive.riding:
+		var car=game.drive.car.root.position
+		var park=center+Vector2(car.x,car.z)*factor
+		draw_rect(Rect2(park-Vector2(4,5),Vector2(8,10)),Color("59aaff"))
 	var dir=Vector2.UP.rotated(-game.yaw)
 	draw_colored_polygon([p+dir*10,p+dir.rotated(2.38)*8,p+dir.rotated(-2.38)*8],Color("7cf4ef"))
 	draw_string(font,Vector2(9,19),"N",HORIZONTAL_ALIGNMENT_LEFT,-1,15)

@@ -1,0 +1,26 @@
+{
+ "title":"One plate, three vans|एक नंबर, तीन वैन",
+ "brief":"22:40 • A driver has been held after six boxes of school exam papers disappeared. Three white vans at South Depot carry the same registration. One brought the boxes in. Find it before anyone blames the man whose name is on the papers.|22:40 • स्कूल की परीक्षा के छह डिब्बे गायब हैं। एक चालक को रोक रखा है। साउथ डिपो की तीन सफ़ेद वैन पर एक ही नंबर है। पता करो डिब्बे किसमें आए। सिर्फ़ कागज़ पर नाम देखकर किसी को दोष मत देना।",
+ "sites":{
+  "eastgate":[40,-18.2,"East cargo gate|पूर्वी माल गेट"],
+  "northtoll":[-24.5,-40,"North toll booth|उत्तरी टोल बूथ"],
+  "westbay":[-40,18.6,"West repair bay|पश्चिमी वर्कशॉप"],
+  "depot":[23,40,"South depot|दक्षिणी डिपो"]
+ },
+ "records":[
+  "Dispatch • Bag seals 91–96. At 22:04 the guard copied plate SN-732 and the driver’s name from a booking slip. He did not see the driver’s face.|डिस्पैच • सील 91–96। रात 22:04 पर गार्ड ने बुकिंग पर्ची से नंबर SN-732 और चालक का नाम उतारा। उसने चेहरा नहीं देखा।",
+  "Toll photo • The six marked boxes are visible through the side door. The van has two black roof rails. The plate is washed out by glare.|टोल फ़ोटो • खुले दरवाज़े से छह निशान वाले डिब्बे दिखे। छत पर दो काली रेलिंग हैं। चमक के कारण प्लेट नहीं दिखी।",
+  "Mechanic Salim • ‘I tightened the door just before loading. We used a bright amber patch on the left rear door. The other vans were still waiting.’|मिस्त्री सलीम • ‘माल रखने से पहले दरवाज़ा कसा था। पीछे बाएँ दरवाज़े पर नारंगी पट्टी लगाई थी। बाकी गाड़ियाँ तब तक खड़ी थीं।’"
+ ],
+ "tips":[
+  "The booking slip cannot identify a vehicle on its own.|अकेली बुकिंग पर्ची गाड़ी की पहचान नहीं कर सकती।",
+  "Check one detail above the doors and another on the back.|एक निशान दरवाज़ों से ऊपर और दूसरा पीछे देखो।",
+  "Look for both black roof rails and the amber door patch. Confirm with the two independent sources.|काली रेलिंग और नारंगी पट्टी दोनों देखें। अलग-अलग स्रोतों से मिलान करें।"
+ ],
+ "sources":["Booking slip|बुकिंग पर्ची","Toll photo|टोल फ़ोटो","Salim’s statement|सलीम का बयान"],
+ "choices":["Hold the registered driver on the plate alone|सिर्फ़ नंबर पर असली चालक को रोकें","Secure boxes, clear the driver and trace the booking|डिब्बे सुरक्षित करें, चालक को छोड़ें और बुकिंग जाँचें"],
+ "endings":[
+  "Review overturned your decision. The real driver lost a shift while the booking clerk disappeared. The papers are safe. The person behind the copy is still unknown.|समीक्षा में फ़ैसला पलटा। बेगुनाह चालक की ड्यूटी छूटी और बुकिंग क्लर्क गायब हो गया। पेपर सुरक्षित हैं, लेकिन नंबर किसने बदला पता नहीं चला।",
+  "The driver calls his daughter before her exam. All six seals are intact. The booking record bears code W4, the same contractor named in the missing motorcycle file. Malik asks you to preserve the original.|चालक ने परीक्षा से पहले बेटी को फ़ोन किया। छह सील सही हैं। बुकिंग पर्ची पर W4 है, वही ठेकेदार जो बाइक केस में था। मलिक ने कहा कि असली कागज़ सँभालकर रखना।"
+ ]
+}

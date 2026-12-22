@@ -1,8 +1,8 @@
-# Development tracker • 0.2
+# Development tracker • 0.4
 | Area | Verified in this slice | Next acceptance gate |
 | --- | --- | --- |
 | M1 foundation | Godot boot, fixed block, exterior and walk-in station, desk, movement, camera view switch, controller logic | Test multitouch on hardware, roofs and corner collisions. Custom appearance, facial animation and further motion capture work. |
-| M2 traffic | Straight left-side approaches, queues, all-stop clearance, ambulance, whistle and scoring | Add visible working signal phases outside duty, lane turns, realistic vehicle variety, dispatch incidents and independent driver tests. No player driving yet. |
+| M2 traffic | Straight left-side approaches, queues, all-stop clearance, ambulance, whistle and scoring | Add AI lane turns, realistic vehicle variety, dispatch incidents and independent driver tests. The player can drive the station SUV. |
 | M3 investigation | One authored case with ten cards, correction, three CCTV stills, alibi, optional lab comparison, links, permission, custody and review | Deeper questioning and confrontation, suspect pins, player-authored timeline, custody animation, asynchronous forensics and reusable chapter adapter. |
 | M4 opening | A short connected path and cliffhanger. Illustrated mobile case companion. | Conduct first-time player sessions. Record where people get lost and time to first valid deduction. Expand only with distinct investigation beats. No 30–45 minute claim. |
 | M5 city | One expanded block with chapter lighting, surface shading, short foot patrol loops and five new sites. One seeded side call after review. | Replace temporary scenery, give citizens schedules, build a district transition with a measured streaming budget. Add functional lighting, weather and original ambient audio. |
@@ -15,3 +15,9 @@ Give five new players the mission without explaining the clues. Record their fir
 ## 0.3 update
 
 Implemented in the Android test branch and CPU-tested in Godot: seal rotation and transcription, fragment comparison, three scrub-enabled camera excerpts, evidence-specific interviews, bike inspection and slip recovery, diary, map pins, persistent controls, investigation-only slot, signal heads and a new seeded relief call. Remaining work includes native device profiling, more natural motion transitions, higher-detail face and vehicle art, independent driving, intersection turns, larger districts and longer branching chapter missions.
+
+## 0.4 update
+
+- Implemented a single drivable patrol SUV, 4 linked roads around the block, night assignment 42, evidence review and a separate checkpoint. Tweaked turn anticipation, toe-off and elbow swing. NPCs check space near the patrol car.
+- Next up are door and seating animations, believable faces and clothing, AI turns onto the perimeter, better route guidance and higher-detail storefronts. Traffic still loops on two axes. Camera occlusion, foot sliding and collisions need manual review.
+- Validate landscape touch layout, backgrounding, frame pacing, GPU load during night lighting and save recovery on Android hardware. Neither a sustained 30 FPS nor full campaign length has been established.

@@ -10,6 +10,9 @@ const FAINT="adc1c8"
 const INK="0a171f"
 const PANEL="132630"
 const GREEN="75dfc6"
+var drive=preload("res://src/drive.gd").new()
+var night=preload("res://src/night.gd").new()
+var entry
 var yard=preload("res://src/yard.gd").new()
 var exhibits=preload("res://src/exhibits.gd").new()
 var file=Case.new()
@@ -77,6 +80,8 @@ func _ready():
 	add_child(sound)
 	district=District.new(self)
 	district.build(file.book)
+	drive.build(self)
+	night.build(self)
 	district.lamp.shadow_enabled=quality==1
 	file.book.places.merge(District.SITES)
 	if file.book.has("recovery"):yard.create(self)
@@ -122,14 +127,17 @@ func t(s):
 	var bits=s.split("|")
 	return bits[1] if hindi and bits.size()>1 else bits[0]
 func path():
+	if night.enabled:return "user://night42_%d.json"%slot
 	if special:return "user://%s_inquiry_%d.json"%[file.book.id.validate_filename(),slot]
 	return "user://%s_%d.json"%[file.book.id.validate_filename(),slot]
 func checkpoint():
+	if night.enabled and not file.s.night.is_empty():file.s.night.stops=drive.strikes
 	last_error=""
 	if not file.save_to(path()):
 		last_error=t("Save failed|सेव नहीं हुआ")
 		push_error(last_error)
 func spawn():
+	drive.reset(self)
 	marker=""
 	cam.fov=60
 	avatar.visible=true
@@ -151,6 +159,9 @@ func route():
 	if marker!="" and marker in file.book.places:return marker
 	return target()
 func target():
+	if night.enabled and not file.s.night.is_empty():
+		var sites=night.pending(file.s.night)
+		return sites[0] if not sites.is_empty() else ""
 	if yard.active(self):return yard.KEY
 	if file.relief.active(file.s):
 		var remaining=file.relief.pending(file.s.relief)
@@ -169,13 +180,14 @@ func loc(id):
 func nearest():
 	var pool=file.book.places.keys() if file.s.phase==3 else [target()]
 	if file.relief.active(file.s):pool=file.relief.pending(file.s.relief)
+	if night.enabled:pool=night.pending(file.s.night)
 	if on_story():pool=file.season.pending(file.s)
 	if post_case() and file.s.property.examined:pool=property_case.data.people
 	var best=""
 	var distance=3.18
 	for id in pool:
 		if id=="":continue
-		if file.s.phase==3 and (id in ["cross","owner",yard.KEY] or id in District.SITES):continue
+		if file.s.phase==3 and (id in ["cross","owner",yard.KEY] or id in District.SITES or id in night.data.sites):continue
 		var d=player.position.distance_to(loc(id))
 		if d<distance and (id!="cross" or d<1.19):
 			distance=d
@@ -231,6 +243,11 @@ func btn(words,x,y,w,h,fn,primary=false,sz=21,parent=null):
 	b.pressed.connect(fn)
 	return put(b,x,y,w,h,parent)
 func clear(next):
+	if page=="drive":drive.release()
+	if page=="van":
+		drive.car.root.visible=true
+		cam.fov=60
+		camera_follow()
 	if page=="recovery":
 		cam.fov=60
 		yard.refresh(self)
@@ -264,6 +281,7 @@ func sheet(title,subtitle,back):
 	label(title,126,111,903,67,47,WHITE,true)
 	btn("Back|वापस",1030,88,124,58,back)
 func menu():
+	night.reset(self)
 	special=false
 	for model in yard.bikes:model.visible=false
 	district.weather(0)
@@ -292,8 +310,9 @@ func menu():
 	btn("New game|नई शुरुआत",60,463,404,62,new_screen,not FileAccess.file_exists(path()))
 	btn(t("Save slot  |सेव स्लॉट  ")+str(slot),60,540,195,57,cycle_slot)
 	btn("हिन्दी|English",269,540,195,57,toggle_lang)
-	btn("Investigation only|सिर्फ़ जाँच",60,610,404,58,quick_screen)
-	label("OFFLINE     /     FIELD TEST    0.3",61,673,395,32,16,FAINT,true)
+	btn("Investigation only|सिर्फ़ जाँच",60,610,206,58,quick_screen,false,18)
+	btn("Night patrol|रात की गश्त",277,610,187,58,night.title.bind(self),true,19)
+	label("OFFLINE     /     FIELD TEST    0.4",61,673,395,32,16,FAINT,true)
 func quick_screen():
 	special=true
 	sheet("Investigation only|सिर्फ़ जाँच","17-A    /    "+t("INDEPENDENT SAVE|अलग सेव")+"   "+str(slot),menu)
@@ -339,6 +358,9 @@ func start(level):
 	clock=0
 	sound.play("radio")
 func hud():
+	if drive.riding:
+		drive.hud(self)
+		return
 	clear("play")
 	yard.refresh(self)
 	playing=true
@@ -351,7 +373,8 @@ func hud():
 	minimap.game=self
 	put(minimap,1084,22,166,166)
 	btn("Map|नक्शा",1084,192,166,49,citymap)
-	if file.relief.active(file.s):
+	if night.enabled and file.s.night.choice==-1:btn("Hint|मदद",610,24,158,56,night.hint.bind(self))
+	elif file.relief.active(file.s):
 		btn("Radio • 17-C|रेडियो • 17-C",610,24,158,56,file.relief.screen.bind(self),true,18)
 	elif file.s.phase==6 and special:
 		btn("Radio • 17-C|रेडियो • 17-C",610,24,158,56,file.relief.screen.bind(self),true,18)
@@ -379,14 +402,16 @@ func hud():
 	sprint_button=btn("Walk|चलें" if sprint else "Sprint|दौड़ें",834,613,130,61,toggle_sprint)
 	btn("Jump|कूदें",1119,534,119,61,jump)
 	action=btn("",853,448,384,72,interact,true)
+	entry=btn("Enter SUV|गाड़ी में बैठें",948,366,289,67,drive.board.bind(self),true)
 	if side<0:
 		for n in ui.get_children():
-			if n is Button and n.position.y>400:n.position.x=1280-n.position.x-n.size.x
+			if n is Button and n.position.y>350:n.position.x=1280-n.position.x-n.size.x
 	refresh()
 func refresh():
 	var id=target()
 	var text=t(file.book.stages[file.s.phase][1])
-	if file.relief.active(file.s):
+	if night.enabled:text=drive_goal(false)
+	elif file.relief.active(file.s):
 		text="17-C   •   "+(t(file.book.places[id][2]) if id!="" else t("Open radio to review|रेडियो खोलकर जाँचें"))
 	elif post_case():
 		text=t("Interview all three claimants • Radio|तीनों से मिलें • रेडियो") if id=="" else t("Inspect item|सामान जाँचें")+"   /   "+t(file.book.places[id][2])
@@ -410,8 +435,17 @@ func refresh():
 		signal_label.text=state+"     •     "+t("Ambulance|एम्बुलेंस")+"  "+("OK" if traffic.emergency else t("WEST|पश्चिम"))+"     •     EW  %d/3     NS  %d/3"%[mini(3,traffic.passed[0]),mini(3,traffic.passed[1])]
 		return
 	var key=nearest()
+	entry.visible=drive.near(self)
 	action.visible=key!=""
 	if key!="":action.text=t(file.book.places[key][2])+"   ›"
+func drive_goal(distance=true):
+	var dest=route()
+	if dest=="":return t("Free patrol • Sector 17|खुली गश्त • सेक्टर 17") if night.enabled else t("Park and investigate on foot|गाड़ी रोककर पैदल जाँचें")
+	var meters=player.position.distance_to(loc(dest))
+	var nameplate=t(file.book.places[dest][2])
+	if not distance:return nameplate
+	if meters<8:return nameplate+t(" • Stop and exit| • रुककर उतरें")
+	return nameplate+"   /   %d m"%roundi(meters)
 func view():
 	first=not first
 func update_motion_labels():
@@ -447,10 +481,24 @@ func pause_game():
 	btn(t("Shadows|छाया")+"   "+str(quality),455,385,309,65,toggle_quality)
 	btn("Swap controls|कंट्रोल बदलें",786,385,314,65,swap)
 	btn(t("Look speed|कैमरा गति")+"   "+str(sensitivity)+"×",127,471,322,66,nav.speed.bind(self))
-	btn("Case diary|केस डायरी",469,471,285,66,nav.diary.bind(self))
+	if night.enabled:btn("Night file|रात की फ़ाइल",469,471,285,66,night.notes.bind(self))
+	else:btn("Case diary|केस डायरी",469,471,285,66,nav.diary.bind(self))
+	btn("Reset SUV|गाड़ी वापस",781,471,315,66,reset_suv)
 	label("Left pad to move. Drag opposite side to look. Keyboard: WASD, drag, Shift, Space, C, V, E, B, M, Esc. Traffic: 1, 2, 0.\nSaves resume at the station. Unfinished traffic restarts.|पैड से चलें। दूसरी ओर खींचकर घूमें। सेव खोलने पर थाने से शुरू करेंगे। अधूरी ट्रैफ़िक ड्यूटी फिर करनी होगी।",128,545,984,102,17,FAINT)
+func reset_suv():
+	var strikes=drive.strikes
+	var was_driver=drive.riding
+	drive.reset(self)
+	drive.strikes=strikes
+	if was_driver:
+		player.position=drive.car.root.position+Vector3(0,.02,1.89)
+		hud()
+		drive.board(self)
+	else:hud()
 func stats():
 	var s=file.s
+	if night.enabled:
+		return t("Records %d/3     •     Vans checked %d/3     •     Hints %d/3\nCorrections %d     •     Hard contacts %d|रिकॉर्ड %d/3     •     वैन %d/3     •     मदद %d/3\nसुधार %d     •     टक्कर %d")%[s.night.seen.size(),s.night.views.size(),s.night.hints,s.night.errors,drive.strikes]
 	return t("Trust %d     •     Integrity %d     •     Accuracy %d     •     XP %d\nTraffic %d/100      /      Hints %d      /      Revisions %d|भरोसा %d     •     ईमानदारी %d     •     सटीकता %d     •     XP %d\nट्रैफ़िक %d/100      /      मदद %d      /      संशोधन %d")%[s.trust,s.integrity,s.accuracy,s.xp,s.traffic,s.season.get("hints",s.hints),s.faults]
 func switch_in_game():
 	hindi=not hindi
@@ -483,6 +531,9 @@ func interact():
 	var key=nearest()
 	if key=="":return
 	sound.play("radio")
+	if night.enabled:
+		night.visit(self,key)
+		return
 	if file.relief.active(file.s):
 		if file.relief.visit(file.s.relief,key):
 			checkpoint()
@@ -504,6 +555,7 @@ func interact():
 			portrait("chief",file.book.brief)
 			btn("Accept duty|ड्यूटी लें",68,604,380,73,accept_duty,true)
 		1:
+			drive.reset(self)
 			duty=true
 			traffic.reset(true)
 			player.position=Vector3.ZERO
@@ -609,6 +661,9 @@ func playback(i):
 	exhibits.footage(self)
 	exhibits.scrub([0,5,10][i],self)
 func notebook():
+	if night.enabled:
+		night.notes(self)
+		return
 	if file.relief.active(file.s):file.relief.screen(self);return
 	if on_story():
 		file.season.open(self)
@@ -679,8 +734,9 @@ func request(i):
 		message("Order 17-A issued|आदेश 17-A जारी","Locate the driver at the dispatch yard and explain the order.|यार्ड में चालक को ढूँढें और आदेश समझाएँ।",hud)
 	else:message("Order refused|अनुमति नहीं मिली","The file fails to support this request. Reconsider the statements and your links. Integrity −5, accuracy −10.|फ़ाइल से इसकी पुष्टि नहीं हुई। बयान और कड़ियाँ फिर देखें। ईमानदारी −5, सटीकता −10।",notebook)
 func _notification(what):
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED] and page=="drive":pause_game()
 	if what==NOTIFICATION_WM_GO_BACK_REQUEST and page!="menu":
-		if page=="play":pause_game()
+		if page in ["play","drive"]:pause_game()
 		elif page=="sheet" and not playing:menu()
 		else:hud()
 func touch(id,pos,down):
@@ -702,6 +758,10 @@ func drag(id,pos,delta):
 		yaw-=delta.x*.005*sensitivity
 		pitch=clampf(pitch-delta.y*.004*sensitivity,-.93,.42)
 func _input(e):
+	if page=="drive":
+		if e is InputEventScreenTouch:drive.pointer(e.index,e.position-ui.global_position,e.pressed)
+		if e is InputEventMouseButton and e.button_index==1 and e.device!=-1:drive.pointer(-2,e.position-ui.global_position,e.pressed)
+		return
 	if page=="seal" and ((e is InputEventScreenDrag) or (e is InputEventMouseMotion and e.device!=-1 and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))):
 		exhibits.flip_goal+=e.relative.x*.014
 		exhibits.angle=exhibits.flip_goal
@@ -714,12 +774,25 @@ func _input(e):
 func _unhandled_input(e):
 	if e is InputEventKey and e.pressed and not e.echo:
 		if page=="intro":hud()
+		elif page=="drive":
+			match e.keycode:
+				KEY_ESCAPE:pause_game()
+				KEY_R:drive.shift()
+				KEY_E:drive.dismount(self)
+				KEY_L:drive.lights()
+				KEY_H:drive.warning()
+				KEY_M:citymap()
+				KEY_B:notebook()
+				KEY_V:drive.view()
 		elif page=="play":
 			match e.keycode:
 				KEY_ESCAPE:pause_game()
 				KEY_B:notebook()
 				KEY_M:citymap()
-				KEY_E:interact()
+				KEY_E:
+					if nearest()=="" and drive.near(self):drive.board(self)
+					else:interact()
+				KEY_F:drive.board(self)
 				KEY_V:view()
 				KEY_SPACE:jump()
 				KEY_C:toggle_crouch()
@@ -733,10 +806,11 @@ func _unhandled_input(e):
 func _physics_process(dt):
 	exhibits.tick(self,dt)
 	clock+=dt
-	if page in ["menu","intro","play"]:
-		traffic.tick(dt,player.position)
+	if page in ["menu","intro","play","drive"]:
+		traffic.tick(dt,player.position,drive.car.root)
 		district.signals(traffic.active,duty or (file.s.phase==1 and page=="play"))
-		district.life(dt,player.position)
+		district.life(dt,player.position,drive.car.root,traffic)
+	if page=="drive":drive.tick(self,dt);return
 	if page=="menu":gait.update(avatar,0,dt)
 	if page=="interview":
 		for id in district.actors:district.idle[id].update(district.actors[id],0,dt)
@@ -763,8 +837,12 @@ func _physics_process(dt):
 	vec=vec.limit_length()
 	var direction=Vector3(vec.x,0,vec.y).rotated(Vector3.UP,yaw)
 	var speed=1.25 if crouch else (5.45 if sprint or Input.is_key_pressed(KEY_SHIFT) else 1.96)
-	player.velocity.x=direction.x*speed
-	player.velocity.z=direction.z*speed
+	var planar=Vector2(player.velocity.x,player.velocity.z)
+	var desired=Vector2(direction.x,direction.z)*speed
+	var rate=20.0 if vec.length()>.04 else 29.0
+	planar=planar.move_toward(desired,dt*rate)
+	player.velocity.x=planar.x
+	player.velocity.z=planar.y
 	player.velocity.y=maxf(-24,player.velocity.y-12*dt)
 	var next=player.position+player.velocity*dt
 	for c in traffic.cars:
@@ -780,10 +858,16 @@ func _physics_process(dt):
 			if abs(gap.x)<.55 and abs(gap.z)<1.22 and gap.length_squared()<model.to_local(player.position).length_squared():
 				player.velocity.x=0
 				player.velocity.z=0
+	if night.enabled:
+		for van in night.vans:
+			var p=van.to_local(player.position+player.velocity*dt)
+			if absf(p.x)<1.28 and absf(p.z)<2.41 and p.length_squared()<van.to_local(player.position).length_squared():
+				player.velocity.x=0
+				player.velocity.z=0
 	player.move_and_slide()
 	turn=angle_difference(avatar.rotation.y,atan2(-direction.x,-direction.z)) if vec.length()>.05 else 0.0
 	if vec.length()>.05:avatar.rotation.y=lerp_angle(avatar.rotation.y,atan2(-direction.x,-direction.z),minf(1,14*dt))
-	animate(Vector2(player.velocity.x,player.velocity.z).length(),dt)
+	animate(Vector2(player.get_real_velocity().x,player.get_real_velocity().z).length(),dt)
 	knob.position=ring.position+Vector2(54,54)+joy*56
 	camera_follow()
 	refresh()

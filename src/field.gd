@@ -17,6 +17,12 @@ func speed(g):
 func locations(g):
 	var sites=["chief","tea","clerk","clinic","archive","bus","rail","store"]
 	var names=["Station|थाना","Market|बाज़ार","Yard|यार्ड","Clinic|क्लिनिक","Land records|ज़मीन रिकॉर्ड","Bus stop|बस स्टॉप","Rail|रेल","Warehouse|गोदाम"]
+	if g.night.enabled:
+		sites=sites.slice(0,4)
+		names=names.slice(0,4)
+		for key in g.night.data.sites:
+			sites.append(key)
+			names.append(g.night.data.sites[key][2])
 	g.label("Pin a destination. The dashed line shows the bearing. The gold arrow shows which way to turn.|मंज़िल चुनें। टूटी रेखा दिशा और सुनहरा तीर घूमने का रास्ता बताता है।",622,175,515,112,20)
 	for i in sites.size():
 		g.btn(names[i],622+i%2*261,301+int(i/2)*66,249,57,g.set_route.bind(sites[i]),g.marker==sites[i],19)

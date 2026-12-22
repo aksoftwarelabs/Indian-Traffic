@@ -38,3 +38,9 @@ tests/showcase.gd captures inspection stills with CAPTURE_DIR set. tests/reel.gd
 ## 0.3 checks
 
 The extended playthrough exercises tag rotation, transcription mistakes, interrupted footage, a weak frame, an irrelevant challenge, a verified reply, laboratory comparison, an incorrect bike, an opened seat, sealed evidence, control persistence, independent special-case saves, map pins and light states. tests/relief.gd evaluates 1,000 seeds for uniqueness, rejects premature and duplicate submissions, checks replay scoring and plays a radio call while an existing chapter is suspended. These are simulations, not device sessions. tests/preview.gd captures a scripted selection of actual in-engine views using a fixed time step and setup state between shots. The recording is silent and does not measure mobile performance.
+
+## 0.4 verification
+
+Run bash tools/check.sh. The additional tests/patrol.gd suite simulates touch events, focus loss, a complete loop under steering control without surrounding traffic, separate traffic and road guards, and evidence play using scripted site positions. It covers all three van layouts and both outcomes. Scene automation cannot prove usability, device performance or safe real-world driving behavior.
+
+To inspect the 3D views, create an empty CAPTURE_DIR and use a disposable XDG_DATA_HOME. Run Godot with --audio-driver Dummy --fixed-fps 30 --script tests/patrol_capture.gd for stills or --fixed-fps 16 --script tests/patrol_reel.gd for a staged sequence. The reel sets the car position, simulates input and skips records to show the depot. Rendering speed is unrelated to physical phone performance.

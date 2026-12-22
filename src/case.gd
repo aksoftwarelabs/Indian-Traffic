@@ -8,7 +8,7 @@ func _init(file="res://data/shift.json"):
 	book=JSON.parse_string(FileAccess.get_file_as_string(file))
 	reset(1)
 func reset(level):
-	s={"version":2,"case":book.id,"phase":0,"difficulty":level,"cards":[],"links":[],"hints":0,"trust":70,"integrity":100,"accuracy":100,"xp":0,"traffic":0,"faults":0,"choice":-1,"respect":false,"relief":{},"property":{},"season":{},"reply":"","recovered":false,"bagged":false}
+	s={"version":2,"case":book.id,"phase":0,"difficulty":level,"cards":[],"links":[],"hints":0,"trust":70,"integrity":100,"accuracy":100,"xp":0,"traffic":0,"faults":0,"choice":-1,"respect":false,"relief":{},"property":{},"season":{},"night":{},"reply":"","recovered":false,"bagged":false}
 func advance():
 	s.phase+=1
 	changed.emit()
@@ -139,6 +139,10 @@ func hint():
 	return "Remove extra connections. Check the link count under Request order.|अतिरिक्त कड़ियाँ हटाओ। अनुमति में ज़रूरी संख्या देखो।"
 func valid(d):
 	if typeof(d)!=TYPE_DICTIONARY:return false
+	if not d.has("night"):d.night={}
+	if typeof(d.night)!=TYPE_DICTIONARY:return false
+	if not d.night.is_empty():
+		if d.get("phase",-1)!=0 or not preload("res://src/night.gd").new().valid(d.night):return false
 	if not d.has("season"):d.season={}
 	if not d.has("relief"):d.relief={}
 	if typeof(d.relief)!=TYPE_DICTIONARY or not relief.valid(d.relief):return false

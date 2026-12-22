@@ -56,38 +56,39 @@ func build(book):
 			block(Vector3(side*6,.001,i*.91),Vector3(1.92,.015,.38),"c9c5b7")
 			block(Vector3(i*.91,.001,side*6),Vector3(.38,.015,1.92),"c9c5b7")
 		for d in [-1,1]:
-			block(Vector3(side*42.75,-.07,d*42.75),Vector3(74.5,.14,74.5),"9c8c79")
+			block(Vector3(side*23.25,-.07,d*23.25),Vector3(35.5,.14,35.5),"9c8c79")
 			for j in range(6,42):
 				var c="ebc164" if j%2 else "393839"
-				block(Vector3(side*j,.036,d*5.56),Vector3(.995,.082,.215),c)
+				if side>0 or d>0 or j<14 or j>27:block(Vector3(side*j,.036,d*5.56),Vector3(.995,.082,.215),c)
 				block(Vector3(side*5.56,.036,d*j),Vector3(.215,.082,.995),c)
 				if j%2==0:
 					block(Vector3(side*j,.003,d*8.2),Vector3(.022,.006,5),"a19282")
 			streetlight(side*6.7,d*7.4)
 			tree(side*8.3,d*12.7)
-			tree(side*26.8,d*8)
+			if side>0 or d>0:tree(side*26.8,d*8)
 			tree(side*8,d*24)
-			for i in 5:
+			for i in 4:
 				var x=side*(12+i*8)
 				var z=d*(29+(i%2)*4)
 				facade(x,z,8,3+(i%3),-d,["b87855","a19783","dfb475","a17c69","d2b99c"][i])
 			for i in [16,24]:
 				facade(34*side,d*i,10,3,-d,"ad835f")
-		wall(Vector3(side*41,1,0),Vector3(.4,4,84))
-		wall(Vector3(0,1,side*41),Vector3(84,4,.4))
+		wall(Vector3(side*55,1,0),Vector3(.4,4,112))
+		wall(Vector3(0,1,side*55),Vector3(112,4,.4))
 		for j in [-21,-11,11,21]:
 			streetlight(side*6.6,j,false)
 		for h in [5.6,5.82,6.07]:
 			for i in range(-24,24,3):
 				link(Vector3(side*6.6,h+.34*cos(i*.3),i),Vector3(side*6.6,h+.34*cos((i+3)*.3),i+3),.022,"29272b")
 	for side in [-1,1]:
-		for i in range(-5,6):
+		for i in range(-7,8):
+			if i==0:continue
 			var h=9+posmod(i*17,13)
-			block(Vector3(i*8,h/2,side*49),Vector3(7.9,h,6),"a09b93")
-			block(Vector3(side*49,h/2,i*8),Vector3(6,h,7.9),"a69789")
+			block(Vector3(i*8,h/2,side*60),Vector3(7.9,h,6),"a09b93")
+			block(Vector3(side*60,h/2,i*8),Vector3(6,h,7.9),"a69789")
 			for j in int(h/3):
-				block(Vector3(i*8,2+j*3,side*45.96),Vector3(6.6,1.2,.18),"596874")
-				block(Vector3(side*45.96,2+j*3,i*8),Vector3(.18,1.2,6.6),"596874")
+				block(Vector3(i*8,2+j*3,side*56.96),Vector3(6.6,1.2,.18),"596874")
+				block(Vector3(side*56.96,2+j*3,i*8),Vector3(.18,1.2,6.6),"596874")
 	station()
 	for i in 4:
 		var x=11.6+i*5
@@ -118,12 +119,7 @@ func build(book):
 	facade(-17,16,16,3,-1,"ccba98")
 	block(Vector3(-17,3.32,11.86),Vector3(15.96,1,.21),"15655f")
 	signboard(world,"+     SURYA   CLINIC     /     24 HOURS",Vector3(-17,3.34,11.73),.771,"ffffff",PI)
-	var parked=car(world,"e9e5d6")
-	parked.position=Vector3(-24,0,-9)
-	parked.rotation.y=PI/2
-	block(Vector3(-24,1.5,-9),Vector3(.21,.16,.73),"ac322d")
-	block(Vector3(-24,1.5,-8.45),Vector3(.21,.16,.37),"284d85")
-	wall(Vector3(-24,.75,-9),Vector3(4,1.5,1.86))
+	ring_road()
 	for key in ["chief","owner","tea","clerk","driver"]:
 		var loc=book.places[key]
 		var col={"chief":"c8a574","owner":"167c79","tea":"e8c9a1","clerk":"ac4340","driver":"4c6380"}[key]
@@ -157,7 +153,7 @@ func build(book):
 		for d in [-1,1]:block(c+Vector3(0,d*.31,0),Vector3(.83,.063,.83),INK)
 	for i in [-1,1]:
 		for x in [20,31]:
-			tree(i*x,i*9.75 if i<0 else 6.89)
+			tree(-36 if i<0 and x==31 else i*x,i*9.75 if i<0 else 6.89)
 	for x in [-19,18]:
 		for z in [-8,8]:
 			var l=OmniLight3D.new()
@@ -187,7 +183,7 @@ func weather(index):
 		m.emission_enabled=index!=0
 		m.emission=Color("a76537" if tint=="385465" else "fff5cb")
 		m.emission_energy_multiplier=.65 if tint=="385465" else 2.0
-func life(dt,pos):
+func life(dt,pos,unit=null,traffic=null):
 	for key in actors:
 		var who=actors[key]
 		var d=pos-who.position
@@ -200,6 +196,14 @@ func life(dt,pos):
 		var step=sign(row[3]-row[2])
 		var gap=pos-walker.position
 		var pace=row[4] if not (abs(gap.x)<.65 and gap.z*step>0 and gap.z*step<1.1) else 0.0
+		if unit!=null and unit.position.distance_squared_to(walker.position)<12:
+			var future=unit.to_local(walker.position+Vector3(0,0,step*.41))
+			if absf(future.x)<1.38 and absf(future.z)<2.76:pace=0.0
+		if traffic!=null and absf(walker.position.z)<5:
+			for c in traffic.cars:
+				if c.lane>=2:continue
+				var rel=traffic.point(c)-walker.position
+				if rel.z*step>0 and rel.z*step<1.62 and absf(rel.x)<2.68+c.v*.49:pace=0.0
 		walker.position.z+=step*pace*dt
 		walker.rotation.y=lerp_angle(walker.rotation.y,PI if step>0 else 0.0,minf(1,dt*8))
 		if step*(walker.position.z-row[3])>=0:
@@ -300,3 +304,64 @@ func signals(active,manual):
 		for i in 3:
 			var pair=head[1][i]
 			pair[0].material_override=pair[1] if i==lit else mat("21282c")
+
+func ring_road():
+	# Continuous asphalt link beyond the four original arms. Kerbs separate the centre blocks.
+	for side in [-1,1]:
+		for i in range(-51,52):
+			if abs(i)>6:
+				var c="d8ccae" if i%2 else "2a353b"
+				block(Vector3(side*53,.043,i),Vector3(.207,.126,.987),c)
+				block(Vector3(i,.043,side*53),Vector3(.987,.126,.207),c)
+				if abs(i)<41:
+					block(Vector3(side*41,.036,i),Vector3(.18,.096,.985),c)
+					block(Vector3(i,.036,side*41),Vector3(.985,.096,.18),c)
+					if i%4==0:
+						block(Vector3(side*47,-.006,i),Vector3(.109,.017,2),"f9da8a")
+						block(Vector3(i,-.006,side*47),Vector3(2,.017,.109),"f9da8a")
+		for i in [-46,-30,-14,14,30,46]:
+			for flip in [false,true]:
+				var p=Vector3(side*53.63,0,i) if not flip else Vector3(i,0,side*53.63)
+				var v=Vector3(-side,0,0) if not flip else Vector3(0,0,-side)
+				piece(world,"c",p+Vector3.UP*3.1,Vector3(.14,6.2,.14),INK)
+				link(p+Vector3.UP*6.18,p+Vector3.UP*6.45+v*2,.103,INK)
+				block(p+Vector3.UP*6.42+v*2,Vector3(.67,.144,.55),"dad1aa")
+				if abs(i)==30 or abs(i)==46:
+					var light=OmniLight3D.new()
+					world.add_child(light)
+					light.position=p+Vector3.UP*6+v*3
+					light.light_color=Color("ffd3a3")
+					light.light_energy=2.45
+					light.omni_range=15
+					light.distance_fade_enabled=true
+					light.distance_fade_begin=22
+					light.distance_fade_length=12
+					lights.append(light)
+		for i in [-35,-20,20,35]:
+			tree(side*54.52,i)
+			tree(i,side*54.52)
+	for x in [-27.48,-20.4]:
+		block(Vector3(x,.013,-7.42),Vector3(.095,.018,3.49),"faf2d2")
+	block(Vector3(-23.94,.012,-9.162),Vector3(7.18,.023,.086),"faf2d2")
+	for entry in [[39.95,-18.2,"EAST   /   CARGO  02",1.570796],[-24.5,-39.7,"NORTH   /   TOLL   LOG",3.141593],[-39.96,18.6,"WEST   /   BAY  3",-1.570796],[23,39.7,"SOUTH   /   DEPOT",0.]]:
+		var base=Vector3(entry[0],0,entry[1])
+		var rot=Vector3(0,entry[3],0)
+		var normal=Vector3.BACK.rotated(Vector3.UP,rot.y)
+		var tangent=Vector3.RIGHT.rotated(Vector3.UP,rot.y)
+		var pos=base-normal*1.75
+		block(pos+Vector3.UP*1.63,Vector3(5.18,3.26,2.4),"ad835f",true,rot)
+		block(pos+Vector3.UP*1.83+normal*1.22,Vector3(4.67,1.44,.12),PANE,false,rot)
+		block(pos+Vector3.UP*3.12+normal*1.28,Vector3(5.61,1,.28),INK,false,rot)
+		block(pos+Vector3.UP*3.71,Vector3(5.89,.19,4.18),BRICK,false,rot)
+		signboard(world,entry[2],pos+Vector3.UP*3.13+normal*1.431,.462,"fff6cc",rot.y)
+		for k in [-1,0,1]:
+			block(pos+normal*1.31+tangent*1.52*k+Vector3.UP*1.82,Vector3(.075,1.511,.117),TRIM,false,rot)
+		block(pos+normal*1.53+Vector3.UP*1.05,Vector3(4.76,.092,.619),TRIM,false,rot)
+		block(pos+normal*1.504+Vector3.UP*1.103,Vector3(.49,.052,.334),"fff8dc",false,rot)
+		var l=OmniLight3D.new()
+		world.add_child(l)
+		l.position=base+normal*1.23+Vector3.UP*2.8
+		l.omni_range=7
+		l.light_color=Color("f8dfbf")
+		l.light_energy=2
+		lights.append(l)

@@ -6,6 +6,7 @@ func _ready():
 	make("radio",.21,640,.14)
 	make("click",.095,370,.125)
 	make("horn",.46,395,.094)
+	make("motor",1.,56,.093)
 func make(key,duration,hz,gain):
 	var player=AudioStreamPlayer.new()
 	var wave=AudioStreamWAV.new()
@@ -22,8 +23,15 @@ func make(key,duration,hz,gain):
 		if key=="radio":y=sin(f*(1 if t<.12 else 1.4))+randf_range(-.22,.22)
 		if key=="whistle":y=sin(f+sin(67*t)*2.2)*(.82+.17*sin(252*t))
 		if key=="horn":y=sin(f)+.64*sin(f*1.242)
+		if key=="motor":
+			y=sin(f)+.58*sin(2*f+.3*sin(t*TAU*3))+.28*sin(4*f)+.12*sin(7*f)
+			bytes.encode_s16(2*i,int(y*gain*32767))
+			continue
 		y*=gain*minf(1,t*75)*minf(1,(duration-t)*16)
 		bytes.encode_s16(2*i,int(y*32767))
+	if key=="motor":
+		wave.loop_mode=AudioStreamWAV.LOOP_FORWARD
+		wave.loop_end=count
 	wave.data=bytes
 	player.stream=wave
 	add_child(player)

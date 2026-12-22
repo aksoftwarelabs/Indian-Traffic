@@ -43,3 +43,9 @@ After the opening, three records unlock an inference and then a fourth exhibit. 
 A fragment becomes evidence when the player records both the batch and the unique number. A batch match alone does not establish a physical fit. A camera frame supports identification of a vehicle and its load, without establishing the identity of the driver. The player can challenge two accounts using particular exhibits. The initial statement and the reply remain separately readable. A matching plate is insufficient for returning property. The recovery check uses the frame as well as the owner's description.
 
 In the optional radio assignment The Flood List a teacher's son has been accused of theft. Reconstruct the packet's route by correcting a timer and following an emblem. The player can recover the original sealed paperwork and clear the accusation without an arrest. No live data or external services are involved.
+
+## Assignment 42 • One plate, three vans
+
+The school board is missing a sealed consignment. A driver is losing his livelihood over a booking slip. The player can drive the perimeter in either direction and collect three independent accounts. The slip establishes the consignment, but the copied plate cannot distinguish three vehicles. At South Depot the player changes camera angles and cites two sources to justify the search. The vehicles share features in pairs so a single source cannot settle it. The outcome separates a vehicle identification from an accusation against the driver.
+
+A fresh run rotates the physical match. Incorrect submissions cost seven points, each hint costs three and hard vehicle contacts cost four. An unjustified detention costs 38. The final disposition and review are saved once. Scores and progress stay local to the patrol slot.

@@ -25,7 +25,7 @@ void fragment(){
 	vec3 col=base*(.84+.28*stains+.18*(grit-.5));
 	float rough=.89;
 	if(kind<.5){
-		float lane=min(abs(p.x),abs(p.y));
+		float lane=min(min(abs(p.x),abs(p.y)),abs(max(abs(p.x),abs(p.y))-47.));
 		float edge=1.-smoothstep(.4,5.,lane);
 		float wheel=abs(abs(lane-2.55)-.86);
 		col*=.83+.22*grit+.09*edge-.11*(1.-smoothstep(.07,.42,wheel));

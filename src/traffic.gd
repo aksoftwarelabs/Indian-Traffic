@@ -38,7 +38,7 @@ func score():
 	return clampi(100-maxi(0,stops-2)*3-(15 if late else 0)-maxi(0,int(elapsed)-25),15,100)
 func done():
 	return emergency and passed[0]>=3 and passed[1]>=3
-func tick(dt,officer=Vector3(90,0,90)):
+func tick(dt,officer=Vector3(90,0,90),unit=null):
 	elapsed+=dt
 	if not manual:request=int(elapsed/8.0)%2
 	if not emergency and elapsed>12:late=true
@@ -57,11 +57,18 @@ func tick(dt,officer=Vector3(90,0,90)):
 		if active!=axis and c.u<=-9:gap=-9-c.u
 		for ahead in cars:
 			if c.lane==ahead.lane:
-				var dist=fposmod(ahead.u-c.u,84)
+				var dist=fposmod(ahead.u-c.u,122)
 				if dist>0:gap=minf(gap,dist-5.2)
 		var rel=officer-point(c)
 		var forward=(rel.x if axis==0 else rel.z)*(1 if c.lane%2==0 else -1)
 		if forward>0 and abs(rel.z if axis==0 else rel.x)<1.43:gap=minf(gap,forward-2.83)
+		if unit!=null:
+			var delta=unit.position-point(c)
+			var depth=absf(unit.basis.z.x if axis==0 else unit.basis.z.z)
+			var width=absf(unit.basis.x.x if axis==0 else unit.basis.x.z)
+			var along=(delta.x if axis==0 else delta.z)*(1 if c.lane%2==0 else -1)
+			if along>0 and absf(delta.z if axis==0 else delta.x)<1.022+2.26*width+1.02*depth:
+				gap=minf(gap,along-(2.69+2.26*depth+1.02*width))
 		var desired=minf(8.2,sqrt(maxf(0,gap)*9.0))
 		c.v=move_toward(c.v,desired,(3.9 if desired>c.v else 7.0)*dt)
 		var past=c.u
@@ -69,5 +76,5 @@ func tick(dt,officer=Vector3(90,0,90)):
 		if past<8.6 and c.u>=8.6:
 			passed[axis]+=1
 			if c==cars[0]:emergency=true
-		if c.u>42:c.u-=84
+		if c.u>61:c.u-=122
 		if c.model:c.model.position=point(c)

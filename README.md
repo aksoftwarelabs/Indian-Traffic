@@ -1,7 +1,13 @@
 # Indian Cop • City of Secrets
-AK Software Labs | Field test 0.3 | Godot 4.8 | English and Hindi
+AK Software Labs | Field test 0.4 | Godot 4.8 | English and Hindi
 
-A small offline, third-person investigation set in Suryanagar. Play the first assignment, follow a courier’s missing motorcycle through the market and decide what Malik should authorize. After the review, use Radio to take a lost-property call. The Chapter 2 button starts eleven short investigations with a shared story and three possible endings. This is a compact pre-production campaign. The full-length campaign, city and device targets remain in development. Android 0.3 uses a separate app ID and has its own saves.
+A small offline, third-person investigation set in Suryanagar. Play the first assignment, follow a courier’s missing motorcycle through the market and decide what Malik should authorize. After the review, use Radio to take a lost-property call. The Chapter 2 button starts eleven short investigations with a shared story and three possible endings. This is a compact pre-production campaign. The full-length campaign, city and device targets remain in development. Android 0.4 installs separately. It cannot read the older app's slots.
+
+## Night patrol • field test 0.4
+
+Select **Night patrol → New patrol**. Hold Drive and steer with the other thumb. The gold arrow points to the destination, even when the street turns. Follow the asphalt. Hold Brake until stationary before reversing or leaving. Approach each booth on foot. Look for the blue SUV marker to return. Menu → Reset SUV sends it back to the station. Use Case file to reread the three accounts before inspecting the vans. Each new patrol replaces only that slot’s night investigation. Resume starts back at the station with the collected records and decisions.
+
+You can also approach the station SUV during the regular story and tap Enter SUV. On keyboard use F to enter, W to accelerate, A/D to steer, Space or S to brake and R to select reverse while stopped. E exits, V changes the camera, L switches headlights and H toggles the beacon. Esc pauses. Map and Case file use M and B.
 
 ## Play
 
