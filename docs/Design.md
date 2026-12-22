@@ -49,3 +49,23 @@ In the optional radio assignment The Flood List a teacher's son has been accused
 The school board is missing a sealed consignment. A driver is losing his livelihood over a booking slip. The player can drive the perimeter in either direction and collect three independent accounts. The slip establishes the consignment, but the copied plate cannot distinguish three vehicles. At South Depot the player changes camera angles and cites two sources to justify the search. The vehicles share features in pairs so a single source cannot settle it. The outcome separates a vehicle identification from an accusation against the driver.
 
 A fresh run rotates the physical match. Incorrect submissions cost seven points, each hint costs three and hard vehicle contacts cost four. An unjustified detention costs 38. The final disposition and review are saved once. Scores and progress stay local to the patrol slot.
+
+## 0.5 • The fourth exhibit
+
+The opening assignment leads into eleven investigations. Each begins with three local leads and a preliminary theory. The player must then obtain a fourth source in the field before arguing the case. There are six kinds of field task.
+
+| Chapter | Scene | Reason to investigate |
+| --- | --- | --- |
+| 2 | Impound aisle | The same stamp appears on more than one bike. Compare the wheel detail with the intake photo. |
+| 3 | Depot bell | An acoustic match helps select a clip. It cannot establish the time on its own. |
+| 4 | Kunal | Establish the conditions in which the statement was signed. |
+| 5 | Settlement book | Distinguish a posting from a payment. |
+| 6 | Freight shed | Identify five authorized seals among eight crates. Record the physical recovery in addition to the load estimate. |
+| 7 | Bedi | Date the claimed proof of custody. |
+| 8 | Transfer | Retrieve Om and protect the route to Admissions. |
+| 9 | Proxy desk | Track the correct voting instrument through a cancellation and renewal. |
+| 10 | Rafiq | Test a confession against treatment records before asking about inducement. |
+| 11 | Carbon copy | Compare dates and the mirrored lot number. |
+| 12 | The printer | Distinguish possession of a stamp from personal identification and sale authority. |
+
+The four ethical choices change the testimony heard in the closing sequence. The aggregate verdict still depends on decisions, integrity and accuracy. The three verdicts are fictional narrative outcomes. No real police records, procedures or financial services are involved.

@@ -1,12 +1,12 @@
 extends RefCounted
 func save_prefs(g):
 	var config=ConfigFile.new()
-	for key in ["side","sensitivity","hindi","quality","fps_limit"]:config.set_value("game",key,g.get(key))
+	for key in ["side","sensitivity","hindi","quality","fps_limit","music"]:config.set_value("game",key,g.get(key))
 	if config.save(g.prefs_path)!=OK:push_warning("Could not save preferences")
 func load_prefs(g):
 	var config=ConfigFile.new()
 	if config.load(g.prefs_path)!=OK:return
-	var values={"side":[1,-1],"sensitivity":[.65,1.0,1.4],"hindi":[true,false],"quality":[0,1],"fps_limit":[30,60]}
+	var values={"side":[1,-1],"sensitivity":[.65,1.0,1.4],"hindi":[true,false],"quality":[0,1],"fps_limit":[30,60],"music":[true,false]}
 	for key in values:
 		var v=config.get_value("game",key,g.get(key))
 		if v in values[key]:g.set(key,v)

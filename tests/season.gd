@@ -89,6 +89,8 @@ func run():
 		else:
 			for ch in SOLUTIONS[i]:press(ch)
 			press("Submit")
+		check(f.s.season.stage==4,"fourth exhibit locked")
+		operation(i,f,model,floor_spots)
 		check(f.s.season.stage==3,"requires independent support")
 		press("Compare exhibits")
 		check(f.restore(g.path()) and f.s.season.stage==3,"resume hearing")
@@ -118,11 +120,27 @@ func run():
 		for i in 11:
 			check(model.next(state),"next")
 			for key in model.pending(state):model.discover(state,key)
-			check(model.solve(state,SOLUTIONS[i]) and model.cite(state,CITATIONS[i]),"proof")
+			check(model.solve(state,SOLUTIONS[i]) and state.season.stage==4,"operation unlocked")
+			# Isolate the judgement branch using an already verified field record.
+			state.season.stage=3
+			check(model.cite(state,CITATIONS[i]),"proof")
 			if state.season.stage==1:
 				var safe=int(model.current(state).choice[0])
 				model.decide(state,1-safe if state.season.decisions.size()<bad else safe)
 		check(model.verdict(state)==(1 if bad==1 else 0),"consequences")
+	press("After the review")
+	for j in 5:
+		check(g.page=="hearing","closing scene")
+		press("Continue")
+	check(g.page=="sheet","credits and outcome")
+	press("Title screen")
+	var saved=FileAccess.get_file_as_string(g.path())
+	press("Chapter select")
+	press("06    The Silent Warehouse")
+	check(g.practice and f.s.season.i==4,"replay")
+	g.checkpoint()
+	g.exit_game()
+	check(g.page=="menu" and not g.practice and FileAccess.get_file_as_string(g.path())==saved,"replay isolation")
 	for ext in ["",".bak"]:DirAccess.remove_absolute(g.path()+ext)
 	g.sound.silence()
 	var until=Time.get_ticks_msec()+380
@@ -133,3 +151,108 @@ func run():
 	await process_frame
 	print("STORY ",checks," FAILED ",failures)
 	quit(1 if failures else 0)
+func operation(i,f,model,floor_spots):
+	var ops=model.ops
+	var op=ops.current(f.s)
+	var key=op.site
+	test_site(g,key,floor_spots)
+	check(f.restore(g.path()) and f.s.season.stage==4,"field checkpoint")
+	check(not model.discover(f.s,key) and not model.cite(f.s,CITATIONS[i]),"no auto record")
+	var s=f.s
+	g.hud()
+	g.interact()
+	match op.mode:
+		"bike","warehouse":
+			var h=ops.shed
+			check(g.page=="shed" and h.root.visible,"interior active")
+			press("Torch")
+			check(not h.light.visible,"torch")
+			press("Torch")
+			g.touch(12,Vector2(116,510),true)
+			g.drag(12,Vector2(116,425),Vector2(0,-85))
+			for j in 21:h.tick(g,1./60)
+			g.touch(12,Vector2.ZERO,false)
+			check(h.pos.z<6.55 and g.joy==Vector2.ZERO,"walk inside")
+			g.touch(14,Vector2(865,418),true)
+			g.drag(14,Vector2(1102,365),Vector2(237,-53))
+			g.touch(14,Vector2.ZERO,false)
+			check(h.heading<-.55,"look inside")
+			for j in ([0,1,2] if i==0 else [0,2,3,5,6]):
+				h.pos.z=h.props[j].position.z
+				h.heading=-PI/2 if j%2==0 else PI/2
+				h.tick(g,.02)
+				check(h.index==j and h.inspect_button.visible,"reachable seal "+str(j))
+				h.inspect_button.pressed.emit()
+				check(g.page=="shed_zoom","inspect")
+				if i==0:
+					if j==2:press("Flag this frame")
+					else:press("Back to aisle")
+				else:
+					press("Check authority")
+					check(h.reveal and not h.aim.visible,"wait for lid")
+					h.tick(g,1)
+					press("Log recovered frame")
+					if j==0:
+						g.hud()
+						check(f.restore(g.path()) and f.s.season.steps==["W4-734"],"cargo recovery saved")
+						var bad=f.s.duplicate(true)
+						bad.season.steps.append("W4-734")
+						check(not f.valid(bad),"repeated crate rejected")
+						g.interact()
+						h.pos.z=h.props[1].position.z
+						h.heading=PI/2
+						h.tick(g,.02)
+						h.inspect_button.pressed.emit()
+						press("Check authority")
+						check(g.page=="sheet" and f.s.season.steps.size()==1,"no seizure outside mandate")
+						g.hud()
+						g.interact()
+		"witness":
+			for j in op.rounds.size():
+				var row=op.rounds[j]
+				check(g.page=="hearing","interview")
+				if i==10 and j==0:
+					press(g.t(row[2]))
+					check(s.season.steps.is_empty() and g.page=="sheet","reject irrelevant question")
+					press("Continue")
+				press(g.t(row[2+int(row[1])]))
+				if j==0:
+					check(f.restore(g.path()) and f.s.season.steps==["0"],"record answer")
+					g.hud()
+					g.interact()
+		"desk":
+			check(g.page=="sheet","desk")
+			for side in 2:press(g.t(op.rows[side][int(op.answer[side])]))
+			press("Attach originals")
+		"audio":
+			press("Depot")
+			press("A")
+			press("Keep clip")
+			check(s.season.stage==4 and ops.chimes.pulses[0]!=ops.chimes.pulses[1],"reject wrong pattern")
+			press("Continue")
+			press("B")
+			check(ops.chimes.player.playing and ops.chimes.player.stream.data.size()==88200,"sound replay")
+			press("Keep clip")
+		"escort":
+			check(s.season.steps.is_empty(),"vehicle needed")
+			g.hud()
+			g.drive.car.root.position=Vector3(-2.5,0,30)
+			g.interact()
+			check(s.season.steps==["aboard"] and g.target()=="clinic","pickup")
+			check(f.restore(g.path()) and f.s.season.steps==["aboard"],"transport persists")
+			g.hud()
+			g.player.position=Vector3(-2.5,.01,31.8)
+			g.drive.board(g)
+			check(g.drive.riding,"escort car")
+			g.drive.car.root.position=Vector3(-17,0,3)
+			g.drive.car.root.rotation.y=PI/2
+			g.player.position=g.drive.car.root.position
+			check(g.drive.dismount(g),"delivery")
+			test_site(g,"clinic",floor_spots)
+			g.interact()
+	check(f.s.season.stage==3 and f.s.season.steps.is_empty(),"secured exhibit "+str(i))
+func test_site(game,key,spots):
+	var pos=spots[key]
+	game.player.position=Vector3(pos[0],.02,pos[1])
+	game.player.velocity=Vector3.ZERO
+	check(game.nearest()==key,"assigned "+key)

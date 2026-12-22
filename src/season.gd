@@ -1,5 +1,6 @@
 extends RefCounted
 # Each episode persists only discoveries, its position in the review and ethical decisions.
+var ops=preload("res://src/operations.gd").new()
 var episodes=JSON.parse_string(FileAccess.get_file_as_string("res://data/season.json"))
 const RANKS=["Constable|सिपाही","Head Constable|मुख्य सिपाही","ASI|एएसआई","SI|एसआई","Inspector|निरीक्षक","ACP|एसीपी"]
 const VERDICTS=[
@@ -19,7 +20,7 @@ func valid(v):
 		else:
 			if typeof(v[key]) not in [TYPE_INT,TYPE_FLOAT] or int(v[key])!=v[key] or v[key]<0:return false
 			v[key]=int(v[key])
-	if v.i>=episodes.size() or v.stage>3 or v.hints>3:return false
+	if v.i>=episodes.size() or v.stage>4 or v.hints>3 or not ops.valid(v):return false
 	var ep=episodes[v.i]
 	var seen=[]
 	for id in v.found:
@@ -44,16 +45,17 @@ func next(s):
 	if s.phase!=6 or complete(s):return false
 	var old=s.season
 	if not old.is_empty() and old.stage!=2:return false
-	s.season={"i":old.get("i",-1)+1,"stage":0,"hints":0,"mistakes":0,"found":[],"reports":old.get("reports",[]),"decisions":old.get("decisions",[])}
+	s.season={"i":old.get("i",-1)+1,"stage":0,"steps":[],"hints":0,"mistakes":0,"found":[],"reports":old.get("reports",[]),"decisions":old.get("decisions",[])}
 	return true
 func pending(s):
 	var out=[]
+	if ops.active(s):return [ops.site(s)]
 	if not s.season.is_empty() and s.season.stage==0:
 		for lead in current(s).leads:
 			if lead[0] not in s.season.found:out.append(lead[0])
 	return out
 func discover(s,id):
-	if id not in pending(s):return false
+	if ops.active(s) or id not in pending(s):return false
 	s.season.found.append(id)
 	return true
 func rank(s):
@@ -76,7 +78,7 @@ func solve(s,input):
 		s.accuracy=maxi(0,s.accuracy-6)
 		s.faults+=1
 		return false
-	s.season.stage=3
+	s.season.stage=4
 	return true
 func cite(s,pair):
 	if s.season.is_empty() or s.season.stage!=3:return false
@@ -107,6 +109,9 @@ func launch(g):
 		g.sound.play("radio")
 	open(g)
 func inspect(g,id):
+	if ops.active(g.file.s):
+		ops.enter(g,id)
+		return
 	var lines=current(g.file.s).get("interviews",{}).get(id,[])
 	if lines.is_empty():collect(g,id);return
 	g.portrait(id,lines[0])
@@ -125,11 +130,18 @@ func open(g):
 	var v=s.season
 	if v.is_empty():launch(g);return
 	var ep=current(s)
+	if v.stage==4:ops.start(g);return
 	if v.stage==3:hearing(g,"");return
 	g.sheet(ep.title,"%02d     /     "%(v.i+2)+ep.date+"     •     "+g.t(rank(s)),g.hud)
 	if v.stage==1:
 		g.label(ep.choice[1],126,202,977,145,25)
 		for j in 2:g.btn(ep.choice[j+2],126,380+j*96,996,75,choose.bind(g,j))
+		return
+	if v.stage==2 and g.practice:
+		g.label(ep.ending,126,187,977,194,24)
+		g.label(g.t("Practice completed • Corrections %d   /   Hints %d|अभ्यास पूरा • सुधार %d   /   मदद %d")%[v.mistakes,v.hints],126,404,995,70,23,g.GOLD)
+		g.btn("Chapter select|अध्याय चुनें",126,527,469,76,chapters.bind(g),true)
+		g.btn("Title screen|मुख्य मेन्यू",628,527,472,76,g.menu)
 		return
 	if v.stage==2:
 		g.label(ep.ending,126,175,995,148,23)
@@ -137,7 +149,8 @@ func open(g):
 			var result=verdict(s)
 			g.label(VERDICTS[result],126,331,981,58,33,g.GOLD,true)
 			g.label(OUTCOMES[result],126,395,988,139,22)
-			g.btn("Patrol Sector 17|गश्त करें",126,558,387,67,g.hud,true)
+			g.btn("After the review|समीक्षा के बाद",126,553,389,68,ops.hearing.epilogue.bind(g),true)
+			g.btn("Patrol|गश्त करें",541,553,276,68,g.hud)
 		else:
 			if ep.choice!=null:g.label("Protected record • Trust +4|सुरक्षित रिकॉर्ड • भरोसा +4" if v.decisions.back() else "Department warning • Trust and integrity −12|विभागीय चेतावनी • भरोसा और ईमानदारी −12",126,339,987,63,21,g.GOLD)
 			g.label(g.stats(),126,409,978,92,20,g.FAINT)
@@ -156,7 +169,7 @@ func open(g):
 	if pending(s).is_empty():g.btn("Review findings|नतीजा दें",126,554,383,71,puzzle.bind(g,""),true)
 	else:g.btn("Go to district|इलाके में जाएँ",126,554,383,71,g.hud,true)
 	g.btn(g.t("Hint|मदद")+"   %d / 3"%v.hints,532,554,256,71,guide.bind(g))
-	if v.i>0:g.btn("Reports|रिपोर्ट",807,554,302,71,report.bind(g,v.i-1))
+	if v.i>0 and not g.practice:g.btn("Reports|रिपोर्ट",807,554,302,71,report.bind(g,v.i-1))
 	else:g.btn("Map|नक्शा",807,554,302,71,g.citymap)
 func guide(g):
 	var s=g.file.s
@@ -195,8 +208,8 @@ func submit(g,entry):
 	var ok=solve(g.file.s,entry)
 	g.checkpoint()
 	if ok:
-		var ep=current(g.file.s)
-		g.message(ep.source,ep.record,open.bind(g),"Compare exhibits|सबूत मिलाएँ")
+		g.marker=""
+		ops.start(g)
 	else:g.message("Check your reasoning|फिर से जाँचें","The records do not support this conclusion. Accuracy −6. Re-read the three statements or request a hint.|रिकॉर्ड से इस नतीजे की पुष्टि नहीं हुई। सटीकता −6। तीनों बयान फिर पढ़ो या मदद लो।",open.bind(g))
 func choose(g,index):
 	if decide(g.file.s,index):g.checkpoint()
@@ -239,6 +252,25 @@ func file_proof(g,pair):
 		g.message("Returned by review|फ़ाइल वापस","The two records do not substantiate both claims. Accuracy −4. Check what each source directly establishes.|दोनों रिकॉर्ड से दोनों बातें साबित नहीं हुईं। सटीकता −4। देखो हर रिकॉर्ड से सीधे क्या पता चलता है।",open.bind(g))
 		return
 	g.message("Exhibits accepted|सबूत मंज़ूर",current(s).reason,open.bind(g))
+func chapters(g):
+	g.sheet("Chapter select|अध्याय चुनें","PRACTICE    /    "+g.t("Independent of story saves • Spoilers|कहानी से अलग अभ्यास • आगे की कहानी दिखेगी"),g.menu)
+	for i in 11:
+		var x=126+511*(i%2)
+		var y=185+int(i/2)*74
+		g.btn("%02d    "%(i+2)+g.t(episodes[i].title),x,y,487,63,practice.bind(g,i),false,20)
+	g.label("No saves or career XP|अभ्यास में सेव या करियर XP नहीं",644,559,480,63,19,g.GOLD,true,true)
+func practice(g,i):
+	if i not in range(episodes.size()):return
+	g.practice=true
+	g.special=false
+	g.file.reset(1)
+	var s=g.file.s
+	s.phase=6
+	s.season={"i":i,"stage":0,"steps":[],"hints":0,"mistakes":0,"found":[],"reports":[],"decisions":[]}
+	g.spawn()
+	g.playing=true
+	g.district.weather(current(s).light)
+	open(g)
 func report(g,i):
 	var ep=episodes[i]
 	var reports=g.file.s.season.reports

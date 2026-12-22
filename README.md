@@ -1,7 +1,17 @@
 # Indian Cop • City of Secrets
-AK Software Labs | Field test 0.4 | Godot 4.8 | English and Hindi
+AK Software Labs | Field test 0.5 | Godot 4.8 | English and Hindi
 
-A small offline, third-person investigation set in Suryanagar. Play the first assignment, follow a courier’s missing motorcycle through the market and decide what Malik should authorize. After the review, use Radio to take a lost-property call. The Chapter 2 button starts eleven short investigations with a shared story and three possible endings. This is a compact pre-production campaign. The full-length campaign, city and device targets remain in development. Android 0.4 installs separately. It cannot read the older app's slots.
+A small offline, third-person investigation set in Suryanagar. Play the first assignment, follow a courier’s missing motorcycle through the market and decide what Malik should authorize. After the review, use Radio to take a lost-property call. The Chapter 2 button starts eleven short investigations with a shared story and three possible endings. This is a compact pre-production campaign. The full-length campaign, city and device targets remain in development. Android 0.5 installs separately. It cannot read the older app's slots.
+
+## Campaign • 0.5
+
+Choose **New game** to play from First Day on Duty through The Final Duty. **Chapter select** opens any of chapters 2–12 for standalone practice, including plot spoilers. It never writes to a campaign slot. Use **Case file** to get back to the active chapter. In the story, finish the motorcycle report and tap **Chapter 2** to continue.
+
+After the three local leads and first deduction, check the new field assignment. Travel to its site and approach on foot. The fourth source appears after the field task. Present two independent exhibits and resolve the choices. At the end choose **After the review** to see the consequences of your four decisions.
+
+- In the impound and freight shed, use the movement pad and drag the other side to face either row. Torch switches the light. Walk close, face the item, tap Inspect and compare it with your instructions. Keyboard controls include WASD, arrow keys, E and L.
+- In the audio room, play the reference and the clips. The bars show the same pattern even with audio off. In the records room, tap a row on each page. In a witness interview, compare the answers with facts you have already collected.
+- For a medical transfer, bring the SUV within 12 m of each marked site and exit to make contact. Resume restores progress at the station, including an active passenger transfer. Menu switches the music on or off.
 
 ## Night patrol • field test 0.4
 

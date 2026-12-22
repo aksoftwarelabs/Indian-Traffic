@@ -21,3 +21,9 @@ Implemented in the Android test branch and CPU-tested in Godot: seal rotation an
 - Implemented a single drivable patrol SUV, 4 linked roads around the block, night assignment 42, evidence review and a separate checkpoint. Tweaked turn anticipation, toe-off and elbow swing. NPCs check space near the patrol car.
 - Next up are door and seating animations, believable faces and clothing, AI turns onto the perimeter, better route guidance and higher-detail storefronts. Traffic still loops on two axes. Camera occlusion, foot sliding and collisions need manual review.
 - Validate landscape touch layout, backgrounding, frame pacing, GPU load during night lighting and save recovery on Android hardware. Neither a sustained 30 FPS nor full campaign length has been established.
+
+## 0.5 field release
+
+- Implemented a new field task between the initial deduction and proof review for all eleven follow-up chapters. Added independent practice, first-person evidence aisles, audio matching, ledger comparison, four multi-round witness scenes, a clinic transfer and a decision-dependent closing sequence.
+- Pre-production limits include a compact single district, generated models, short story chapters, limited facial movement, no character creator, no recorded voices, no passenger or door animation, no streamed districts and no full NPC schedules. The shed is a separate search space. The driving mission tracks passenger state without seating a passenger model.
+- Next validation requires physical Android access, fresh player sessions and longer campaign playthroughs. Test handling in traffic, phone interruptions, performance, readability, accessibility and long-session memory. Release signing, AAB and store review remain open. The target of 40–50 main missions and 60 side missions remains open.

@@ -44,3 +44,9 @@ The extended playthrough exercises tag rotation, transcription mistakes, interru
 Run bash tools/check.sh. The additional tests/patrol.gd suite simulates touch events, focus loss, a complete loop under steering control without surrounding traffic, separate traffic and road guards, and evidence play using scripted site positions. It covers all three van layouts and both outcomes. Scene automation cannot prove usability, device performance or safe real-world driving behavior.
 
 To inspect the 3D views, create an empty CAPTURE_DIR and use a disposable XDG_DATA_HOME. Run Godot with --audio-driver Dummy --fixed-fps 30 --script tests/patrol_capture.gd for stills or --fixed-fps 16 --script tests/patrol_reel.gd for a staged sequence. The reel sets the car position, simulates input and skips records to show the depot. Rendering speed is unrelated to physical phone performance.
+
+## 0.5 campaign regression
+
+Run bash tools/check.sh using Godot 4.8. The runner rejects engine script errors and missing completion lines. tests/season.gd exercises the opening state through the final hearing, every operation, checkpoint restoration, unsupported exhibits and alternate verdict logic. The test positions the officer, car and camera at selected sites. The alternative outcomes use state fixtures after testing the gameplay route. tests/operations.gd checks the Hindi practice flow, rejected records, mirrored input, room cleanup, beacon penalty, music and save isolation.
+
+For a visual check, set CAPTURE_DIR to an empty folder and XDG_DATA_HOME to a disposable directory. Run godot --resolution 960x540 --audio-driver Dummy --fixed-fps 30 --script tests/ops_capture.gd. The separate tests/ops_reel.gd uses 16 fps and emits numbered JPEGs plus score.wav. It stages the field assignments for a short edited video. These checks do not measure Android frame rate or prove physical device compatibility.

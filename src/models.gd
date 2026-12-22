@@ -83,6 +83,7 @@ func wall(p,d):
 	world.add_child(body)
 	body.position=p
 	body.add_child(collider)
+	return body
 func link(a,b,r,col):
 	var v=b-a
 	piece(world,"c",(a+b)/2,Vector3(r,v.length(),r),col,Quaternion(Vector3.UP,v.normalized()).get_euler())
@@ -151,7 +152,7 @@ func skin_part(node,kind,skin,side,variant):
 
 func person(parent,p,shirt,police=false):
 	var body=group(parent,p)
-	var skin={"c4a26e":"a66b49","c8a574":"bd805a","167c79":"b97852","e8c9a1":"905837","ac4340":"b37656","4c6380":"995838"}.get(shirt,"ad6c48")
+	var skin={"c4a26e":"a66b49","c8a574":"bd805a","167c79":"b97852","e8c9a1":"905837","ac4340":"b37656","4c6380":"995838","b3986d":"995e3d","496853":"b7784e","476275":"834d33","8b5141":"a47155","315452":"815632"}.get(shirt,"ad6c48")
 	var tied=shirt in ["c8a574","167c79","ac4340"]
 	var pants="917449" if police else "273849"
 	var dark="291d1b"
@@ -170,8 +171,16 @@ func person(parent,p,shirt,police=false):
 	piece(chest,"b",Vector3(0,.273,-.149),Vector3(.019,.198,.009),shirt)
 	for k in 5:
 		piece(chest,"o",Vector3(0,.405-k*.058,-.153+abs(k-1)*.007),Vector3(.014,.014,.012),"594326")
-	var hair="241b19"
-	piece(head,"o",Vector3(0,.751,.004),Vector3(.184,.157,.216),hair)
+	var hair="524c48" if shirt=="b3986d" else "241b19"
+	if shirt=="b3986d":
+		piece(head,"o",Vector3(0,.739,.041),Vector3(.183,.144,.179),hair)
+		for s in [-1,1]:
+			piece(head,"o",Vector3(s*.081,.714,.0),Vector3(.028,.084,.106),hair)
+			piece(head,"o",Vector3(.036*s,.66,-.088),Vector3(.048,.003,.006),"744734")
+	elif shirt=="496853":
+		for i in 8:
+			piece(head,"o",Vector3((i-3.5)*.018,.757+.014*sin(i*.51),-.013),Vector3(.057,.13,.19),hair,Vector3(-.24,0,-.29))
+	else:piece(head,"o",Vector3(0,.751,.004),Vector3(.184,.157,.216),hair)
 	piece(head,"o",Vector3(0,.723,.052),Vector3(.164,.161,.12),hair)
 	if tied:
 		piece(head,"o",Vector3(0,.685,.118),Vector3(.13,.125,.107),hair)
@@ -187,7 +196,7 @@ func person(parent,p,shirt,police=false):
 		piece(head,"o",Vector3(side*.034,.687,-.0985),Vector3(.012,.010,.003),"291b18")
 		piece(head,"o",Vector3(side*.035,.689,-.100),Vector3(.0016,.0016,.001),"fffcea")
 		piece(head,"o",Vector3(side*.035,.706,-.101),Vector3(.043,.005,.009),hair,Vector3(0,.17*side,-.09*side))
-		if not tied:
+		if not tied and shirt!="496853":
 			piece(head,"o",Vector3(side*.016,.624,-.113),Vector3(.042,.011,.016),hair,Vector3(0,.2*side,-.22*side))
 		piece(chest,"b",Vector3(x,.317,-.144),Vector3(.112,.105,.014),shirt,Vector3(0,-side*.21,0))
 		piece(chest,"b",Vector3(x,.368,-.152),Vector3(.118,.033,.013),pants if police else shirt,Vector3(0,-side*.21,0))
@@ -217,6 +226,11 @@ func person(parent,p,shirt,police=false):
 		loft(foot,[[-.087,.065,.143,-.06],[-.065,.067,.146,-.06],[-.03,.065,.139,-.056],[.008,.06,.106,-.025],[.045,.054,.067,0],[.107,.053,.059,0]],"241d1b")
 		piece(foot,"b",Vector3(0,-.081,-.06),Vector3(.106,.017,.245),"100f10")
 		for k in 4:piece(foot,"b",Vector3(0,.019+k*.011,-.115+k*.013),Vector3(.067,.006,.009),"524036")
+		if shirt=="b3986d":
+			piece(chest,"b",Vector3(.157*side,.489,0),Vector3(.14,.026,.081),"46261c")
+			for j in 3:piece(chest,"o",Vector3(side*(.118+j*.035),.503,-.005),Vector3(.02,.013,.022),"dbac58")
+			piece(chest,"b",Vector3(.091,.409,-.139),Vector3(.096,.028,.013),"333335")
+			piece(chest,"b",Vector3(-.091,.409,-.139),Vector3(.086,.027,.014),"833037")
 		if police:
 			piece(chest,"b",Vector3(side*.164,.487,0),Vector3(.152,.024,.069),"705333",Vector3(0,0,-side*.17))
 			piece(chest,"o",Vector3(side*.123,.508,0),Vector3(.023,.009,.023),"e3b86f")

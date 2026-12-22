@@ -13,3 +13,7 @@
 | Engine | Godot 4.8, external runtime | MIT. See NOTICE.txt. Include engine and bundled dependency notices when shipping binaries. |
 
 No voice performances, proprietary logos, stock music, paid asset packs or external AI services are bundled. Review branding, fonts, dependencies and future assets again before commercial distribution.
+
+## 0.5 additions
+
+The in-engine rail shed, lockers, impound details, sealed cargo, hearing room, wardrobe and face variants use original geometry in src/shed.gd, src/hearing.gd and src/models.gd with the recorded CC0 anatomy source above. Operations, closing scenes and translations are original fiction. The music in src/score.gd and the bell motifs in src/chimes.gd are original synthesized waveforms. The edited preview uses local engine footage and the original score. No external audio, images or new model downloads.

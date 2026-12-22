@@ -5,6 +5,7 @@ const TRIM="f3dfbc"
 const BRICK="a55339"
 const PANE="385465"
 var actors={}
+var actor_bodies={}
 var lights=[]
 var heads=[]
 var signal_phase=-3
@@ -125,7 +126,7 @@ func build(book):
 		var col={"chief":"c8a574","owner":"167c79","tea":"e8c9a1","clerk":"ac4340","driver":"4c6380"}[key]
 		var npc=person(world,Vector3(loc[0],0,loc[1]),col,key=="chief")
 		npc.rotation.y=PI if loc[1]<0 else 0.0
-		wall(npc.position+Vector3.UP*.83,Vector3(.53,1.66,.48))
+		actor_bodies[key]=wall(npc.position+Vector3.UP*.83,Vector3(.53,1.66,.48))
 		actors[key]=npc
 		idle[key]=Gait.new()
 		idle[key].phase_time=actors.size()
@@ -183,6 +184,9 @@ func weather(index):
 		m.emission_enabled=index!=0
 		m.emission=Color("a76537" if tint=="385465" else "fff5cb")
 		m.emission_energy_multiplier=.65 if tint=="385465" else 2.0
+func set_present(key,present):
+	actors[key].visible=present
+	actor_bodies[key].collision_layer=1 if present else 0
 func life(dt,pos,unit=null,traffic=null):
 	for key in actors:
 		var who=actors[key]
