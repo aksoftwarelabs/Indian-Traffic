@@ -878,6 +878,12 @@ func camera_follow():
 	var pivot=player.position+Vector3.UP*(1.55 if not crouch else 1.21)
 	cam.rotation=Vector3(pitch,yaw,0)
 	var end=pivot+cam.basis.z*4.16+cam.basis.x*.49
+	# A ray can skim over the physical body and run through the roof and light bar.
+	if not drive.riding:
+		var unit=drive.car.root
+		var roof=AABB(Vector3(-1.105,-.1,-2.35),Vector3(2.21,2.54,4.70))
+		var point=roof.intersects_segment(unit.to_local(pivot),unit.to_local(end))
+		if point!=null:end=pivot.move_toward(end,maxf(0,pivot.distance_to(unit.to_global(point))-.13))
 	var query=PhysicsRayQueryParameters3D.create(pivot,end,1,[player.get_rid()])
 	var hit=get_world_3d().direct_space_state.intersect_ray(query)
 	if hit:end=pivot.move_toward(end,maxf(0,pivot.distance_to(hit.position)-.22))

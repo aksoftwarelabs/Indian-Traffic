@@ -124,6 +124,14 @@ func run():
 	g.traffic.cars=traffic
 	d.speed=0
 	d.dismount(g)
+	d.car.root.position=Vector3(43.8,0,-19.54688)
+	d.car.root.rotation.y=PI
+	g.pitch=-.18
+	g.yaw=2.05
+	for step in 8:
+		g.player.position=Vector3(42.05-.15*step,0,-19.28+.076*step)
+		g.camera_follow()
+		test(g.cam.position.x<42.7,"parked roof clears walking camera")
 	g.player.position=Vector3(40.8,0,-18.2)
 	g.player.velocity=Vector3.ZERO
 	await wait_ticks(4)

@@ -22,7 +22,8 @@ func run():
 	var car=d.car.root
 	g.clear("photo")
 	g.avatar.visible=false
-	for i in 30:
+	var pickup=OS.get_environment("PICKUP")=="1"
+	for i in (0 if pickup else 30):
 		var u=i/29.
 		d.car.animate(0,0,1./16,true,true,true)
 		g.cam.position=car.to_global(Vector3(4.56-3.31*u,1.41+.57*u,-4.59-1.57*u))
@@ -37,7 +38,13 @@ func run():
 	g.player.position=car.position
 	g.hud()
 	d.held[0]="go"
-	for i in 48:
+	if pickup:
+		frame=78
+		d.held.clear()
+		d.speed=0
+		car.position=Vector3(43.8,0,-19.54688)
+		g.player.position=car.position
+	for i in (0 if pickup else 48):
 		if i==22:d.held[0]="stop"
 		await snap()
 	print("park ",car.position, " speed ",d.speed)
