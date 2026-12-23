@@ -10,7 +10,7 @@ Choose a save slot and open **Career Mode**. Tap any branch, read the dispatch a
 | Posting | Field work |
 | --- | --- |
 | Traffic Command | Take the centre, release the requested axis first and clear both quotas. |
-| Crime Branch | Check separate sightings against the inspection list. A vehicle match leaves the driver unproven. |
+| Crime Branch | Collect sightings and check in at the south depot. Review the 3D vehicles, turn to inspect the damage and use Details for text descriptions. A vehicle match leaves the driver unproven. |
 | Cyber Crime | Match a posted duplicate to the complaint and account for refunds. |
 | Emergency Patrol | Drive the marked route, park within 12 metres of each stop and verify the handover. |
 | Forensics | Check the lot and number range. Turn to face a crate in the rail shed and open only authorized seals. |

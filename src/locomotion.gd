@@ -43,6 +43,9 @@ func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,
 	hips.rotation=Vector3(0,.109*swing,.033*swaying)
 	upper.rotation=Vector3(-.053*movement-.164*run-.33*bend+.009*sin(phase_time*2.83)-.101*acceleration-.08*impact,-.233*swing+.07*lean,-.06*swaying-.147*lean)
 	head.rotation=Vector3(.034*movement+.119*run+.23*bend+.055*acceleration,.102*swing+sin(phase_time*1.47)*.046+.218*lean,.027*swaying+.06*lean)
+	# The head mesh shares shirt coordinates. Rotate around the neck joint.
+	var neck=Vector3(0,.556,.004)
+	head.position=neck-head.basis*neck
 	if head.has_node("Blink"):
 		var blink=fposmod(phase_time,4.21)
 		var lids=head.get_node("Blink")

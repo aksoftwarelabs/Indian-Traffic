@@ -55,13 +55,17 @@ func generate(p,b):
 		1:
 			var colors=shuffled(PAINT,rng)
 			var marks=shuffled(MARK,rng)
+			sites.erase("depot")
 			q.places=sites.slice(0,3 if high else 2)
+			q.fleet=[]
+			q.has_bay=high
 			q.notes=[colors[0],marks[0]]
 			var rows=[[0,0,0],[0,1,0],[1,0,0]]
 			if high:
 				q.notes.append("Bay %d"%num+"|बे %d"%num)
 				rows.append([0,0,1])
 			for row in shuffled(rows,rng):
+				q.fleet.append([PAINT.find(colors[row[0]]),MARK.find(marks[row[1]]),num+row[2] if high else num+q.fleet.size()])
 				var label=""
 				for lang in 2:
 					if lang:label+="|"
@@ -69,6 +73,8 @@ func generate(p,b):
 					if high:label+=("  /  Bay " if not lang else "  /  बे ")+str(num+row[2])
 				q.choices.append(label)
 				if row==[0,0,0]:q.solution=q.choices.size()-1
+			q.places.append("depot")
+			q.notes.append("Inspection authorized at the depot.|डिपो में जाँच की अनुमति मिली।")
 			q.label="Which vehicle warrants inspection?|किस गाड़ी की जाँच बनती है?"
 			q.final="The vehicle is preserved. The inquiry into who drove it remains open.|गाड़ी सुरक्षित है। चालक की पहचान की जाँच जारी है।"
 		2:

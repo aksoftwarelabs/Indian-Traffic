@@ -24,9 +24,21 @@ func run():
 	g.hindi=false
 	c.select(g,1)
 	await snap("brief")
-	c.w.step=2
+	c.w.step=c.q.places.size()
 	c.review(g)
 	await snap("verify")
+	for i in 2:
+		c.lineup.choose(g,1)
+		c.lineup.details(g)
+		await snap("view"+str(i))
+	g.hindi=true
+	c.p.jobs[1].done=5
+	c.select(g,1)
+	c.w.step=c.q.places.size()
+	c.review(g)
+	c.lineup.details(g)
+	await snap("bayhi")
+	g.hindi=false
 	g.hud()
 	await snap("hud")
 	c.book(g)

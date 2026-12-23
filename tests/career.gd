@@ -21,9 +21,12 @@ func solve(q):
 		1:
 			for s in q.choices:
 				var match_all=true
-				for note in q.notes:
+				for note in q.notes.slice(0,-1):
 					if en(note) not in en(s):match_all=false
 				if match_all:result.append(s)
+				var row=q.fleet[q.choices.find(s)]
+				if en(c.model.PAINT[row[0]]) not in en(s) or en(c.model.MARK[row[1]]) not in en(s):return false
+				if q.has_bay and not en(s).ends_with(str(row[2])):return false
 		2:
 			var amount=number(q.notes[0])
 			for note in q.notes.slice(2):amount-=number(note)
@@ -92,8 +95,11 @@ func steps():
 		var count=0
 		var boot=g.avatar.get_node("Hips/Leg1/Knee/Boot")
 		var peak=0.
+		var stretch=0.
+		var neck=Vector3(0,.556,.004)
 		for j in 240:
 			gait.update(g.avatar,v,1./60.)
+			stretch=maxf(stretch,neck.distance_to(g.avatar.get_node("Hips/Chest/Head").transform*neck))
 			var phase=fposmod(gait.cycle,1.)
 			var pos=g.avatar.to_local(boot.global_position)
 			if j>30 and phase>.055 and phase<gait.contact-.025:
@@ -102,6 +108,7 @@ func steps():
 			peak=maxf(peak,pos.y)
 			last=pos.z
 		print("speed ",v," m/s • peak ",peak," • peak stance error ",slip)
+		test(stretch<.0001,"neck anchor")
 		test(count>24 and slip<.009,"grounded stride")
 		test(peak>.42 if v>3 else peak<.29,"knee clearance")
 func at_site():
@@ -176,10 +183,21 @@ func run():
 			at_site()
 			test(c.w.step==i+1,"collect "+str(b))
 		c.review(g)
-		c.resolve(g,(q.solution+1)%q.choices.size(),1)
+		if b==1:
+			test(g.page=="lineup" and c.lineup.cars.size()==q.choices.size(),"physical lineup")
+			c.lineup.choose(g,q.solution+1)
+			c.lineup.rotate()
+			c.lineup.tick(g,.3)
+			c.lineup.details(g)
+			c.lineup.submit(g)
+			test(c.lineup.cars.is_empty(),"close bay")
+		else:c.resolve(g,(q.solution+1)%q.choices.size(),1)
 		test(c.w.errors==1 and c.w.done==0,"reject")
 		c.review(g)
-		c.resolve(g,q.solution,1)
+		if b==1:
+			c.lineup.choose(g,q.solution)
+			c.lineup.submit(g)
+		else:c.resolve(g,q.solution,1)
 		if b==5:
 			test(c.destination()==q.final_site and c.w.done==0,"required visit")
 			at_site()

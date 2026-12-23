@@ -12,9 +12,19 @@ def verify(path):
         if app.testzip():
             raise ValueError("Bad ZIP payload")
         files = set(app.namelist())
+        # Godot's Gradle build places game data in an install-time asset pack.
+        modules = {item.split("/")[0] for item in files}
+        print("Bundle modules", sorted(modules))
+        assets = [name for name in files if name.endswith("/assets/project.binary")]
+        if len(assets) != 1:
+            raise ValueError(f"Expected one project in bundle, got {assets}")
+        module = assets[0].split("/")[0]
+        if module != "base" and b"install-time" not in app.read(f"{module}/manifest/AndroidManifest.xml"):
+            raise ValueError(f"Unexpected assets module {module}")
         required = {"BundleConfig.pb", "base/manifest/AndroidManifest.xml",
-                    "base/assets/project.binary", "base/assets/src/career.gdc",
-                    "base/assets/data/careers.json"}
+                    f"{module}/manifest/AndroidManifest.xml",
+                    f"{module}/assets/src/career.gdc", f"{module}/assets/src/lineup.gdc",
+                    f"{module}/assets/data/careers.json"}
         for arch in ("arm64-v8a", "x86_64"):
             required.add(f"base/lib/{arch}/libgodot_android.so")
         if required - files:

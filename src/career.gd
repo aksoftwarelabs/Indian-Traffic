@@ -1,5 +1,6 @@
 extends RefCounted
 var model=preload("res://src/service.gd").new()
+var lineup=preload("res://src/lineup.gd").new()
 var enabled=false
 var p={}
 var q={}
@@ -169,6 +170,9 @@ func visit(g,id):
 	g.message(g.file.book.places[id][2],note,brief.bind(g),"Duty file|ड्यूटी फ़ाइल")
 func review(g):
 	if destination()!="" or q.choices.is_empty():return
+	if q.b==1:
+		lineup.open(g)
+		return
 	g.sheet(q.label,title(g),brief.bind(g))
 	for j in q.choices.size():
 		var cap=g.t(q.choices[j])
@@ -227,7 +231,7 @@ func tick(g,dt):
 	if suspended or not enabled or q.is_empty() or not g.playing:return
 	if g.drive.strikes>strikes:w.strikes+=g.drive.strikes-strikes
 	strikes=g.drive.strikes
-	if g.page not in ["play","drive","shed","shed_zoom"]:return
+	if g.page not in ["play","drive","shed","shed_zoom","lineup"]:return
 	idle+=dt
 	if g.joy.length()>.1 or (g.page=="drive" and absf(g.drive.speed)>.25) or (g.page=="play" and not g.duty and g.player.velocity.length()>.65):idle=0.
 	if idle>20.:return

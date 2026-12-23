@@ -254,6 +254,10 @@ func btn(words,x,y,w,h,fn,primary=false,sz=21,parent=null):
 func clear(next):
 	var ops=file.season.ops
 	ops.chimes.stop()
+	if page=="lineup":
+		career.lineup.close()
+		cam.fov=60
+		camera_follow()
 	if page=="hearing":
 		ops.hearing.close()
 		cam.fov=60
@@ -847,6 +851,14 @@ func _input(e):
 func _unhandled_input(e):
 	if e is InputEventKey and e.pressed and not e.echo:
 		if page=="intro":hud()
+		elif page=="lineup":
+			match e.keycode:
+				KEY_LEFT:career.lineup.choose(self,-1)
+				KEY_RIGHT:career.lineup.choose(self,1)
+				KEY_R:career.lineup.rotate()
+				KEY_D:career.lineup.details(self)
+				KEY_E:career.lineup.submit(self)
+				KEY_ESCAPE:career.brief(self)
 		elif page=="shed":
 			match e.keycode:
 				KEY_E:file.season.ops.shed.inspect(self)
@@ -890,6 +902,7 @@ func _physics_process(dt):
 		traffic.tick(dt,player.position,drive.car.root)
 		district.signals(traffic.active,duty or (file.s.phase==1 and page=="play"))
 		district.life(dt,player.position,drive.car.root,traffic)
+	if page=="lineup":career.lineup.tick(self,dt);return
 	if page=="hearing":file.season.ops.hearing.tick(self,dt);return
 	if page in ["shed","shed_zoom"]:file.season.ops.shed.tick(self,dt);return
 	if page=="drive":

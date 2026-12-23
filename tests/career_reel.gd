@@ -47,6 +47,18 @@ func run():
 	g.joy=Vector2.UP
 	for i in 42:await snap()
 	g.joy=Vector2.ZERO
+	c.w.step=c.q.places.size()
+	c.review(g)
+	await process_frame
+	await snap(12)
+	c.lineup.rotate()
+	for i in 15:await snap()
+	c.lineup.choose(g,1)
+	for i in 14:await snap()
+	c.lineup.choose(g,1)
+	c.lineup.details(g)
+	await process_frame
+	await snap(19)
 	c.select(g,4)
 	c.w.step=2
 	g.player.position=g.loc("rail")+Vector3(.8,.01,0)
