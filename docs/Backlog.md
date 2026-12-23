@@ -1,4 +1,4 @@
-# Development tracker • 0.4
+# Development tracker • 0.6
 | Area | Verified in this slice | Next acceptance gate |
 | --- | --- | --- |
 | M1 foundation | Godot boot, fixed block, exterior and walk-in station, desk, movement, camera view switch, controller logic | Test multitouch on hardware, roofs and corner collisions. Custom appearance, facial animation and further motion capture work. |
@@ -27,3 +27,9 @@ Implemented in the Android test branch and CPU-tested in Godot: seal rotation an
 - Implemented a new field task between the initial deduction and proof review for all eleven follow-up chapters. Added independent practice, first-person evidence aisles, audio matching, ledger comparison, four multi-round witness scenes, a clinic transfer and a decision-dependent closing sequence.
 - Pre-production limits include a compact single district, generated models, short story chapters, limited facial movement, no character creator, no recorded voices, no passenger or door animation, no streamed districts and no full NPC schedules. The shed is a separate search space. The driving mission tracks passenger state without seating a passenger model.
 - Next validation requires physical Android access, fresh player sessions and longer campaign playthroughs. Test handling in traffic, phone interruptions, performance, readability, accessibility and long-session memory. Release signing, AAB and store review remain open. The target of 40–50 main missions and 60 side missions remains open.
+
+## 0.6 gates
+
+- Implemented six parallel career checkpoints, three hints per posting, field time, distinctions and recurring duties. Validate retention and variety with real players. Expand beyond six repeatable mechanics.
+- Implemented distance-driven stance and separate sprint movement. Review arm intersections, harsh turns and kerbs on the target phone. Facial acting, animation capture and production-quality environment art remain open.
+- Added unsigned bundle export and structural inspection. Pending release identity, protected owner signing, upgrade path, Android installation and real device frame, heat and battery measurements. No distribution approval or 100-hour playtest.

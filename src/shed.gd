@@ -5,6 +5,10 @@ const TARGET=["W4-731","W4-732","W4-733","W4-734","W4-735"]
 const SEALS=["W4-734","W7-731","W4-735","W4-731","W4-730","W4-733","W4-732","W4-736"]
 const BIKES=["618","681","618"]
 var root
+var seals=SEALS
+var targets=TARGET
+var recorded=[]
+var mandate=""
 var props=[]
 var covers=[]
 var light
@@ -63,7 +67,7 @@ func build(g):
 		lamp.light_energy=2.25
 		lamp.omni_range=8.
 	m.combine(root)
-	for i in (3 if bike else SEALS.size()):
+	for i in (3 if bike else seals.size()):
 		var side=1 if i%2==0 else -1
 		var rack=m.group(root,Vector3(side*2.35,0,4.8-int(i/2)*3.76))
 		rack.rotation.y=-side*PI/2
@@ -98,7 +102,7 @@ func crate(m,rack,i):
 		m.piece(rack,"b",Vector3(x,.73,.762),Vector3(.092,1.41,.04),"34454b")
 		for y in [.18,1.32]:m.piece(rack,"o",Vector3(x,y,.79),Vector3(.041,.041,.026),"c6c0a4")
 	m.piece(rack,"b",Vector3(0,.788,.694),Vector3(1,.512,.031),"e4dfc9")
-	m.signboard(rack,SEALS[i],Vector3(0,.835,.721),.243,"191e28")
+	m.signboard(rack,seals[i],Vector3(0,.835,.721),.243,"191e28")
 	m.signboard(rack,"YARD   •   12 MAY",Vector3(0,.639,.721),.09,"41382f")
 	m.piece(rack,"b",Vector3(.45,1.237,.781),Vector3(.151,.262,.076),"a52b1b")
 	m.combine(rack)
@@ -108,6 +112,16 @@ func crate(m,rack,i):
 	m.combine(lid)
 func enter(g,engine):
 	ops=weakref(engine)
+	if g.career.enabled:
+		seals=engine.q.seals
+		targets=engine.q.targets
+		recorded=engine.w.tags
+		mandate=engine.q.label
+	else:
+		seals=SEALS
+		targets=TARGET
+		recorded=g.file.s.season.steps
+		mandate=g.t("Order 6B   •   W4-731 to W4-735|आदेश 6B   •   W4-731 से W4-735")
 	bike=engine.current(g.file.s).mode=="bike"
 	pos=Vector3(0,1.57,7.32)
 	heading=0.
@@ -122,7 +136,7 @@ func walk(g):
 	reveal=false
 	g.panel(28,26,766,104,"0a1825ea")
 	g.label("IMPOUND   /   SN 618|यार्ड   /   SN 618" if bike else "RAIL FREIGHT   /   04|रेल माल   /   04",48,32,717,34,23,g.GOLD,true)
-	g.label("Find stamp 618 with a perforated disc. Check all three.|618 के साथ छेद वाली डिस्क ढूँढो। तीनों देखो।" if bike else g.t("Order 6B   •   W4-731 to W4-735    |आदेश 6B   •   W4-731 से W4-735    ")+str(g.file.s.season.steps.size())+"/5",48,66,728,54,20)
+	g.label("Find stamp 618 with a perforated disc. Check all three.|618 के साथ छेद वाली डिस्क ढूँढो। तीनों देखो।" if bike else mandate+"    %d/%d"%[recorded.size(),targets.size()],48,66,728,54,20)
 	g.btn("Torch|टॉर्च",818,28,186,61,toggle)
 	g.btn("Leave|बाहर",1024,28,203,61,g.hud)
 	g.ring=g.panel(63 if g.side>0 else 1039,466,178,178,"123647b5",89)
@@ -187,22 +201,22 @@ func inspect(g):
 		g.label(g.t("Look at the front wheel and read the tag.   •   |आगे का पहिया और टैग मिलाओ।   •   ")+str(seen.size())+"/3",51,539,1165,64,22)
 		if seen.size()==3:g.btn("Flag this frame|यही फ्रेम चुनें",763,614,456,68,verify.bind(g),true)
 	else:
-		var taken=SEALS[index] in g.file.s.season.steps
-		g.label("Seal already recorded|सील दर्ज है" if taken else "Order 6B   •   W4-731 to W4-735 only|आदेश 6B   •   केवल W4-731 से W4-735",51,539,1146,64,24)
+		var taken=seals[index] in recorded
+		g.label("Seal already recorded|सील दर्ज है" if taken else mandate,51,539,1146,64,24)
 		if not taken:confirm_button=g.btn("Check authority|आदेश मिलाएँ",752,614,461,68,verify.bind(g),true)
 func verify(g):
 	if g.page!="shed_zoom" or reveal:return
 	var engine=ops.get_ref()
 	if bike and seen.size()<3:return
-	if (bike and (BIKES[index]!="618" or index==0)) or (not bike and SEALS[index] not in TARGET):
+	if (bike and (BIKES[index]!="618" or index==0)) or (not bike and seals[index] not in targets):
 		engine.fail_check(g)
-		g.message("Check withheld|जाँच रोकी गई","The stamp and brake must agree. Accuracy −3.|ठप्पा और ब्रेक दोनों मिलाओ। सटीकता −3।" if bike else "Outside the order. The crate stays shut. Accuracy −3.|आदेश में शामिल नहीं है। पेटी बंद रहेगी। सटीकता −3।",engine.start.bind(g))
+		g.message("Check withheld|जाँच रोकी गई","The stamp and brake must agree. Accuracy −3.|ठप्पा और ब्रेक दोनों मिलाओ। सटीकता −3।" if bike else "Outside the order. Duty score −9.|आदेश में शामिल नहीं है। अंक −9।" if g.career.enabled else "Outside the order. The crate stays shut. Accuracy −3.|आदेश में शामिल नहीं है। पेटी बंद रहेगी। सटीकता −3।",engine.start.bind(g))
 		return
 	if bike:
 		engine.finish(g)
 		return
 	var s=g.file.s
-	if SEALS[index] in s.season.steps:return
+	if seals[index] in recorded:return
 	reveal=true
 	confirm_button.visible=false
 	back_button.visible=false
@@ -246,9 +260,9 @@ func verify(g):
 func record(g):
 	if not reveal or not aim.visible:return
 	var s=g.file.s
-	if SEALS[index] in s.season.steps:return
-	s.season.steps.append(SEALS[index])
-	if s.season.steps.size()==5:ops.get_ref().finish(g)
+	if seals[index] in recorded:return
+	recorded.append(seals[index])
+	if recorded.size()==targets.size():ops.get_ref().finish(g)
 	else:
 		g.checkpoint()
 		walk(g)

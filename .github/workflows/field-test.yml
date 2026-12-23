@@ -31,7 +31,7 @@ jobs:
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
           dest="$HOME/.local/share/godot/export_templates/4.8.stable"
           mkdir -p "$dest"
-          unzip -jq "$templates" templates/android_debug.apk templates/android_release.apk -d "$dest"
+          unzip -jq "$templates" templates/android_debug.apk templates/android_release.apk templates/android_source.zip -d "$dest"
       - name: Validate and run tests
         run: bash tools/check.sh
       - name: Build disposable debug APK
@@ -50,4 +50,11 @@ jobs:
         with:
           name: IndianCop-debug
           path: build/IndianCop-debug.apk
+          if-no-files-found: error
+      - name: Build and inspect unsigned release bundle
+        run: bash tools/bundle.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IndianCop-unsigned
+          path: build/IndianCop-unsigned.aab
           if-no-files-found: error

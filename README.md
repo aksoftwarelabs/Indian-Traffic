@@ -1,7 +1,22 @@
 # Indian Cop • City of Secrets
-AK Software Labs | Field test 0.5 | Godot 4.8 | English and Hindi
+AK Software Labs | Field test 0.6 | Godot 4.8 | English and Hindi
 
-A small offline, third-person investigation set in Suryanagar. Play the first assignment, follow a courier’s missing motorcycle through the market and decide what Malik should authorize. After the review, use Radio to take a lost-property call. The Chapter 2 button starts eleven short investigations with a shared story and three possible endings. This is a compact pre-production campaign. The full-length campaign, city and device targets remain in development. Android 0.5 installs separately. It cannot read the older app's slots.
+A small offline, third-person investigation set in Suryanagar. Play the first assignment, follow a courier’s missing motorcycle through the market and decide what Malik should authorize. After the review, use Radio to take a lost-property call. The Chapter 2 button starts eleven short investigations with a shared story and three possible endings. This is a compact pre-production campaign. The full-length campaign, city and device targets remain in development. Android 0.6 installs separately. It cannot read the older app's slots.
+
+## Career Mode • 0.6
+
+Choose a save slot and open **Career Mode**. Tap any branch, read the dispatch and use **Continue duty**. Walk to the marker. Check in on foot. Case file holds the collected notes, three hints and Review. Switch tracks with Career. Your next shift in each track resumes its leads. Loading starts you and the SUV at the station. Junction queues restart.
+
+| Posting | Field work |
+| --- | --- |
+| Traffic Command | Take the centre, release the requested axis first and clear both quotas. |
+| Crime Branch | Check separate sightings against the inspection list. A vehicle match leaves the driver unproven. |
+| Cyber Crime | Match a posted duplicate to the complaint and account for refunds. |
+| Emergency Patrol | Drive the marked route, park within 12 metres of each stop and verify the handover. |
+| Forensics | Check the lot and number range. Turn to face a crate in the rail shed and open only authorized seals. |
+| Missing Persons | Correct the camera time and any delay, then visit the matched destination for a welfare check. |
+
+Each sixth duty per track is a major assignment. A score of 85 earns a distinction. Service book shows the last twelve reports, promotion gates and time in the field. Rank is shared across the six postings. The first hint is free starting at Head Constable. These are fictional game rules. Duties continue at ACP and past the 100-hour goal. Six repeatable types with 36 titles and variable data do not establish 100 hours of unique content.
 
 ## Campaign • 0.5
 
@@ -57,6 +72,10 @@ godot --headless --export-debug Android build/IndianCop-debug.apk
 ~~~
 
 For the second command, install matching Android export templates. Configure JDK 17, Android platform tools, SDK platform 36, build tools 36.1.0 and a local debug keystore in Editor Settings. The Android preset uses prebuilt templates, arm64 and x86_64, landscape and no internet permission. Consult the [official Android export guide](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html) and [Android editor guide](https://docs.godotengine.org/en/stable/tutorials/editor/using_the_android_editor.html). The [Field test workflow](https://github.com/aksoftwarelabs/Indian-Traffic/actions/workflows/field-test.yml) builds a debug APK after the tests. Open a successful run and download IndianCop-debug from Artifacts. Extract the ZIP before installation. Use a disposable device or profile and expect changing debug certificates between CI runs. Keep release keys separate.
+
+### Unsigned bundle
+
+For the release packaging check use a clean checkout after running the tests. Install the matching android_source.zip template as well and run `bash tools/bundle.sh`. This exports the Android Bundle preset to build/IndianCop-unsigned.aab and checks the ZIP, game payload, two native architectures, absence of signature and ELF load segment alignment. This provisional package ID needs owner confirmation. Keep the upload key out of the repository. Internal device and upgrade testing, signing, Play checks and release approval remain outstanding.
 
 ## Case variants
 

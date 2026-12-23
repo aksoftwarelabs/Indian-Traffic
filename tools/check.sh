@@ -23,5 +23,6 @@ run_engine_check season STORY --fixed-fps 60 --script tests/season.gd
 run_engine_check relief RELIEF --fixed-fps 60 --script tests/relief.gd
 run_engine_check patrol PATROL --fixed-fps 60 --script tests/patrol.gd
 run_engine_check operations OPERATIONS --fixed-fps 60 --script tests/operations.gd
+run_engine_check career CAREER --fixed-fps 60 --script tests/career.gd
 run_engine_check pack "" --export-pack Android build/IndianCop.pck
 run_engine_check boot "" --main-pack build/IndianCop.pck --quit-after 8

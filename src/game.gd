@@ -10,6 +10,7 @@ const FAINT="adc1c8"
 const INK="0a171f"
 const PANEL="132630"
 const GREEN="75dfc6"
+var career=preload("res://src/career.gd").new()
 var drive=preload("res://src/drive.gd").new()
 var night=preload("res://src/night.gd").new()
 var entry
@@ -132,6 +133,7 @@ func t(s):
 	var bits=s.split("|")
 	return bits[1] if hindi and bits.size()>1 else bits[0]
 func path():
+	if career.enabled:return "user://career_%d.json"%slot
 	if night.enabled:return "user://night42_%d.json"%slot
 	if special:return "user://%s_inquiry_%d.json"%[file.book.id.validate_filename(),slot]
 	return "user://%s_%d.json"%[file.book.id.validate_filename(),slot]
@@ -165,6 +167,7 @@ func route():
 	if marker!="" and marker in file.book.places:return marker
 	return target()
 func target():
+	if career.enabled:return career.destination()
 	if night.enabled and not file.s.night.is_empty():
 		var sites=night.pending(file.s.night)
 		return sites[0] if not sites.is_empty() else ""
@@ -298,6 +301,7 @@ func sheet(title,subtitle,back):
 	label(title,126,111,903,67,47,WHITE,true)
 	btn("Back|वापस",1030,88,124,58,back)
 func menu():
+	career.reset()
 	practice=false
 	night.reset(self)
 	special=false
@@ -330,8 +334,9 @@ func menu():
 	btn("हिन्दी|English",269,540,195,57,toggle_lang)
 	btn("Investigation only|सिर्फ़ जाँच",60,610,206,58,quick_screen,false,18)
 	btn("Night patrol|रात की गश्त",277,610,187,58,night.title.bind(self),true,19)
-	btn("Chapter select|अध्याय चुनें",943,608,273,62,file.season.chapters.bind(self),false,20)
-	label("OFFLINE     /     FIELD TEST    0.5",61,673,395,32,16,FAINT,true)
+	btn("Career Mode|करियर मोड",906,524,310,71,career.enter.bind(self),true,23)
+	btn("Chapter select|अध्याय चुनें",906,608,310,62,file.season.chapters.bind(self),false,20)
+	label("OFFLINE     /     FIELD TEST    0.6",61,673,395,32,16,FAINT,true)
 func quick_screen():
 	special=true
 	sheet("Investigation only|सिर्फ़ जाँच","17-A    /    "+t("INDEPENDENT SAVE|अलग सेव")+"   "+str(slot),menu)
@@ -388,13 +393,14 @@ func hud():
 	district.set_present("chief",not missing)
 	panel(25,24,559,97,"0a1923e8")
 	panel(25,24,5,97,GOLD)
-	label(t("SECTOR 17    /    |सेक्टर 17    /    ")+t(file.season.rank(file.s))+t("  RANA|  राणा")+"     •     "+last_error,48,30,530,30,18,GOLD,true)
+	label((career.title(self) if career.enabled else t("SECTOR 17    /    |सेक्टर 17    /    ")+t(file.season.rank(file.s))+t("  RANA|  राणा"))+"     •     "+last_error,48,30,530,30,18,GOLD,true)
 	stage_label=label("",47,59,523,56,20)
 	minimap=MapView.new()
 	minimap.game=self
 	put(minimap,1084,22,166,166)
 	btn("Map|नक्शा",1084,192,166,49,citymap)
-	if practice:btn("Chapters|अध्याय",610,24,158,56,file.season.chapters.bind(self))
+	if career.enabled:btn("Career|करियर",610,24,158,56,career.roster.bind(self))
+	elif practice:btn("Chapters|अध्याय",610,24,158,56,file.season.chapters.bind(self))
 	elif night.enabled and file.s.night.choice==-1:btn("Hint|मदद",610,24,158,56,night.hint.bind(self))
 	elif file.relief.active(file.s):
 		btn("Radio • 17-C|रेडियो • 17-C",610,24,158,56,file.relief.screen.bind(self),true,18)
@@ -432,7 +438,8 @@ func hud():
 func refresh():
 	var id=target()
 	var text=t(file.book.stages[file.s.phase][1])
-	if night.enabled:text=drive_goal(false)
+	if career.enabled:text=career.text(self)
+	elif night.enabled:text=drive_goal(false)
 	elif file.relief.active(file.s):
 		text="17-C   •   "+(t(file.book.places[id][2]) if id!="" else t("Open radio to review|रेडियो खोलकर जाँचें"))
 	elif post_case():
@@ -459,6 +466,9 @@ func refresh():
 	stage_label.text=text
 	minimap.queue_redraw()
 	if duty:
+		if career.enabled:
+			signal_label.text=career.signal_status(self)
+			return
 		var state=t(["East / West|पूर्व / पश्चिम","North / South|उत्तर / दक्षिण","All stop|सब बंद"][traffic.active if traffic.active>=0 else 2])
 		signal_label.text=state+"     •     "+t("Ambulance|एम्बुलेंस")+"  "+("OK" if traffic.emergency else t("WEST|पश्चिम"))+"     •     EW  %d/3     NS  %d/3"%[mini(3,traffic.passed[0]),mini(3,traffic.passed[1])]
 		return
@@ -467,12 +477,14 @@ func refresh():
 	action.visible=key!=""
 	if key!="":
 		var action_name=t(file.book.places[key][2])
+		if career.enabled:action_name=t("Report in|ड्यूटी शुरू" if key=="cross" else "Check in|जाँचें")
 		if on_story() and file.season.ops.active(file.s):
 			action_name=t("Investigate|जाँच करें")
 			if file.season.ops.current(file.s).mode=="escort":action_name=t("Collect Om|ओम को लें" if key=="rail" else "Sign handover|सुपुर्दगी दें")
 		action.text=action_name+"   ›"
 func drive_goal(distance=true):
 	var dest=route()
+	if dest=="" and career.enabled:return career.text(self)
 	if dest=="":return t("Free patrol • Sector 17|खुली गश्त • सेक्टर 17") if night.enabled else t("Park and investigate on foot|गाड़ी रोककर पैदल जाँचें")
 	var meters=player.position.distance_to(loc(dest))
 	var nameplate=t(file.book.places[dest][2])
@@ -507,7 +519,7 @@ func set_route(id):
 	marker=id
 	hud()
 func pause_game():
-	sheet(t(file.season.rank(file.s))+t(" Arjun Rana| अर्जुन राणा"),"CAREER    /    "+t(profiles[file.s.difficulty]),hud)
+	sheet((career.rank(self) if career.enabled else t(file.season.rank(file.s)))+t(" Arjun Rana| अर्जुन राणा"),"CAREER    /    "+t(profiles[file.s.difficulty]),hud)
 	label(stats(),128,179,967,93,23)
 	btn("Resume|जारी रखें",126,300,304,65,hud,true)
 	btn("Exit practice|अभ्यास छोड़ें" if practice else "Save and exit|सेव करके निकलें",455,300,309,65,exit_game)
@@ -516,7 +528,8 @@ func pause_game():
 	btn(t("Shadows|छाया")+"   "+str(quality),455,385,309,65,toggle_quality)
 	btn("Swap controls|कंट्रोल बदलें",786,385,314,65,swap)
 	btn(t("Look speed|कैमरा गति")+"   "+str(sensitivity)+"×",127,471,322,66,nav.speed.bind(self))
-	if practice:btn("Chapters|अध्याय",469,471,285,66,file.season.chapters.bind(self))
+	if career.enabled:btn("Career|करियर",469,471,285,66,career.roster.bind(self))
+	elif practice:btn("Chapters|अध्याय",469,471,285,66,file.season.chapters.bind(self))
 	elif night.enabled:btn("Night file|रात की फ़ाइल",469,471,285,66,night.notes.bind(self))
 	else:btn("Case diary|केस डायरी",469,471,285,66,nav.diary.bind(self))
 	btn("Reset SUV|गाड़ी वापस",781,471,315,66,reset_suv)
@@ -539,6 +552,7 @@ func reset_suv():
 	else:hud()
 func stats():
 	var s=file.s
+	if career.enabled:return career.title(self)+"     •     %d XP     /     "%career.p.xp+career.active_time()
 	if practice:return t("Chapter practice • No saves or career XP|अध्याय अभ्यास • सेव या करियर XP नहीं")
 	if night.enabled:
 		return t("Records %d/3     •     Vans checked %d/3     •     Hints %d/3\nCorrections %d     •     Hard contacts %d|रिकॉर्ड %d/3     •     वैन %d/3     •     मदद %d/3\nसुधार %d     •     टक्कर %d")%[s.night.seen.size(),s.night.views.size(),s.night.hints,s.night.errors,drive.strikes]
@@ -567,7 +581,7 @@ func exit_game():
 	if last_error=="":menu()
 	else:message("Save|सेव",last_error,hud)
 func message(title,body,back,caption="Continue|आगे"):
-	sheet(title,"SECTOR 17     /     %02d"%(file.s.season.get("i",-1)+2),back)
+	sheet(title,career.title(self) if career.enabled and not career.q.is_empty() else "SECTOR 17     /     %02d"%(file.s.season.get("i",-1)+2),back)
 	label(body,130,207,976,262,27)
 	btn(caption,128,532,472,75,back,true)
 func interact():
@@ -575,6 +589,7 @@ func interact():
 	var key=nearest()
 	if key=="":return
 	sound.play("radio")
+	if career.enabled:career.visit(self,key);return
 	if night.enabled:
 		night.visit(self,key)
 		return
@@ -643,6 +658,7 @@ func hear(kind):
 	file.complaint(kind)
 	message(file.book.title,"Walk along the shopfronts. Check the parking bay, speak to witnesses and visit dispatch across the road. Your case file holds the evidence board.|दुकानों के आगे देखें। पार्किंग जाँचें, लोगों से बात करें और सड़क पार यार्ड जाएँ। केस फ़ाइल में सबूत जोड़ें।",hud)
 func order(axis):
+	if career.enabled:career.order(self,axis)
 	traffic.order(axis)
 	gesture=1.12
 	sound.play("whistle")
@@ -705,6 +721,7 @@ func playback(i):
 	exhibits.footage(self)
 	exhibits.scrub([0,5,10][i],self)
 func notebook():
+	if career.enabled:career.brief(self);return
 	if night.enabled:
 		night.notes(self)
 		return
@@ -778,8 +795,14 @@ func request(i):
 		message("Order 17-A issued|आदेश 17-A जारी","Locate the driver at the dispatch yard and explain the order.|यार्ड में चालक को ढूँढें और आदेश समझाएँ।",hud)
 	else:message("Order refused|अनुमति नहीं मिली","The file fails to support this request. Reconsider the statements and your links. Integrity −5, accuracy −10.|फ़ाइल से इसकी पुष्टि नहीं हुई। बयान और कड़ियाँ फिर देखें। ईमानदारी −5, सटीकता −10।",notebook)
 func _notification(what):
+	if what in [NOTIFICATION_APPLICATION_FOCUS_IN,NOTIFICATION_APPLICATION_RESUMED] and career.enabled:career.suspended=false
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED] and playing and career.enabled:
+		career.suspended=true
+		checkpoint()
+		if page=="play":pause_game()
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED] and page=="drive":pause_game()
 	if what==NOTIFICATION_WM_GO_BACK_REQUEST and page!="menu":
+		if career.enabled and not playing:menu();return
 		if page in ["play","drive"]:pause_game()
 		elif page=="sheet" and not playing:menu()
 		else:hud()
@@ -807,6 +830,7 @@ func drag(id,pos,delta):
 		yaw-=delta.x*.005*sensitivity
 		pitch=clampf(pitch-delta.y*.004*sensitivity,-.93,.42)
 func _input(e):
+	if career.enabled and (e is InputEventScreenTouch or e is InputEventKey or e is InputEventScreenDrag or e is InputEventMouseButton):career.activity()
 	if page=="drive":
 		if e is InputEventScreenTouch:drive.pointer(e.index,e.position-ui.global_position,e.pressed)
 		if e is InputEventMouseButton and e.button_index==1 and e.device!=-1:drive.pointer(-2,e.position-ui.global_position,e.pressed)
@@ -860,6 +884,7 @@ func _unhandled_input(e):
 		touch(-2,e.position-ui.global_position,true)
 func _physics_process(dt):
 	exhibits.tick(self,dt)
+	if career.enabled:career.tick(self,dt)
 	clock+=dt
 	if page in ["menu","intro","play","drive"]:
 		traffic.tick(dt,player.position,drive.car.root)
@@ -885,6 +910,7 @@ func _physics_process(dt):
 		cam.look_at(Vector3.ZERO)
 		animate(0,dt)
 		refresh()
+		if career.enabled:career.traffic_complete(self);return
 		if traffic.done():
 			duty=false
 			gesture=0

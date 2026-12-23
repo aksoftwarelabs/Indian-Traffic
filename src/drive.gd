@@ -148,7 +148,7 @@ func hud(g):
 	g.playing=true
 	g.panel(24,22,560,98,"081720eb")
 	g.panel(24,22,5,98,g.GOLD)
-	g.label("SURYANAGAR    /    PATROL  42|सूर्यनगर    /    गश्त  42",44,27,526,34,19,g.GOLD,true)
+	g.label(g.career.title(g) if g.career.enabled else "SURYANAGAR    /    PATROL  42|सूर्यनगर    /    गश्त  42",44,27,526,34,19,g.GOLD,true)
 	goal=g.label("",45,58,523,57,20)
 	mini=g.MapView.new()
 	mini.game=g

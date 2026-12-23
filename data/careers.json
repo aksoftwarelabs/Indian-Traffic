@@ -1,0 +1,110 @@
+[
+  {
+    "name": "Traffic Command|ट्रैफ़िक कमान",
+    "brief": "The signal relay failed. Give the priority axis the first green, then clear both queues.|सिग्नल बंद है। पहले ज़रूरी दिशा खोलो, फिर दोनों कतारें निकालो।",
+    "cases": [
+      "Hospital corridor|अस्पताल मार्ग",
+      "School crossing|स्कूल चौराहा",
+      "Market diversion|बाज़ार डायवर्ज़न",
+      "Festival exit|मेले का निकास",
+      "Morning rush|सुबह का दबाव",
+      "Stadium evacuation|स्टेडियम खाली कराओ"
+    ],
+    "color": "ffb04d",
+    "tips": [
+      "Start by reading the priority direction.|पहले प्राथमिकता वाली दिशा पढ़ो।",
+      "Use the hand signals. Wait for the two counters to reach their targets. Cars already inside must clear before a change.|हाथ के संकेत दो। दोनों गिनतियाँ लक्ष्य तक पहुँचाओ। दिशा बदलने से पहले अंदर की गाड़ियाँ निकलेंगी।",
+      "Green for that direction first. Wait for its count, then switch to the other road.|पहली दिशा खोलो। गिनती पूरी होने पर दूसरी सड़क खोलो।"
+    ]
+  },
+  {
+    "name": "Crime Branch|अपराध शाखा",
+    "brief": "Compare the independent vehicle sightings. Identify the vehicle for inspection. Nobody has identified a driver.|गाड़ी के अलग-अलग बयान मिलाकर जाँच के लिए एक वाहन चुनो। चालक की पहचान अभी नहीं हुई है।",
+    "cases": [
+      "The borrowed van|उधार की वैन",
+      "Counterfeit delivery|नकली डिलीवरी",
+      "Pharmacy break-in|दवाखाने में चोरी",
+      "The parcel switch|पार्सल की अदला-बदली",
+      "Auction yard theft|नीलामी यार्ड में चोरी",
+      "The depot locksmith|डिपो का ताला"
+    ],
+    "color": "6ce4cd",
+    "tips": [
+      "Make separate notes for each sighting.|हर गवाह का बयान अलग दर्ज करो।",
+      "One sighting gives the paint, the other a repair mark. Neither proves who was driving.|एक बयान में रंग और दूसरे में मरम्मत का निशान है। चालक का पता इनसे नहीं चलता।",
+      "Rule out every row with a different colour, then compare the damage and any bay number.|पहले अलग रंग हटाओ। फिर नुकसान और बे नंबर मिलाओ।"
+    ]
+  },
+  {
+    "name": "Cyber Crime|साइबर अपराध",
+    "brief": "A payment was charged twice. Audit the fictional ledger. Find the posted duplicate and trace the excess amount.|एक भुगतान दो बार कटा। काल्पनिक बही से दोबारा कटी रकम और उसकी एंट्री निकालो।",
+    "cases": [
+      "Tuition refund|फीस वापसी",
+      "The rent receipt|किराये की पर्ची",
+      "Workshop deposit|वर्कशॉप की जमा",
+      "Ticket reversal|टिकट रिफ़ंड",
+      "Double invoice|दोहरा बिल",
+      "The clinic fee|क्लिनिक की फीस"
+    ],
+    "color": "8fc3ff",
+    "tips": [
+      "Which receipt actually posted?|कौन सी रसीद खाते में दर्ज हुई?",
+      "Follow the reference on the complaint. Ignore cancelled transfers. Subtract the returned portion from the duplicate only.|शिकायत का नंबर मिलाओ। रद्द भुगतान छोड़ो। सिर्फ़ दूसरी कटौती से लौटी रकम घटाओ।",
+      "Use one purchase amount. Deduct both returns if there are two. Keep the original TX number.|एक खरीद की रकम लो। दो वापसी हैं तो दोनों घटाओ। पहला TX नंबर रखो।"
+    ]
+  },
+  {
+    "name": "Emergency Patrol|आपात गश्त",
+    "brief": "Take the station SUV. Stop within 12 m, exit and check in on foot at each stop. The handover needs the original call sign.|थाने की SUV लो। हर पड़ाव पर 12 मीटर के अंदर रोको और उतरकर मिलो। अंत में पहला कॉल संकेत बताओ।",
+    "cases": [
+      "Donor relay|रक्तदाता सहायता",
+      "Storm response|तूफ़ान सहायता",
+      "A stranded family|रास्ते में फँसा परिवार",
+      "Protected escort|सुरक्षा एस्कॉर्ट",
+      "Medicine run|दवा पहुँचाओ",
+      "Shelter transfer|आश्रय तक पहुँचाओ"
+    ],
+    "color": "ff9879",
+    "tips": [
+      "Use the station vehicle for every stop.|हर पड़ाव तक थाने की गाड़ी ले जाओ।",
+      "The blue square is the SUV. Use the perimeter road when the crossing is busy. Check your log for the call sign.|नीला चौकोर SUV है। चौराहे पर भीड़ हो तो बाहरी सड़क लो। कॉल संकेत के लिए लॉग देखो।",
+      "Park within 12 m. Get out and walk to the marker. The first entry in the file identifies the team.|12 मीटर के अंदर गाड़ी रोको। उतर कर निशान पर जाओ। फ़ाइल में पहली एंट्री से टीम पहचानो।"
+    ]
+  },
+  {
+    "name": "Forensics|फ़ॉरेंसिक",
+    "brief": "Obtain the authorized range and lot prefix separately. Enter the shed and record only the sealed cargo covered by both.|सील की सीमा और लॉट का अक्षर अलग-अलग लो। शेड में दोनों शर्तों वाली पेटियाँ ही दर्ज करो।",
+    "cases": [
+      "The split shipment|बँटा हुआ माल",
+      "Cold storage|शीत भंडार",
+      "The broken manifest|अधूरी सूची",
+      "Railway consignment|रेल की खेप",
+      "Returns bay|वापसी काउंटर",
+      "The missing tools|लापता औज़ार"
+    ],
+    "color": "c4a7f6",
+    "tips": [
+      "Read both parts of the order before inspecting cargo.|माल देखने से पहले आदेश के दोनों हिस्से पढ़ो।",
+      "Turn the camera to face a crate. Inspect both rows. A number without the matching prefix is outside the order.|कैमरा पेटी की ओर घुमाओ। दोनों कतारें देखो। नंबर के साथ सही अक्षर भी चाहिए।",
+      "Check the letters first, then include both ends of the number range. Previously logged crates need no second check.|पहले अक्षर देखो। सीमा के दोनों नंबर शामिल करो। दर्ज पेटी फिर मत खोलो।"
+    ]
+  },
+  {
+    "name": "Missing Persons|गुमशुदा तलाश",
+    "brief": "A family needs a welfare check. Correct the camera clock, compare departure times and visit the matching destination.|परिवार को अपनों की खबर चाहिए। कैमरे का समय सुधारो। सही प्रस्थान समय से मंज़िल मिलाकर वहाँ जाओ।",
+    "cases": [
+      "The last bus|आखिरी बस",
+      "Home after exams|परीक्षा के बाद",
+      "A lost visitor|भटका हुआ यात्री",
+      "The missed pickup|छूटी सवारी",
+      "After the fair|मेले के बाद",
+      "An unfamiliar stop|अनजान पड़ाव"
+    ],
+    "color": "d5d986",
+    "tips": [
+      "The clock in the image may be wrong.|तस्वीर की घड़ी गलत हो सकती है।",
+      "If the camera runs fast, subtract the offset. If slow, add it. Use the exact service time, not the nearest departure.|कैमरा तेज़ है तो अंतर घटाओ, धीमा है तो जोड़ो। बिल्कुल सही समय वाली सेवा चुनो।",
+      "After correcting the clock, subtract any service delay. Find the exact printed time, then visit its stop.|घड़ी ठीक करने के बाद बस की देरी घटाओ। वही समय चुनकर उस पड़ाव पर जाओ।"
+    ]
+  }
+]

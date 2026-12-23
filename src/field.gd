@@ -17,7 +17,7 @@ func speed(g):
 func locations(g):
 	var sites=["chief","tea","clerk","clinic","archive","bus","rail","store"]
 	var names=["Station|थाना","Market|बाज़ार","Yard|यार्ड","Clinic|क्लिनिक","Land records|ज़मीन रिकॉर्ड","Bus stop|बस स्टॉप","Rail|रेल","Warehouse|गोदाम"]
-	if g.night.enabled:
+	if g.night.enabled or g.career.enabled:
 		sites=sites.slice(0,4)
 		names=names.slice(0,4)
 		for key in g.night.data.sites:

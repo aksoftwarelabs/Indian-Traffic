@@ -69,3 +69,7 @@ The opening assignment leads into eleven investigations. Each begins with three 
 | 12 | The printer | Distinguish possession of a stamp from personal identification and sale authority. |
 
 The four ethical choices change the testimony heard in the closing sequence. The aggregate verdict still depends on decisions, integrity and accuracy. The three verdicts are fictional narrative outcomes. No real police records, procedures or financial services are involved.
+
+## Service beyond the campaign • 0.6
+
+A single officer can hold one investigation in each of six postings. Follow the receipt you received in person, justify a handover, or open a particular crate. Wrong decisions stay on the report even if the player switches assignments. The next duty is available immediately. No calendar waits, ad views, or compulsory hour thresholds. Longer play needs more authored objectives and consequences. Test how quickly players recognize repeated structures before increasing mission count.

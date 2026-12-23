@@ -249,7 +249,30 @@ func person(parent,p,shirt,police=false):
 		signboard(chest,"POLICE",Vector3(0,.361,.151),.071)
 		piece(chest,"b",Vector3(-.103,.411,-.134),Vector3(.109,.027,.016),"2a211e")
 		signboard(chest,"MALIK" if tied else "RANA",Vector3(-.103,.411,-.144),.025,"ffeec3",PI)
+	if police:
+		for side in [-1,1]:
+			var x=side*.104
+			piece(chest,"b",Vector3(x,.314,-.147),Vector3(.119,.116,.014),"ad885c",Vector3(0,-.19*side,0))
+			piece(chest,"b",Vector3(x,.348,-.157),Vector3(.122,.033,.012),"cda875",Vector3(.04,-.19*side,0))
+			piece(chest,"b",Vector3(x,.296,-.157),Vector3(.021,.069,.007),"b99563",Vector3(0,-.19*side,0))
+			piece(chest,"o",Vector3(x,.348,-.17),Vector3(.014,.014,.006),"aa793a")
+			piece(hips,"b",Vector3(.117*side,.009,.094),Vector3(.094,.132,.073),"302423",Vector3(0,.40*side,0))
+			piece(hips,"b",Vector3(.12*side,.029,.129),Vector3(.095,.039,.019),"49332a",Vector3(0,.4*side,0))
+			piece(chest,"b",Vector3(.176*side,.247,.077),Vector3(.005,.196,.016),"a78157",Vector3(.32,.3*side,0))
+		piece(chest,"b",Vector3(.089,.395,-.149),Vector3(.073,.014,.012),"873333")
+		piece(chest,"b",Vector3(.089,.395,-.157),Vector3(.019,.014,.006),"e5cb92")
+		piece(chest,"b",Vector3(-.163,.326,.116),Vector3(.044,.265,.018),"49312a",Vector3(.18,-.67,-.093))
+		piece(chest,"b",Vector3(-.169,.391,.128),Vector3(.056,.103,.024),"202830")
+		piece(chest,"c",Vector3(-.174,.48,.134),Vector3(.008,.115,.008),"13191c")
+		for k in 4:piece(chest,"b",Vector3(-.169,.372+.011*k,.142),Vector3(.04,.004,.004),"647681")
 	combine(body)
+	if police:
+		var blink=group(head)
+		blink.name="Blink"
+		blink.position.y=.686
+		for side in [-1,1]:piece(blink,"o",Vector3(side*.034,0,-.096),Vector3(.035,.024,.018),skin)
+		combine(blink)
+		blink.visible=false
 	skin_part(head,"head",skin,1,-1 if tied else 1)
 	for side in [-1,1]:skin_part(chest.get_node("Arm"+str(side)+"/Elbow"),"hand",skin,side,0)
 	if tied:body.scale=Vector3(.91,.945,.93)
