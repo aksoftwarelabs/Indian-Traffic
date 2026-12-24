@@ -93,7 +93,7 @@ func soak():
 	test(p.rank==0 and p.xp>=400,"ethics gate")
 func steps():
 	var gait=preload("res://src/locomotion.gd").new()
-	for v in [1.96,5.45]:
+	for v in [1.78,1.96,3.38,5.45,6.05]:
 		var last=0.
 		var slip=0.
 		var count=0
@@ -101,7 +101,9 @@ func steps():
 		var peak=0.
 		var stretch=0.
 		var neck=Vector3(0,.556,.004)
-		for j in 240:
+		# At sprint speed only a few frames per step are in mid-stance.
+		# Sample six seconds and require both coverage and a low slip error.
+		for j in 360:
 			gait.update(g.avatar,v,1./60.)
 			stretch=maxf(stretch,neck.distance_to(g.avatar.get_node("Hips/Chest/Head").transform*neck))
 			var phase=fposmod(gait.cycle,1.)
@@ -111,10 +113,10 @@ func steps():
 				count+=1
 			peak=maxf(peak,pos.y)
 			last=pos.z
-		print("speed ",v," m/s • peak ",peak," • peak stance error ",slip)
+		print("speed ",v," m/s • mid-stance frames ",count," • peak ",peak," • peak stance error ",slip)
 		test(stretch<.0001,"neck anchor")
-		test(count>24 and slip<.009,"grounded stride")
-		test(peak>.42 if v>3 else peak<.29,"knee clearance")
+		test(count>24 and count>=(gait.contact-.08)*.72*329 and slip<.009,"grounded stride")
+		test(peak>.42 if v>4 else (.29<peak and peak<.42) if v>3 else peak<.29,"knee clearance")
 func at_site():
 	var id=c.destination()
 	g.hud()

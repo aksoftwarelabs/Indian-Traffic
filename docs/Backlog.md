@@ -1,4 +1,4 @@
-# Development tracker • 0.9
+# Development tracker • 0.10
 | Area | Verified in this slice | Next acceptance gate |
 | --- | --- | --- |
 | M1 foundation | Godot boot, fixed block, exterior and walk-in station, desk, movement, camera view switch, controller logic | Test multitouch on hardware, roofs and corner collisions. Custom appearance, facial animation and further motion capture work. |
@@ -49,3 +49,9 @@ Implemented in the Android test branch and CPU-tested in Godot: seal rotation an
 - Implemented the station workstation and pharmacy export in case 17-A. Covered remote access, saving, weak frames, playback, returning to the investigation and older checkpoints.
 - Added a 60 Hz gait trace, contact and cadence limits, simulated touch steering, second-finger sprint, braking, reversal, mirrored layouts and focus-loss checks.
 - Pending field tests on Android for pad reach, handoff during quick turns, frame timing and camera clipping near doorways. Compare procedural movement with licensed motion capture. Later camera leads need their own authored scenes. Longer investigations, full-length campaign testing and commercial release gates remain open.
+
+## 0.10 on-foot control
+
+- Added a jog between walking and sprinting, direction-aware steering, pivot steps, jump carry and third-person camera recovery. The station, market and surrounding district use the new controller. The vehicle and separate indoor investigation scenes keep their controls.
+- Covered cadence, high-speed direction changes, lateral motion, jump apex, landing, camera recovery and desktop paces in the movement suite.
+- Next test the ring distances on physical phones and tablets, assess pivot contacts on sloped terrain and compare with licensed motion capture. Hardware frame times and touch latency remain unmeasured.

@@ -14,7 +14,10 @@ var acceleration=0.0
 var previous_speed=0.0
 var settle=0.
 var braking=0.
-func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,turn=0.0):
+var lead=1.
+var pivot_cycle=0.
+var pivot_weight=0.
+func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,turn=0.0,swivel=0.):
 	var hips=actor.get_node("Hips")
 	var upper=hips.get_node("Chest")
 	var head=upper.get_node("Head")
@@ -22,10 +25,16 @@ func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,
 	phase_time+=dt
 	var last=cycle
 	var old_air=air
-	run=move_toward(run,smoothstep(1.96,4.45,speed),dt*(4.4 if speed>2 else 6.))
+	# Jog has its own short flight phase and softer arm drive.
+	var effort=.62*smoothstep(1.86,3.38,speed)+.38*smoothstep(3.38,5.76,speed)
+	run=move_toward(run,effort,dt*(4.4 if speed>2 else 6.))
+	if not grounded and air==0.:lead=1. if cos(TAU*cycle)>0 else -1.
+	if absf(swivel)>.002:
+		pivot_cycle+=absf(swivel)*.32
+	pivot_weight=move_toward(pivot_weight,clampf(absf(swivel)/maxf(.001,dt*7.),0.,1.),dt*10.)
 	strength=move_toward(strength,smoothstep(.0,.63,speed),dt*6.)
 	bend=move_toward(bend,1. if crouch else 0.,dt*5)
-	air=move_toward(air,0. if grounded else 1.,dt*7)
+	air=move_toward(air,0. if grounded else 1.,dt*(10. if grounded else 6.5))
 	lean=lerpf(lean,clampf(turn,-1.,1.),1-exp(-dt*7.))
 	acceleration=lerpf(acceleration,clampf((speed-previous_speed)/maxf(dt,.001)/18.,-1.,1.),1-exp(-dt*7.))
 	# Ease the shoulders back on braking and let the last swing foot settle.
@@ -38,18 +47,18 @@ func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,
 	# At low analog input shorten the step first. Keep a steady cadence at a jog.
 	var pace=smoothstep(.08,1.96,speed)
 	var walk_stride=lerpf(.41,1.51,sqrt(pace))-.19*bend
-	stride=lerpf(walk_stride,clampf(1.44+speed*.365,2.28,3.57),run)
+	stride=lerpf(walk_stride,clampf(1.44+speed*.365,2.28,3.64),run)
 	contact=lerpf(.575,.211,run)
 	contact=minf(contact,.718/stride)
 	cycle+=dt*speed/stride*(1.-.92*air)
 	var a=TAU*cycle
 	var movement=strength*(1-air)
 	var swaying=sin(a+.08)*movement
-	var swing=cos(a+.08+.55*run)*movement
+	var swing=cos(a+.08+.55*run)*movement+lead*.63*air
 	var walk_height=.933-.021*cos(2*a-.53)
 	var running_height=.899-.032*cos(2*a-contact*TAU)
 	var breath=sin(phase_time*2.83)*(1.-movement)
-	var height=.003*breath-.018*sin(settle*PI)+lerpf(.962,lerpf(walk_height,running_height,run),movement)-.201*bend-.058*impact
+	var height=.003*breath-.018*sin(settle*PI)+lerpf(.962,lerpf(walk_height,running_height,run),movement)-.201*bend-.083*impact-.045*pivot_weight-.045*braking
 	var feet=[]
 	for side in [-1,1]:
 		var phase=fposmod(cycle+(.5 if side<0 else 0.),1.)
@@ -57,8 +66,8 @@ func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,
 		feet.append(foot)
 	# Limit pelvis height using both ankle targets. Keep the knee slightly bent
 	# through contact instead of snapping between a straight leg and deep flex.
-	hips.rotation=Vector3(0,.111*swing,-.039*swaying*(1.-run*.55))
-	hips.position=Vector3(.028*swaying*(1-.71*run),height,.049*bend)
+	hips.rotation=Vector3(0,.111*swing-.075*lean,-.039*swaying*(1.-run*.55)+.035*lean)
+	hips.position=Vector3(.028*swaying*(1-.71*run)-.054*lean,height,.049*bend+.038*braking)
 	for i in 2:
 		var socket=hips.basis*Vector3(.092*(i*2-1),-.034,0)
 		var d=feet[i][0]-hips.position-socket
@@ -66,8 +75,8 @@ func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,
 		var overlap=maxf(.0,.025-absf(height-ceiling))
 		height=minf(height,ceiling)-overlap*overlap/.1
 	hips.position.y=height
-	upper.rotation=Vector3(-.046*movement-.129*run-.33*bend+.008*sin(phase_time*2.83)-.066*acceleration+.051*braking-.068*impact,-.203*swing+.105*lean,-.037*swaying-.136*lean)
-	head.rotation=Vector3(.036*movement+.096*run+.23*bend+.05*acceleration,.086*swing+.03*sin(phase_time*1.47)+.236*lean,.022*swaying+.054*lean)
+	upper.rotation=Vector3(-.031*movement-.212*run-.12*air-.33*bend+.008*sin(phase_time*2.83)-.066*acceleration+.051*braking-.068*impact,-.238*swing+.245*lean,-.037*swaying+.165*lean)
+	head.rotation=Vector3(.028*movement+.182*run+.078*air+.23*bend+.05*acceleration,.086*swing+.03*sin(phase_time*1.47)+.236*lean,.022*swaying-.097*lean)
 	# The head mesh shares shirt coordinates. Rotate around the neck joint.
 	var neck=Vector3(0,.556,.004)
 	head.position=neck-head.basis*neck
@@ -94,12 +103,13 @@ func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,
 		# open the trailing elbow and drive the forearm across the chest.
 		var counter=side*cos(a-.07+.74*run)*movement+.035*breath
 		var pump=side*cos(a-.32+.68*run)*movement
-		var shoulder=-.113-(.338+.36*run)*counter-.149*run-.13*air
+		var shoulder=-.08-(.36+.44*run)*counter-.063*run
+		shoulder=lerpf(shoulder,-.08-side*lead*.83,air)
 		arm.rotation.x=lerpf(shoulder,2.58 if axis==-1 else 1.4 if axis==1 else .1,signal_weight)
 		arm.rotation.y=side*(.045+.153*run)*(1.-signal_weight)
 		arm.rotation.z=side*lerpf(.113+.035*movement+.17*air+.04*counter+.074*braking,1.43 if axis==0 else .28,signal_weight)
 		var elbow=arm.get_node("Elbow")
-		elbow.rotation.x=lerpf(.245+1.03*run+.123*movement+.14*bend-(.085+.201*run)*pump,.12,signal_weight)
+		elbow.rotation.x=lerpf(.23+1.04*run+.14*movement+.14*bend-(.10+.24*run)*pump+.17*air,.12,signal_weight)
 		elbow.rotation.z=-side*(.046+.072*run)*(1.-signal_weight)
 	return grounded and movement>.12 and int(last*2)!=int(cycle*2)
 
@@ -122,9 +132,14 @@ func step_pose(phase,side,movement):
 		pitch=lerpf(pitch,heel,smoothstep(.235,.96,t))
 		var wave=sin(PI*t)
 		clearance=(.067+.197*run)*wave*wave*(1.46-.97*t)
-	var roll=pitch*movement-.24*air
+	# In a planted turn the inside foot bears weight while the other clears.
+	var lift=maxf(0.,side*sin(TAU*pivot_cycle))*pivot_weight
+	var forward=lead*side>0
+	var roll=pitch*movement+(-.17 if forward else -.88)*air-.14*lift
 	# Rotate about the heel at landing and the ball at toe-off.
 	var sole=.09*cos(roll)+maxf(.083*sin(roll),-.203*sin(roll))
-	var rise=clearance*movement+air*(.164+.083*side)
-	var ankle=Vector3(side*(.091-.023*run)+lean*.033*movement,sole+rise,(back+.022+.043*run)*movement+air*side*.182)
+	var rise=clearance*movement+air*(.26 if forward else .145)+.095*lift
+	var travel=(back+.022+.043*run)*movement+air*(-.194 if forward else .342)
+	travel+=.093*lift-.027*braking
+	var ankle=Vector3(side*(.091-.023*run)+lean*.027*movement,sole+rise,travel)
 	return [ankle,roll]

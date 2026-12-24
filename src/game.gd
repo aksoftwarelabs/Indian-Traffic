@@ -59,6 +59,7 @@ var stick_id=-1
 var look_id=-1
 var gait=preload("res://src/locomotion.gd").new()
 var turn=0.0
+var foot=preload("res://src/foot_controller.gd").new()
 var clock=0.0
 var gesture=0.0
 var duty=false
@@ -151,6 +152,8 @@ func checkpoint():
 		last_error=t("Save failed|सेव नहीं हुआ")
 		push_error(last_error)
 func spawn():
+	foot=preload("res://src/foot_controller.gd").new()
+	gait=preload("res://src/locomotion.gd").new()
 	drive.reset(self)
 	marker=""
 	cam.fov=60
@@ -265,6 +268,9 @@ func btn(words,x,y,w,h,fn,primary=false,sz=21,parent=null):
 	b.pressed.connect(fn)
 	return put(b,x,y,w,h,parent)
 func clear(next):
+	foot.reach=0.
+	foot.arm_length=0.
+	held_buttons.clear()
 	boost=false
 	var ops=file.season.ops
 	ops.chimes.stop()
@@ -366,7 +372,7 @@ func menu():
 	btn("Night patrol|रात की गश्त",277,610,187,58,night.title.bind(self),true,19)
 	btn("Career Mode|करियर मोड",906,524,310,71,career.enter.bind(self),true,23)
 	btn("Chapter select|अध्याय चुनें",906,608,310,62,file.season.chapters.bind(self),false,20)
-	label("OFFLINE     /     FIELD TEST    0.9",61,673,395,32,16,FAINT,true)
+	label("OFFLINE     /     FIELD TEST    0.10",61,673,395,32,16,FAINT,true)
 func quick_screen():
 	special=true
 	sheet("Investigation only|सिर्फ़ जाँच","17-A    /    "+t("INDEPENDENT SAVE|अलग सेव")+"   "+str(slot),menu)
@@ -453,12 +459,12 @@ func hud():
 		return
 	ring=panel(61,463,178,178,"0a18259d",89)
 	if side<0:ring.position.x=1041
-	knob=panel(115,517,70,70,"f9efce91",35)
+	knob=panel(ring.position.x+54,517,70,70,"f9efce91",35)
 	pad_label=label("MOVE|चलें",ring.position.x-33,641,244,40,17,WHITE,true,true)
-	label("↑    SPRINT|↑    दौड़ें",ring.position.x,411,178,37,18,GOLD,true,true)
+	label("↑   JOG   /   SPRINT|↑   चाल   /   दौड़",ring.position.x,411,178,37,18,GOLD,true,true)
 	view_button=btn("View|दृश्य",1119,613,119,61,view)
 	crouch_button=btn("Rise|उठें" if crouch else "Crouch|झुकें",976,613,132,61,toggle_crouch)
-	sprint_button=btn("Walk|चलें" if sprint else "Sprint|दौड़ें",834,613,130,61,toggle_sprint)
+	sprint_button=btn("Auto|ऑटो" if sprint else "Sprint|दौड़ें",834,613,130,61,toggle_sprint)
 	jump_button=btn("Jump|कूदें",1119,534,119,61,jump)
 	action=btn("",853,448,384,72,interact,true)
 	entry=btn("Enter SUV|गाड़ी में बैठें",948,366,289,67,drive.board.bind(self),true)
@@ -530,10 +536,10 @@ func drive_goal(distance=true):
 func view():
 	first=not first
 func update_motion_labels():
-	sprint_button.text=t("Walk|चलें" if sprint else "Sprint|दौड़ें")
+	sprint_button.text=t("Auto|ऑटो" if sprint else "Sprint|दौड़ें")
 	crouch_button.text=t("Rise|उठें" if crouch else "Crouch|झुकें")
 func toggle_sprint():
-	sprint=not (sprint or boost)
+	sprint=not sprint
 	boost=false
 	crouch=false
 	update_motion_labels()
@@ -879,6 +885,7 @@ func motion_key(e):
 func pad_input(pos):
 	var delta=pos-origin
 	var amount=delta.length()
+	foot.reach=amount
 	# Keep a neutral centre, a full walking band and a separate outer sprint.
 	var value=clampf((amount-9.)/60.,0.,1.)
 	joy=delta.normalized()*value
@@ -887,6 +894,7 @@ func touch(id,pos,down):
 	if not down:
 		if id==stick_id:
 			stick_id=-1
+			foot.reach=0.
 			joy=Vector2.ZERO
 			boost=false
 		if id==look_id:look_id=-1
@@ -1024,29 +1032,17 @@ func _physics_process(dt):
 			yaw=-.95
 			message(t("Junction clear|रास्ता साफ़")+"    /    %d"%file.s.traffic,"Dispatch to Rana. Courier waiting by the shops northeast of you. Missing bike. Take her statement.|राणा, उत्तर-पूर्व की दुकानों के पास कूरियर खड़ी है। बाइक गुम है। बयान लो।",hud)
 		return
-	var vec=joy+Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
-	vec=vec.limit_length()
-	var direction=Vector3(vec.x,0,vec.y).rotated(Vector3.UP,yaw)
-	# Let the player plant and pivot instead of travelling backwards while
-	# the model is still facing the other way. Preserve diagonal input length.
+	var keys=Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
+	var vec=(joy+keys).limit_length()
+	var direction=vec.normalized().rotated(-yaw)
 	var fast=not crouch and (boost or sprint or Input.is_key_pressed(KEY_SHIFT))
-	var speed=1.25 if crouch else (5.45 if fast else 1.96)
+	var speed=foot.pace(vec.length(),fast,crouch,keys!=Vector2.ZERO,Input.is_key_pressed(KEY_CTRL))
+	var desired=direction*speed
 	var planar=Vector2(player.velocity.x,player.velocity.z)
-	var desired=Vector2(direction.x,direction.z)*speed
-	var reversing=planar.dot(desired)<-.01
-	var moving=vec.length()>.001
-	var heading=atan2(-direction.x,-direction.z) if moving else avatar.rotation.y
-	turn=angle_difference(avatar.rotation.y,heading)
-	var pivoting=absf(turn)>1.31
-	if reversing and planar.length()>.47:
-		desired=Vector2.ZERO
-		turn=0.
-	else:
-		var limit=dt*(12.8 if pivoting else 9.4)
-		avatar.rotation.y+=clampf(turn,-limit,limit)
-		desired*=smoothstep(-.12,.83,cos(heading-avatar.rotation.y))
-	var rate=26. if reversing else 22. if not moving else 14.8 if fast else 17.5
-	planar=planar.move_toward(desired,dt*rate)
+	var airborne=player.velocity.y>0. or not player.is_on_floor()
+	planar=foot.steer(dt,planar,avatar.rotation.y,direction,speed,airborne,first)
+	avatar.rotation.y=foot.facing
+	turn=foot.lean
 	player.velocity.x=planar.x
 	player.velocity.z=planar.y
 	player.velocity.y=maxf(-24,player.velocity.y-12*dt)
@@ -1076,23 +1072,25 @@ func _physics_process(dt):
 		var follow=atan2(-actual.x,-actual.y)
 		avatar.rotation.y=rotate_toward(avatar.rotation.y,follow,dt*7.)
 	animate(actual.length(),dt)
-	var running=fast and actual.length()>2.2
-	var state=t("SPRINT|दौड़") if running else t("WALK|चाल") if actual.length()>.1 else t("MOVE|चलें")
+	var running=actual.length()>4.4
+	var state=t("SPRINT|दौड़") if running else t("JOG|हल्की दौड़") if actual.length()>2.12 else t("WALK|चाल") if actual.length()>.1 else t("MOVE|चलें")
 	if pad_label.text!=state:
 		pad_label.text=state
 		pad_label.add_theme_color_override("font_color",Color(GOLD if running else WHITE))
-	var goal=60.+4.*smoothstep(2.,5.45,actual.length())
+	var goal=58. if first else 52.+7.*smoothstep(1.6,6.05,actual.length())
 	cam.fov=lerpf(cam.fov,goal,1.-exp(-dt*6.))
-	knob.position=ring.position+Vector2(54,54)+joy*56
-	camera_follow()
+	knob.position=ring.position+Vector2(54,54)+joy*(56.+17.*smoothstep(65.,118.,foot.reach))
+	camera_follow(dt)
 	refresh()
 func animate(speed,dt):
-	if gait.update(avatar,speed,dt,crouch,player.is_on_floor(),minf(1,gesture*4),traffic.request,turn):
+	if gait.update(avatar,speed,dt,crouch,player.is_on_floor(),minf(1,gesture*4),traffic.request,turn,foot.swivel):
 		sound.play("step")
-func camera_follow():
-	var pivot=player.position+Vector3.UP*(1.55 if not crouch else 1.21)
+func camera_follow(dt=0.):
+	var h=foot.camera_height(dt,crouch,player.velocity.y,player.is_on_floor())
+	var pivot=player.position+Vector3.UP*h
 	cam.rotation=Vector3(pitch,yaw,0)
-	var end=pivot+cam.basis.z*4.16+cam.basis.x*.49
+	var pace=smoothstep(1.4,6.05,Vector2(player.velocity.x,player.velocity.z).length())
+	var end=pivot+cam.basis.z*(3.49+.28*pace)+cam.basis.x*(.36-.18*pace)
 	# A ray can skim over the physical body and run through the roof and light bar.
 	if not drive.riding:
 		var unit=drive.car.root
@@ -1102,6 +1100,7 @@ func camera_follow():
 	var query=PhysicsRayQueryParameters3D.create(pivot,end,1|8,[player.get_rid()])
 	var hit=get_world_3d().direct_space_state.intersect_ray(query)
 	if hit:end=pivot.move_toward(end,maxf(0,pivot.distance_to(hit.position)-.22))
+	end=pivot.move_toward(end,foot.boom(dt,pivot.distance_to(end)))
 	avatar.visible=not first and pivot.distance_to(end)>.81
 	cam.position=end if avatar.visible else pivot
 

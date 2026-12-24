@@ -54,41 +54,99 @@ func run():
 	g.hindi=false
 	g.side=1
 	g.menu()
+	trace(1.78)
 	trace(1.96)
+	trace(3.38)
 	trace(5.45)
+	trace(6.05)
 	g.spawn()
 	g.hud()
-	await physics_frame
+	for i in 55:await physics_frame
+	var idle_fov=g.cam.fov
+	check(absf(idle_fov-52.)<.1,"resting lens")
 	var center=g.ring.position+g.ring.size*.5
 	tap(0,center,true)
 	drag(0,center+Vector2(4,-6),Vector2(4,-6))
 	check(g.stick_id==0 and g.joy==Vector2.ZERO,"neutral pad")
 	drag(0,center+Vector2(0,-72),Vector2(0,-66))
-	check(g.joy==Vector2.UP and not g.boost,"full walk")
+	check(g.joy==Vector2.UP and not g.boost,"full input without sprint")
 	var toggle=g.sprint_button.position+g.sprint_button.size*.5
 	tap(1,toggle,true)
 	tap(1,toggle,false)
 	check(g.sprint and g.stick_id==0 and g.joy==Vector2.UP,"second finger sprint")
 	tap(1,toggle,true)
 	tap(1,toggle,false)
-	check(not g.sprint,"second tap returns to walk")
+	check(not g.sprint,"second tap returns to automatic pace")
 	drag(0,center+Vector2(0,-129),Vector2(0,-57))
 	check(g.boost,"push to sprint")
 	drag(0,center+Vector2(0,-103),Vector2(0,26))
 	check(g.boost,"sprint hysteresis")
 	for i in 26:await physics_frame
-	check(g.player.velocity.z< -5. and g.cam.fov>60.5,"actual acceleration")
+	print("Sprint ",g.player.velocity.z," camera ",idle_fov," to ",g.cam.fov)
+	check(g.player.velocity.z< -5. and g.cam.fov>idle_fov+2.5,"actual acceleration and lens expansion")
 	drag(0,center+Vector2(0,78),Vector2(0,181))
-	check(not g.boost,"return to walking band")
+	check(not g.boost,"return to jog band")
 	var backslide=0.
 	for i in 36:
 		await physics_frame
 		var v=g.player.get_real_velocity()
 		backslide=maxf(backslide,v.dot(g.avatar.basis.z))
-	check(backslide<.55 and g.player.velocity.z>1.8,"turn before accelerating backwards")
+	check(backslide<.55 and g.player.velocity.z>2.85,"turn before accelerating backwards")
 	tap(0,center,false)
 	for i in 14:await physics_frame
 	check(g.joy==Vector2.ZERO and absf(g.player.velocity.z)<.01 and not g.boost,"brake and release")
+	# Run the same touch on an unobstructed stretch with no camera script.
+	g.player.position=Vector3(10.,0.,-7.1)
+	g.yaw=-PI/2
+	g.avatar.rotation.y=g.yaw
+	tap(0,center,true)
+	var previous=0.
+	for pair in [[56,1.78,"WALK"],[88,3.38,"JOG"],[132,6.05,"SPRINT"]]:
+		drag(0,center+Vector2.UP*pair[0],Vector2.ZERO)
+		for i in 25:await physics_frame
+		check(absf(g.player.velocity.x-pair[1])<.05 and g.pad_label.text==pair[2],"stride "+pair[2])
+		check(g.cam.fov>previous,"speed lens "+pair[2])
+		previous=g.cam.fov
+	g.jump()
+	drag(0,center+Vector2.DOWN*132,Vector2.ZERO)
+	for i in 29:await physics_frame
+	check(not g.player.is_on_floor() and g.player.velocity.x>4.6,"retain horizontal momentum through jump apex")
+	tap(0,center,false)
+	for i in 44:await physics_frame
+	check(g.player.is_on_floor() and absf(g.player.velocity.x)<.01,"land and brake")
+	g.player.position=Vector3(12.,0.,-7.64)
+	g.avatar.rotation.y=g.yaw
+	tap(0,center,true)
+	drag(0,center+Vector2.UP*132,Vector2.ZERO)
+	for i in 39:await physics_frame
+	drag(0,center+Vector2.RIGHT*132,Vector2.ZERO)
+	var slip=0.
+	var rotation_peak=0.
+	var heading=g.avatar.rotation.y
+	for i in 19:
+		await physics_frame
+		slip=maxf(slip,absf(g.player.get_real_velocity().dot(g.avatar.basis.x)))
+		rotation_peak=maxf(rotation_peak,absf(angle_difference(heading,g.avatar.rotation.y)))
+		heading=g.avatar.rotation.y
+	print("90 degree turn lateral ",slip," peak rotation ",rad_to_deg(rotation_peak))
+	check(slip<.02 and rad_to_deg(rotation_peak)<10.,"corner without lateral slide")
+	check(g.player.velocity.z>4. and absf(g.player.velocity.x)<.1,"round the corner")
+	tap(0,center,false)
+	var controller=preload("res://src/foot_controller.gd").new()
+	for hz in [30,60,120]:
+		var velocity=Vector2.UP*6.05
+		var angle=0.
+		var mismatch=0.
+		for tick in hz:
+			velocity=controller.steer(1./hz,velocity,angle,Vector2.DOWN,6.05,false,false)
+			angle=controller.facing
+			mismatch=maxf(mismatch,velocity.dot(Vector2.DOWN.rotated(-angle)))
+		check(mismatch<.01 and velocity.y>6.,"reverse without backslide at "+str(hz))
+	controller.boom(0.,3.5)
+	check(is_equal_approx(controller.boom(1./60.,1.2),1.2),"instant camera obstruction")
+	var easing=controller.boom(1./60.,3.5)
+	check(easing>1.2 and easing<1.6,"gradual camera clearance")
+	check(controller.pace(1.,false,false,true,false)==controller.JOG and controller.pace(1.,false,false,true,true)==controller.WALK,"desktop paces")
 	g.side=-1
 	g.hud()
 	center=g.ring.position+g.ring.size*.5
