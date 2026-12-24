@@ -144,9 +144,26 @@ func skin_part(node,kind,skin,side,variant):
 			var rev=kind=="hand" and side<0
 			for k in ([0,2,1] if rev else [0,1,2]):st.add_index(int(source[1][i+k]))
 		st.generate_normals()
-		anatomies[code]=st.commit()
+		if kind=="head":
+			var arrays=st.commit_to_arrays()
+			var verts=arrays[Mesh.ARRAY_VERTEX].duplicate()
+			var blend=[]
+			blend.resize(Mesh.ARRAY_MAX)
+			for i in verts.size():
+				var v=verts[i]
+				var jaw=(1.-smoothstep(.604,.616,v.y))*smoothstep(.54,.583,v.y)*smoothstep(.038,.101,-v.z)
+				verts[i]+=Vector3(0,-.009,.002)*jaw
+			blend[Mesh.ARRAY_VERTEX]=verts
+			blend[Mesh.ARRAY_NORMAL]=arrays[Mesh.ARRAY_NORMAL]
+			var face=ArrayMesh.new()
+			face.add_blend_shape("Answer")
+			face.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_NORMALIZED
+			face.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays,[blend])
+			anatomies[code]=face
+		else:anatomies[code]=st.commit()
 	var mesh=MeshInstance3D.new()
 	mesh.mesh=anatomies[code]
+	if kind=="head":mesh.name="Face"
 	mesh.material_override=mats.vertex
 	node.add_child(mesh)
 
@@ -186,14 +203,20 @@ func person(parent,p,shirt,police=false):
 		piece(head,"o",Vector3(0,.685,.118),Vector3(.13,.125,.107),hair)
 		if not police:
 			piece(head,"o",Vector3(0,.555,.144),Vector3(.11,.263,.085),hair)
-			piece(chest,"o",Vector3(0,.465,-.096),Vector3(.359,.101,.137),"d09a67")
-			piece(chest,"b",Vector3(.145,.277,-.143),Vector3(.085,.41,.026),"c78b56",Vector3(0,0,-.19))
+			var fabric="c09450" if shirt=="167c79" else "73323d"
+			loft(chest,[[.439,.115,.108,-.031],[.46,.139,.114,-.026],[.483,.145,.123,-.012],[.511,.112,.097,-.007],[.521,.083,.084,0]],fabric)
+			for f in 3:
+				var y=.339-.028*f
+				piece(chest,"b",Vector3(.143-.018*f,y,-.147-.003*f),Vector3(.032,.32+.048*f,.014),[fabric,"d6a568",fabric][f],Vector3(.04,0,.20))
+			for side in [-1,1]:
+				piece(head,"o",Vector3(side*.084,.641,.014),Vector3(.01,.019,.012),"d8b15d")
+			if shirt=="ac4340":piece(head,"o",Vector3(0,.715,-.103),Vector3(.009,.009,.006),"93232a")
 	elif shirt=="e8c9a1":
 		piece(head,"o",Vector3(0,.604,-.086),Vector3(.117,.086,.081),"4a3931")
 	for side in [-1,1]:
 		var x=side*.092
-		piece(head,"o",Vector3(side*.034,.687,-.0855),Vector3(.031,.021,.027),"b1917a")
-		piece(head,"o",Vector3(side*.034,.687,-.0985),Vector3(.012,.010,.003),"291b18")
+		piece(head,"o",Vector3(side*.034,.687,-.0855),Vector3(.031,.0175,.027),"b1917a")
+		piece(head,"o",Vector3(side*.034,.687,-.0985),Vector3(.013,.011,.003),"32221b")
 		piece(head,"o",Vector3(side*.035,.689,-.100),Vector3(.0016,.0016,.001),"fffcea")
 		piece(head,"o",Vector3(side*.035,.706,-.101),Vector3(.043,.005,.009),hair,Vector3(0,.17*side,-.09*side))
 		if not tied and shirt!="496853":
@@ -266,13 +289,12 @@ func person(parent,p,shirt,police=false):
 		piece(chest,"c",Vector3(-.174,.48,.134),Vector3(.008,.115,.008),"13191c")
 		for k in 4:piece(chest,"b",Vector3(-.169,.372+.011*k,.142),Vector3(.04,.004,.004),"647681")
 	combine(body)
-	if police:
-		var blink=group(head)
-		blink.name="Blink"
-		blink.position.y=.686
-		for side in [-1,1]:piece(blink,"o",Vector3(side*.034,0,-.096),Vector3(.035,.024,.018),skin)
-		combine(blink)
-		blink.visible=false
+	var blink=group(head)
+	blink.name="Blink"
+	blink.position.y=.686
+	for side in [-1,1]:piece(blink,"o",Vector3(side*.034,0,-.096),Vector3(.035,.024,.018),skin)
+	combine(blink)
+	blink.visible=false
 	skin_part(head,"head",skin,1,-1 if tied else 1)
 	for side in [-1,1]:skin_part(chest.get_node("Arm"+str(side)+"/Elbow"),"hand",skin,side,0)
 	if tied:body.scale=Vector3(.91,.945,.93)

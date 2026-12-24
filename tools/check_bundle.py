@@ -24,7 +24,8 @@ def verify(path):
         required = {"BundleConfig.pb", "base/manifest/AndroidManifest.xml",
                     f"{module}/manifest/AndroidManifest.xml",
                     f"{module}/assets/src/career.gdc", f"{module}/assets/src/lineup.gdc",
-                    f"{module}/assets/data/careers.json"}
+                    f"{module}/assets/src/welfare.gdc", f"{module}/assets/src/transfer.gdc",
+                    f"{module}/assets/data/travellers.json", f"{module}/assets/data/careers.json"}
         for arch in ("arm64-v8a", "x86_64"):
             required.add(f"base/lib/{arch}/libgodot_android.so")
         if required - files:

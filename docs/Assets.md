@@ -17,3 +17,5 @@ No voice performances, proprietary logos, stock music, paid asset packs or exter
 ## 0.5 additions
 
 The in-engine rail shed, lockers, impound details, sealed cargo, hearing room, wardrobe and face variants use original geometry in src/shed.gd, src/hearing.gd and src/models.gd with the recorded CC0 anatomy source above. Operations, closing scenes and translations are original fiction. The music in src/score.gd and the bell motifs in src/chimes.gd are original synthesized waveforms. The edited preview uses local engine footage and the original score. No external audio, images or new model downloads.
+
+The waiting hall, transit signs, travel bags, face blend, gestures and contact shadows are original procedural additions. The blend uses the CC0 head geometry credited above. The bilingual passenger accounts in data/travellers.json are fictional.

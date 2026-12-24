@@ -58,3 +58,9 @@ Run bash tools/check.sh. tests/career.gd independently checks generated text and
 The movement checks sample steady walk and sprint on a flat plane. They compare local ankle displacement during stance with each frame's travel. The capture scripts use isolated test profiles, set up positions and evidence states, and include a tracked animation shot. Only run with disposable user data and CAPTURE_DIR. Review actual hardware input latency and frame pacing separately.
 
 South depot review renders a rotating inspection bay with three or four vehicles. Compare the six marks in both languages, including a bay-only difference. The same data supplies the accessible text and the mesh selection. Steady walk and run checks now also verify head rotation preserves the neck anchor. Bundle QA looks for the payload in base or the install-time module, then checks the game scripts and architecture libraries separately.
+
+## 0.7 checks
+
+The career suite includes all six postings and a generated sample of 12,000 jobs. It verifies a unique full match with two matches per attribute in every sampled welfare case. It exercises the movement pad, background reset, wrong-person penalty, interview isolation, checkpoint reload, a blocked disclosure and a single final reward. Transfer tests cover malformed, incomplete and wrong-slot input, protected destinations and restoring a second profile. A separate isolated X11 run used simulated touchscreen presses to copy a Crime Branch checkpoint, preview the clipboard in a fresh Hindi slot and resume at clue one. This does not test Android clipboard behaviour.
+
+For the staged video use a new disposable XDG_DATA_HOME and an empty CAPTURE_DIR, then run Godot with --resolution 896x504 --fixed-fps 20 --audio-driver Dummy --script tests/welfare_reel.gd. Some journeys are cut by setting positions. Walking, sprinting, the hall and the interview use the in-game systems. Do not infer real-time performance from a fixed-step render.

@@ -33,3 +33,9 @@ Implemented in the Android test branch and CPU-tested in Godot: seal rotation an
 - Implemented six parallel career checkpoints, three hints per posting, field time, distinctions and recurring duties. Validate retention and variety with real players. Expand beyond six repeatable mechanics.
 - Implemented distance-driven stance and separate sprint movement. Review arm intersections, harsh turns and kerbs on the target phone. Facial acting, animation capture and production-quality environment art remain open.
 - Added unsigned bundle export and structural inspection. Pending release identity, protected owner signing, upgrade path, Android installation and real device frame, heat and battery measurements. No distribution approval or 100-hour playtest.
+
+## 0.7 gates
+
+- Added a playable welfare check, three-person comparison, private response choices, career code transfer and motion refinements. The repeated calls still use a small set of templates. A 100-hour campaign remains unverified.
+- Verify the clipboard, camera framing, prolonged play, safe areas and save integrity on physical Android devices. Check app restart with an interview in progress. Review facial motion, shadow cost and running turns on low settings. Carry out timed sessions with new players.
+- Keep the old test application installed for access to its saves. Future test builds can use SN-C1 for career only. Store release and commercial approval remain pending.

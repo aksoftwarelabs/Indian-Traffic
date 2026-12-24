@@ -1,9 +1,15 @@
 # Indian Cop • City of Secrets
-AK Software Labs | Field test 0.6 | Godot 4.8 | English and Hindi
+AK Software Labs | Field test 0.7 | Godot 4.8 | English and Hindi
 
-A small offline, third-person investigation set in Suryanagar. Play the first assignment, follow a courier’s missing motorcycle through the market and decide what Malik should authorize. After the review, use Radio to take a lost-property call. The Chapter 2 button starts eleven short investigations with a shared story and three possible endings. This is a compact pre-production campaign. The full-length campaign, city and device targets remain in development. Android 0.6 installs separately. It cannot read the older app's slots.
+A small offline, third-person investigation set in Suryanagar. Play the first assignment, follow a courier’s missing motorcycle through the market and decide what Malik should authorize. After the review, use Radio to take a lost-property call. The Chapter 2 button starts eleven short investigations with a shared story and three possible endings. This is a compact pre-production campaign. The full-length campaign, city and device targets remain in development. Android 0.7 installs separately. It cannot read the older app's slots.
 
-## Career Mode • 0.6
+## A welfare check • 0.7
+
+Open **Career Mode → Missing Persons**. Collect the camera reading, the clock correction and the operator bulletin. In Case file, choose Review. Match a scheduled departure, travel to the destination and check in on foot. In the waiting hall, use the movement pad or WASD to approach people. Talk or E starts an interview. Check the bag, the ticket fragment and the booking counter. Ask what help the person wants before sending an update. An unsupported match or a message outside their wishes costs nine points. No information is sent outside this fictional case.
+
+**Keep your career**. Starting with 0.7, use Career Mode → Backup → Copy career code. Paste the complete SN-C1 text into a private note and check it before removing the app. To restore, copy the text, open an unused career slot, choose Backup → Paste and preview, check rank and destination, then confirm. A transfer includes six postings and recent reports. It excludes campaign saves, night patrol, preferences and exact positions. A 0.6 install has no export button. Keep it installed to keep its private saves.
+
+## Career Mode
 
 Choose a save slot and open **Career Mode**. Tap any branch, read the dispatch and use **Continue duty**. Walk to the marker. Check in on foot. Case file holds the collected notes, three hints and Review. Switch tracks with Career. Your next shift in each track resumes its leads. Loading starts you and the SUV at the station. Junction queues restart.
 

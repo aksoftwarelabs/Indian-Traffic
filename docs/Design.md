@@ -73,3 +73,7 @@ The four ethical choices change the testimony heard in the closing sequence. The
 ## Service beyond the campaign • 0.6
 
 A single officer can hold one investigation in each of six postings. Follow the receipt you received in person, justify a handover, or open a particular crate. Wrong decisions stay on the report even if the player switches assignments. The next duty is available immediately. No calendar waits, ad views, or compulsory hour thresholds. Longer play needs more authored objectives and consequences. Test how quickly players recognize repeated structures before increasing mission count.
+
+## Waiting hall • 0.7
+
+The matching bus identifies a place. It does not establish an identity. Two passengers share each reported detail. A major duty includes two passengers with the same bag colour and ticket ending. Checking where they bought the ticket can overturn an initial theory. Record both answers for the candidate before confirming. A traveller can ask for a safety-only update, a private call or a meeting point. A wrong action is stopped before disclosure and lowers the score. The message in the report reflects the help actually requested.

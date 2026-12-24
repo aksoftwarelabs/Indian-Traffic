@@ -254,6 +254,10 @@ func btn(words,x,y,w,h,fn,primary=false,sz=21,parent=null):
 func clear(next):
 	var ops=file.season.ops
 	ops.chimes.stop()
+	if page in ["hall","statement"] and next not in ["hall","statement"]:
+		career.hall.close()
+		cam.fov=60
+		camera_follow()
 	if page=="lineup":
 		career.lineup.close()
 		cam.fov=60
@@ -340,7 +344,7 @@ func menu():
 	btn("Night patrol|रात की गश्त",277,610,187,58,night.title.bind(self),true,19)
 	btn("Career Mode|करियर मोड",906,524,310,71,career.enter.bind(self),true,23)
 	btn("Chapter select|अध्याय चुनें",906,608,310,62,file.season.chapters.bind(self),false,20)
-	label("OFFLINE     /     FIELD TEST    0.6",61,673,395,32,16,FAINT,true)
+	label("OFFLINE     /     FIELD TEST    0.7",61,673,395,32,16,FAINT,true)
 func quick_screen():
 	special=true
 	sheet("Investigation only|सिर्फ़ जाँच","17-A    /    "+t("INDEPENDENT SAVE|अलग सेव")+"   "+str(slot),menu)
@@ -802,12 +806,16 @@ func _notification(what):
 	if what in [NOTIFICATION_APPLICATION_FOCUS_IN,NOTIFICATION_APPLICATION_RESUMED] and career.enabled:career.suspended=false
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED] and playing and career.enabled:
 		career.suspended=true
+		stick_id=-1
+		look_id=-1
+		joy=Vector2.ZERO
 		checkpoint()
 		if page=="play":pause_game()
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED] and page=="drive":pause_game()
 	if what==NOTIFICATION_WM_GO_BACK_REQUEST and page!="menu":
 		if career.enabled and not playing:menu();return
-		if page in ["play","drive"]:pause_game()
+		if page=="statement":career.hall.walk(self)
+		elif page in ["play","drive"]:pause_game()
 		elif page=="sheet" and not playing:menu()
 		else:hud()
 func touch(id,pos,down):
@@ -826,6 +834,7 @@ func touch(id,pos,down):
 func drag(id,pos,delta):
 	if id==stick_id:joy=((pos-origin)/73).limit_length()
 	elif id==look_id:
+		if page=="hall":return
 		if page=="shed":
 			var shed=file.season.ops.shed
 			shed.heading-=delta.x*.005*sensitivity
@@ -842,7 +851,7 @@ func _input(e):
 	if page=="seal" and ((e is InputEventScreenDrag) or (e is InputEventMouseMotion and e.device!=-1 and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))):
 		exhibits.flip_goal+=e.relative.x*.014
 		exhibits.angle=exhibits.flip_goal
-	if page not in ["play","shed"]:return
+	if page not in ["play","shed","hall"]:return
 	if e is InputEventScreenTouch and not e.pressed:touch(e.index,e.position,false)
 	if e is InputEventMouseButton and not e.pressed:touch(-2,e.position,false)
 	if e is InputEventScreenDrag:drag(e.index,e.position-ui.global_position,e.relative)
@@ -851,6 +860,10 @@ func _input(e):
 func _unhandled_input(e):
 	if e is InputEventKey and e.pressed and not e.echo:
 		if page=="intro":hud()
+		elif page=="hall":
+			if e.keycode==KEY_E:career.hall.talk(self)
+			if e.keycode==KEY_ESCAPE:hud()
+		elif page=="statement" and e.keycode==KEY_ESCAPE:career.hall.walk(self)
 		elif page=="lineup":
 			match e.keycode:
 				KEY_LEFT:career.lineup.choose(self,-1)
@@ -890,7 +903,7 @@ func _unhandled_input(e):
 				KEY_1,KEY_2,KEY_0:
 					if duty:order({KEY_1:0,KEY_2:1,KEY_0:-1}[e.keycode])
 		return
-	if page not in ["play","shed"]:return
+	if page not in ["play","shed","hall"]:return
 	if e is InputEventScreenTouch and e.pressed:touch(e.index,e.position-ui.global_position,true)
 	if e is InputEventMouseButton and e.button_index==1 and e.pressed and e.device!=-1:
 		touch(-2,e.position-ui.global_position,true)
@@ -902,6 +915,9 @@ func _physics_process(dt):
 		traffic.tick(dt,player.position,drive.car.root)
 		district.signals(traffic.active,duty or (file.s.phase==1 and page=="play"))
 		district.life(dt,player.position,drive.car.root,traffic)
+	if page in ["hall","statement"]:
+		if not career.suspended:career.hall.tick(self,dt)
+		return
 	if page=="lineup":career.lineup.tick(self,dt);return
 	if page=="hearing":file.season.ops.hearing.tick(self,dt);return
 	if page in ["shed","shed_zoom"]:file.season.ops.shed.tick(self,dt);return
@@ -938,7 +954,9 @@ func _physics_process(dt):
 	var speed=1.25 if crouch else (5.45 if sprint or Input.is_key_pressed(KEY_SHIFT) else 1.96)
 	var planar=Vector2(player.velocity.x,player.velocity.z)
 	var desired=Vector2(direction.x,direction.z)*speed
-	var rate=20.0 if vec.length()>.04 else 29.0
+	# A reversal should brake to a plant before the officer faces the new route.
+	var reversing=planar.dot(desired)<-.01
+	var rate=24. if reversing else 17. if vec.length()>.04 else 20.
 	planar=planar.move_toward(desired,dt*rate)
 	player.velocity.x=planar.x
 	player.velocity.z=planar.y
@@ -964,8 +982,9 @@ func _physics_process(dt):
 				player.velocity.x=0
 				player.velocity.z=0
 	player.move_and_slide()
-	turn=angle_difference(avatar.rotation.y,atan2(-direction.x,-direction.z)) if vec.length()>.05 else 0.0
-	if vec.length()>.05:avatar.rotation.y=lerp_angle(avatar.rotation.y,atan2(-direction.x,-direction.z),minf(1,14*dt))
+	var facing=Vector3(planar.x,0,planar.y) if planar.length()>.24 else direction
+	turn=angle_difference(avatar.rotation.y,atan2(-facing.x,-facing.z)) if facing.length()>.05 else 0.
+	if facing.length()>.05:avatar.rotation.y+=clampf(turn,-dt*14.,dt*14.)
 	animate(Vector2(player.get_real_velocity().x,player.get_real_velocity().z).length(),dt)
 	knob.position=ring.position+Vector2(54,54)+joy*56
 	camera_follow()

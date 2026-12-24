@@ -12,6 +12,8 @@ var contact=.56
 var stride=1.3
 var acceleration=0.0
 var previous_speed=0.0
+var settle=0.
+var braking=0.
 func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,turn=0.0):
 	var hips=actor.get_node("Hips")
 	var upper=hips.get_node("Chest")
@@ -26,6 +28,10 @@ func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,
 	air=move_toward(air,0. if grounded else 1.,dt*7)
 	lean=lerpf(lean,clampf(turn,-1.,1.),1-exp(-dt*7.))
 	acceleration=lerpf(acceleration,clampf((speed-previous_speed)/maxf(dt,.001)/18.,-1.,1.),1-exp(-dt*7.))
+	# Ease the shoulders back on braking and let the last swing foot settle.
+	braking=lerpf(braking,clampf((previous_speed-speed)/maxf(.001,dt*20.),0.,1.),1-exp(-dt*15.))
+	if previous_speed>.15 and speed<=.15:settle=1.
+	settle=move_toward(settle,0.,dt*3.7)
 	previous_speed=speed
 	impact=move_toward(impact,0.,dt*4.6)
 	if grounded and old_air>=.95:impact=1.
@@ -38,10 +44,11 @@ func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,
 	var swing=cos(a+.18-.31*run)*movement
 	var walk_height=.918-.030*cos(2*a-.21)
 	var running_height=.907-.046*cos(2*a-contact*TAU)
-	var height=lerpf(.968,lerpf(walk_height,running_height,run),movement)-.201*bend-.073*impact
+	var breath=sin(phase_time*2.83)*(1.-movement)
+	var height=.004*breath-.023*sin(settle*PI)+lerpf(.968,lerpf(walk_height,running_height,run),movement)-.201*bend-.073*impact
 	hips.position=Vector3(.024*swaying*(1-.65*run),height,.052*bend)
 	hips.rotation=Vector3(0,.109*swing,.033*swaying)
-	upper.rotation=Vector3(-.053*movement-.164*run-.33*bend+.009*sin(phase_time*2.83)-.101*acceleration-.08*impact,-.233*swing+.07*lean,-.06*swaying-.147*lean)
+	upper.rotation=Vector3(-.053*movement-.164*run-.33*bend+.009*sin(phase_time*2.83)-.075*acceleration+.068*braking-.08*impact,-.233*swing+.07*lean,-.06*swaying-.147*lean)
 	head.rotation=Vector3(.034*movement+.119*run+.23*bend+.055*acceleration,.102*swing+sin(phase_time*1.47)*.046+.218*lean,.027*swaying+.06*lean)
 	# The head mesh shares shirt coordinates. Rotate around the neck joint.
 	var neck=Vector3(0,.556,.004)
@@ -74,10 +81,10 @@ func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,
 		knee.rotation.x=-2.*half
 		boot.basis=(hips.basis*leg.basis*knee.basis).transposed()*Basis(Vector3.UP,-.066*side)*Basis(Vector3.RIGHT,toe*movement-.26*air)
 		var arm=upper.get_node("Arm"+str(side))
-		var counter=side*cos(a-.072-.17*run)*movement
+		var counter=side*cos(a-.072-.17*run)*movement+.043*breath
 		arm.rotation.x=lerpf(-.151-(.426+.301*run)*counter-.273*run-.16*air,2.58 if axis==-1 else 1.4 if axis==1 else .1,signal_weight)
 		arm.rotation.y=-side*(.045+.186*run)*(1-signal_weight)
-		arm.rotation.z=side*lerpf(.094+.043*movement+.18*air+.027*counter,1.43 if axis==0 else .28,signal_weight)
+		arm.rotation.z=side*lerpf(.094+.043*movement+.18*air+.027*counter+.09*braking,1.43 if axis==0 else .28,signal_weight)
 		var elbow=arm.get_node("Elbow")
 		elbow.rotation.x=lerpf(.27+.91*run+.134*movement+.14*bend-.111*counter,.12,signal_weight)
 		elbow.rotation.z=-side*(.049+.13*run)*(1-signal_weight)

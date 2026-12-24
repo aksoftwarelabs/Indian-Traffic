@@ -9,6 +9,7 @@ const NAMES=["Tara|तारा","Parvez|परवेज़","Vijay|विजय
 const RANK_XP=[0,400,1300,3400,8300,17500]
 const RANK_CASES=[0,5,15,36,90,180]
 const STARS=[0,5,20,60,150,350]
+var travellers=JSON.parse_string(FileAccess.get_file_as_string("res://data/travellers.json"))
 var paths=JSON.parse_string(FileAccess.get_file_as_string("res://data/careers.json"))
 func profile(seed_id):
 	var p={"v":1,"seed":seed_id,"branch":-1,"rank":0,"xp":0,"clock":0,"trust":75,"integrity":85,"streak":0,"best":0,"history":[],"jobs":[]}
@@ -135,6 +136,18 @@ func generate(p,b):
 				if x[j]==t-delay:q.solution=j
 			q.final_site=stops[q.solution]
 			q.destinations=stops.slice(0,3)
+			# Append draws only. Existing itineraries must survive a checkpoint upgrade.
+			var bags=shuffled([0,1,2,3],rng)
+			var counters=shuffled([0,1,2,3,4,5],rng)
+			var stub=rng.randi_range(12,87)
+			q.lead=[bags[0],stub,counters[0]]
+			q.people=shuffled([q.lead.duplicate(),[bags[0],stub+1,counters[0]],[bags[1],stub,counters[1]]],rng)
+			if high:
+				# Keep exactly one complete match, now requiring a counter check.
+				q.people=shuffled([q.lead.duplicate(),[bags[0],stub,counters[1]],[bags[1],stub+1,counters[0]]],rng)
+			q.shirts=shuffled(["167c79","496853","e8c9a1","ac4340","476275"],rng)
+			q.consent=rng.randi_range(0,2)
+			q.account=paths[b].cases.find(q.title)
 			q.label="Select the scheduled departure|निर्धारित प्रस्थान समय चुनो"
 			q.final="The traveller was found safe. The family received a welfare update.|यात्री सुरक्षित मिला। परिवार को खबर दी गई।"
 	return q
@@ -159,6 +172,8 @@ func valid(p):
 		if typeof(w)!=TYPE_DICTIONARY:return false
 		for k in job(0,0,0):
 			if k!="tags" and not numeric(w,k,0):return false
+		if w.has("interviews") and (b!=5 or w.signal!=2 or not numeric(w,"interviews",0) or w.interviews>63):return false
+		if b==5 and w.step>3:return false
 		if b!=0 and w.signal and (b!=5 or w.signal!=2 or w.step!=3):return false
 		if w.stars>w.done or w.tips>3 or w.signal>2 or typeof(w.get("tags"))!=TYPE_ARRAY:return false
 		var q=generate(p,b)

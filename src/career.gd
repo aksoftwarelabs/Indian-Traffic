@@ -1,5 +1,7 @@
 extends RefCounted
 var model=preload("res://src/service.gd").new()
+var transfer=preload("res://src/transfer.gd").new()
+var hall=preload("res://src/welfare.gd").new()
 var lineup=preload("res://src/lineup.gd").new()
 var enabled=false
 var p={}
@@ -35,8 +37,9 @@ func enter(g):
 	g.spawn()
 	p=g.file.s.career
 	strikes=0
-	if p.branch>=0:load_job(g,p.branch)
-	g.checkpoint()
+	if p.branch>=0:
+		load_job(g,p.branch)
+		g.checkpoint()
 	roster(g)
 func rank(g):return g.t(g.file.season.RANKS[p.rank])
 func active_time():
@@ -49,6 +52,7 @@ func roster(g):
 	g.panel(58,45,6,83,g.GOLD,1)
 	g.label("SURYANAGAR    /    CAREER     •     "+str(g.slot),82,40,815,35,19,g.GOLD,true)
 	g.label(rank(g)+"    /    "+g.t("Arjun Rana|अर्जुन राणा"),81,71,875,62,43,g.WHITE,true)
+	g.btn("Backup|बैकअप",629,52,169,66,transfer.screen.bind(g))
 	g.btn("Service book|सेवा रिकॉर्ड",815,52,234,66,book.bind(g))
 	g.btn("Back|वापस",1066,52,151,66,g.menu)
 	g.label(g.t("%d duties    •    %d XP    •    Trust %d    •    Integrity %d|%d ड्यूटी    •    %d XP    •    भरोसा %d    •    ईमानदारी %d")%[model.total(p),p.xp,p.trust,p.integrity],61,142,929,39,21)
@@ -119,6 +123,7 @@ func title(g):
 	return g.t(model.paths[q.b].name)+n
 func text(g):
 	if g.duty:return g.t(q.label)
+	if q.b==5 and w.signal==2:return g.t("Find traveller|यात्री खोजें")+"  /  "+g.t(g.file.book.places[q.final_site][2])
 	if destination()=="":return g.t("Open case file • Review|केस फ़ाइल • जाँचें")
 	return ("SUV   /   " if q.b==3 else "")+g.t(g.file.book.places[destination()][2])
 func brief(g):
@@ -131,6 +136,7 @@ func brief(g):
 	g.label(lead,126,292,1002,56,20,g.GOLD,true)
 	for i in mini(w.step,q.notes.size()):
 		g.label("%02d   "%(i+1)+g.t(q.notes[i]),126,354+i*43,1008,42,19,g.WHITE)
+	if q.b==5 and w.signal==2:g.label(hall.lead(g),126,485,1008,52,19,g.GREEN)
 	if q.b==4 and w.step==2:g.label(g.t("Logged|दर्ज")+"    "+", ".join(w.tags),126,452,993,60,18,g.GREEN)
 	g.btn("Branches|शाखाएँ",126,556,238,73,roster.bind(g))
 	g.btn(("Hint • free|मुफ़्त मदद" if p.rank>0 and w.tips==0 else "Hint|मदद"),384,556,171,73,hint.bind(g))
@@ -161,8 +167,7 @@ func visit(g,id):
 		g.file.season.ops.shed.enter(g,self)
 		return
 	if q.b==5 and w.step==3:
-		w.step+=1
-		finish(g)
+		hall.enter(g)
 		return
 	var note=q.notes[w.step]
 	w.step+=1
@@ -188,7 +193,7 @@ func resolve(g,index,n):
 	if q.b==5:
 		w.signal=2
 		g.checkpoint()
-		g.message(q.title,"Visit the matched stop to confirm the traveller is safe.|यात्री की सुरक्षा की पुष्टि के लिए सही पड़ाव पर जाओ।",g.hud)
+		g.message(q.title,"Visit the stop. In the waiting hall, match the bag, ticket and counter. Ask what help the traveller wants.|सही पड़ाव के प्रतीक्षालय में बैग, टिकट और काउंटर मिलाओ। पूछो कि यात्री को क्या मदद चाहिए।",g.hud)
 	else:finish(g)
 func current(_s):return {"mode":"warehouse"}
 func start(g):brief(g)
@@ -210,6 +215,7 @@ func traffic_complete(g):
 	w.step=1
 	finish(g,100-3*maxi(0,g.traffic.stops-2)-maxi(0,int(g.traffic.elapsed)-29))
 func finish(g,score=100):
+	if q.b==5 and w.step!=4:return
 	if q.b==4:
 		if w.tags.size()!=q.targets.size():return
 		w.step=q.places.size()
@@ -231,7 +237,7 @@ func tick(g,dt):
 	if suspended or not enabled or q.is_empty() or not g.playing:return
 	if g.drive.strikes>strikes:w.strikes+=g.drive.strikes-strikes
 	strikes=g.drive.strikes
-	if g.page not in ["play","drive","shed","shed_zoom","lineup"]:return
+	if g.page not in ["play","drive","shed","shed_zoom","lineup","hall","statement"]:return
 	idle+=dt
 	if g.joy.length()>.1 or (g.page=="drive" and absf(g.drive.speed)>.25) or (g.page=="play" and not g.duty and g.player.velocity.length()>.65):idle=0.
 	if idle>20.:return

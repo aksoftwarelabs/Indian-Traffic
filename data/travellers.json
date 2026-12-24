@@ -1,0 +1,20 @@
+{
+ "bags":["Teal|फ़िरोज़ी","Rust|गेरुआ","Yellow|पीला","Violet|बैंगनी"],
+ "colours":["127b80","b34128","e5af25","684299"],
+ "counters":["Clock tower|घंटाघर","Civil Lines|सिविल लाइन्स","Grain market|अनाज मंडी","Lake gate|झील गेट","University|विश्वविद्यालय","Old fort|पुराना किला"],
+ "accounts":[
+  "The last bus was full. I waited for the relief coach. By then my phone was dead.|आखिरी बस भरी थी। दूसरी बस का इंतज़ार करते हुए फोन बंद हो गया।",
+  "The exam ran late. Everyone went to the old pickup point. I had to change buses twice.|पेपर देर से खत्म हुआ। सब पुराने स्टॉप पर चले गए। मुझे दो बसें बदलनी पड़ीं।",
+  "I came for a hospital appointment. Two stops have the same name. I got off at the wrong one.|अस्पताल में अपॉइंटमेंट था। एक ही नाम के दो स्टॉप थे। उतरने में गलती हो गई।",
+  "My brother waited at gate two. The new footbridge put me at gate six. We missed each other.|भाई गेट दो पर था। नए पुल से मेरा रास्ता गेट छह पर निकला। हम मिल नहीं पाए।",
+  "After the fair, the queue split at the barricade. I lost sight of my family.|मेले के बाद बैरिकेड पर दो कतारें बन गईं। घरवाले दिखने बंद हो गए।",
+  "The conductor called out my stop in the dark. I only realised the mistake after the bus left.|अँधेरे में कंडक्टर ने मेरा स्टॉप बताया। बस जाने के बाद गलती समझ आई।"
+ ],
+ "requests":[
+  "Please tell them I am safe. I want to keep my location private.|बस घर पर बता दो कि मैं ठीक हूँ। मेरी जगह मत बताना।",
+  "Please help me call them myself. Let me explain what happened.|मेरी उनसे फोन पर बात करा दो। मुझे खुद समझाने दो।",
+  "My family can pick me up. Please send them the meeting point.|घर वाले लेने आ सकते हैं। उनको मिलने की जगह भेज दो।"
+ ],
+ "actions":["Send only a safety update|सिर्फ़ कुशलता की खबर भेजें","Offer a private phone call|अकेले में फ़ोन करने दें","Share the agreed meeting point|तय जगह की जानकारी दें"],
+ "outcomes":["Safety confirmed. No location was shared.|कुशलता की खबर दी। जगह गोपनीय रही।","A private call reunited the traveller with family.|निजी कॉल पर यात्री की परिवार से बात हुई।","The family met the traveller at the agreed point.|तय जगह पर यात्री परिवार से मिला।"]
+}

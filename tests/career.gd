@@ -44,6 +44,10 @@ func solve(q):
 			result.sort()
 			return q.seals.size()==8 and result==q.targets
 		5:
+			if q.people.count(q.lead)!=1 or q.people.size()!=3 or q.consent not in range(3):return false
+			if q.people.filter(func(a):return a[0]==q.lead[0]).size()!=2:return false
+			if q.people.filter(func(a):return a[1]==q.lead[1]).size()!=2:return false
+			if q.people.filter(func(a):return a[2]==q.lead[2]).size()!=2:return false
 			var t=minutes(en(q.notes[0]).split(" ")[-1])
 			t+=en(q.notes[1]).to_int()*(-1 if "fast" in q.notes[1] else 1)
 			t-=en(q.notes[2]).to_int()
@@ -124,6 +128,63 @@ func inspect(id):
 	test(h.index==id,"shelf")
 	h.inspect(g)
 	h.verify(g)
+func approach(i):
+	var hall=c.hall
+	hall.officer.position=Vector3((i-1)*4.25,0,-.75)
+	hall.tick(g,.01)
+	test(hall.near==i,"near passenger")
+	hall.talk(g)
+func interview(q):
+	var hall=c.hall
+	test(g.page=="hall" and hall.actors.size()==3,"arrive in waiting hall")
+	hall.talk(g)
+	test(g.page=="hall" and hall.near==-1,"no distant talk")
+	g.touch(4,Vector2(120 if g.side>0 else 1150,590),true)
+	g.drag(4,g.origin+Vector2(0,-100),Vector2(0,-100))
+	for i in 138:hall.tick(g,1./60.)
+	test(hall.near==1 and hall.action.visible,"joystick approach")
+	g._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	test(g.joy==Vector2.ZERO and g.stick_id==-1,"release controls in background")
+	g._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	var right=q.people.find(q.lead)
+	var wrong=(right+1)%3
+	approach(wrong)
+	hall.ask(g,1)
+	hall.confirm(g)
+	test(hall.step==0 and c.w.errors==1,"no one-clue ID")
+	hall.ask(g,2)
+	hall.confirm(g)
+	test(hall.step==0 and c.w.errors==2,"wrong match held")
+	hall.walk(g)
+	approach(right)
+	test(hall.heard(g)==0,"answers isolated by person")
+	hall.ask(g,2)
+	var bad=c.p.duplicate(true)
+	bad.jobs[5].interviews=64
+	test(not c.model.valid(bad),"bad interview data")
+	g.exit_game()
+	test(hall.actors.is_empty(),"clean up hall")
+	c.enter(g)
+	c.select(g,5)
+	test(c.q==q,"identical interviews on reload")
+	at_site()
+	approach(right)
+	test(hall.heard(g)==2,"checkpoint mid-conversation")
+	var code=c.transfer.encode(c.p)
+	test(c.transfer.decode(c.model,code)==c.p,"transfer includes active conversation")
+	test(c.transfer.decode(c.model,code.left(-6)).is_empty(),"reject incomplete transfer")
+	test(c.transfer.decode(c.model,c.transfer.encode(bad)).is_empty(),"reject invalid answers")
+	hall.ask(g,1)
+	hall.confirm(g)
+	test(hall.step==1 and c.w.done==0,"identity alone is insufficient")
+	hall.report(g,q.consent)
+	test(c.w.done==0,"must hear request")
+	hall.request(g)
+	hall.report(g,(q.consent+1)%3)
+	test(c.w.errors==3 and c.w.done==0,"respect privacy")
+	hall.report(g,q.consent)
+	hall.report(g,q.consent)
+	test(g.page=="sheet" and c.w.done==1 and c.p.history[0][2]==73,"single welfare outcome")
 func clean(path):
 	for suffix in ["",".bak",".tmp"]:
 		if FileAccess.file_exists(path+suffix):DirAccess.remove_absolute(path+suffix)
@@ -201,6 +262,7 @@ func run():
 		if b==5:
 			test(c.destination()==q.final_site and c.w.done==0,"required visit")
 			at_site()
+			interview(q)
 		test(c.w.done==1 and c.p.history[0][2]<=91,"complete")
 		await process_frame
 	c.select(g,4)
@@ -243,6 +305,20 @@ func run():
 	g.menu()
 	c.enter(g)
 	test(c.model.total(c.p)==6,"backup recovery")
+	var original=c.p.duplicate(true)
+	test(not c.transfer.restore(g,original,path),"no overwrite of active slot")
+	g.menu()
+	g.slot=945130
+	var import_path="user://career_945130.json"
+	clean(import_path)
+	c.enter(g)
+	test(c.transfer.vacant(import_path),"unopened branch keeps slot free")
+	c.transfer.screen(g)
+	test(not c.transfer.restore(g,original,path),"reject cross-slot destination")
+	test(c.transfer.restore(g,original,import_path),"restore into new slot")
+	test(c.p==original and c.model.total(c.p)==6,"all branches restored")
+	test(not c.transfer.restore(g,original,import_path),"one use of confirmation")
+	clean(import_path)
 	clean(path)
 	g.sound.silence()
 	for j in 25:
