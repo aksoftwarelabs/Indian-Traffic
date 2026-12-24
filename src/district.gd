@@ -25,7 +25,9 @@ func build(book):
 	lamp=DirectionalLight3D.new()
 	lamp.rotation_degrees=Vector3(-34,-39,0)
 	lamp.shadow_enabled=true
-	lamp.directional_shadow_max_distance=49
+	lamp.directional_shadow_max_distance=37
+	lamp.shadow_bias=.037
+	lamp.shadow_normal_bias=.84
 	lamp.light_color=Color("ffdeb0")
 	lamp.light_energy=.78
 	world.add_child(lamp)
@@ -33,17 +35,15 @@ func build(book):
 	sky=Environment.new()
 	sky.background_mode=Environment.BG_SKY
 	sky.sky=Sky.new()
-	var air=ProceduralSkyMaterial.new()
-	air.sky_top_color=Color("5384a6")
-	air.sky_horizon_color=Color("ffddb1")
-	air.sky_curve=.32
-	air.ground_horizon_color=Color("e9cfad")
+	var air=ShaderMaterial.new()
+	air.shader=preload("res://src/sky.gdshader")
 	sky.sky.sky_material=air
 	sky.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
 	sky.ambient_light_color=Color("d0dded")
 	sky.ambient_light_energy=.52
 	sky.fog_enabled=true
-	sky.fog_light_color=Color("efdcc5")
+	sky.fog_sky_affect=.12
+	sky.fog_light_color=Color("bad3db")
 	sky.fog_density=.008
 	env.environment=sky
 	world.add_child(env)
@@ -82,11 +82,30 @@ func build(book):
 			for i in range(-24,24,3):
 				link(Vector3(side*6.6,h+.34*cos(i*.3),i),Vector3(side*6.6,h+.34*cos((i+3)*.3),i+3),.022,"29272b")
 	for side in [-1,1]:
+		for panel in [-1,1]:
+			var tint="596874" if panel==1 else "ad9478"
+			var mid=panel*3.99
+			var h=7.6 if panel==1 else 9.1
+			block(Vector3(mid,h*.5,side*74),Vector3(8.,h,5.),tint)
+			block(Vector3(side*74,h*.5,mid),Vector3(5.,h,8.),tint)
+			for j in 3:
+				for dx in [-2.32,0,2.32]:
+					block(Vector3(mid+dx,1.8+2.44*j,side*71.41),Vector3(1.61,1.28,.24),INK)
+					block(Vector3(side*71.41,1.8+2.44*j,mid+dx),Vector3(.24,1.28,1.61),INK)
+		for i in [-9,0,9]:
+			tree(i,side*56.39)
+			tree(side*56.39,i)
 		for i in range(-7,8):
 			if i==0:continue
 			var h=9+posmod(i*17,13)
 			block(Vector3(i*8,h/2,side*60),Vector3(7.9,h,6),"a09b93")
 			block(Vector3(side*60,h/2,i*8),Vector3(6,h,7.9),"a69789")
+			for dx in [-2.38,-.8,.8,2.38]:
+				block(Vector3(i*8+dx,h*.5,side*56.89),Vector3(.22,h,.31),"a09b93")
+				block(Vector3(side*56.89,h*.5,i*8+dx),Vector3(.31,h,.22),"a69789")
+			for y in [h-.25,3.74]:
+				block(Vector3(i*8,y,side*56.76),Vector3(8.,.33,.74),"a69789")
+				block(Vector3(side*56.76,y,i*8),Vector3(.74,.33,8.),"a09b93")
 			for j in int(h/3):
 				block(Vector3(i*8,2+j*3,side*56.96),Vector3(6.6,1.2,.18),"596874")
 				block(Vector3(side*56.96,2+j*3,i*8),Vector3(.18,1.2,6.6),"596874")
@@ -96,12 +115,11 @@ func build(book):
 		facade(x,-15,5,2,1,["cea477","b88066","d3ac83","ad9478"][i])
 		var colour=["215851","873c32","a44626","186458"][i]
 		block(Vector3(x,3.05,-10.79),Vector3(4.94,.92,.22),colour)
-		signboard(world,["KISAN  STORES","17   /   CYCLES","IQBAL   CHAI","MEDICAL   +"][i],Vector3(x,3.07,-10.66),.55)
+		signboard(world,["KISAN  STORES","17   /   CYCLES","IQBAL   CHAI","MEDICAL   +"][i],Vector3(x,2.899,-10.66),.397)
+		signboard(world,["किसान किराना","साइकिल मरम्मत","इक़बाल चाय","दवाइयाँ"][i],Vector3(x,3.171,-10.64),.222,"ffe5a0",0,true)
 		for k in 12:
 			block(Vector3(x-2.28+k*.415,2.438,-10.387),Vector3(.415,.09,1.45),colour if k%2 else TRIM,false,Vector3(-.188,0,0))
-		block(Vector3(x,1.11,-10.953),Vector3(4.51,2.21,.14),"374448")
-		for u in 9:
-			block(Vector3(x,1+u*.135,-10.85),Vector3(4.32,.023,.081),"7d8884")
+		storefront(i,x,colour)
 	# Steel parking rail with torn numbered tag and a tea counter.
 	for x in [15,17]:
 		piece(world,"c",Vector3(x,.36,-9.81),Vector3(.066,.72,.066),INK)
@@ -154,7 +172,7 @@ func build(book):
 		for d in [-1,1]:block(c+Vector3(0,d*.31,0),Vector3(.83,.063,.83),INK)
 	for i in [-1,1]:
 		for x in [20,31]:
-			tree(-36 if i<0 and x==31 else i*x,i*9.75 if i<0 else 6.89)
+			tree(-36 if i<0 and x==31 else -23.89 if i<0 else i*x,-10.07 if i<0 else 6.89)
 	for x in [-19,18]:
 		for z in [-8,8]:
 			var l=OmniLight3D.new()
@@ -169,15 +187,18 @@ func build(book):
 func weather(index):
 	var night=index==2
 	var dusk=index==1
-	lamp.light_color=Color("9cbbea" if night else "ffac72" if dusk else "ffdfbe")
-	lamp.rotation_degrees=Vector3(-48 if night else -19 if dusk else -34,-39,0)
-	lamp.light_energy=.27 if night else .72 if dusk else .68
-	sky.ambient_light_energy=.23 if night else .39 if dusk else .48
+	lamp.light_color=Color("9cbbea" if night else "ffac72" if dusk else "ffe6c6")
+	lamp.rotation_degrees=Vector3(-48 if night else -19 if dusk else -38,-39,0)
+	lamp.light_energy=.27 if night else .72 if dusk else .79
+	sky.ambient_light_energy=.23 if night else .39 if dusk else .42
 	sky.ambient_light_color=Color("95b1d5" if night else "c5d6e6")
-	sky.sky.sky_material.sky_top_color=Color("0a152b" if night else "4c6484" if dusk else "5384a6")
-	sky.sky.sky_material.sky_horizon_color=Color("34405b" if night else "fc9a60" if dusk else "ffddb1")
-	sky.fog_light_color=Color("223149" if night else "f8b184" if dusk else "efdcc5")
-	sky.fog_density=.012 if index else .0055
+	var air=sky.sky.sky_material
+	air.set_shader_parameter("zenith",Color("060f24" if night else "33486b" if dusk else "1c64af"))
+	air.set_shader_parameter("horizon",Color("263352" if night else "ffab6f" if dusk else "b8d4e4"))
+	air.set_shader_parameter("cloud",Color("49516a" if night else "ffcf93" if dusk else "fff9f4"))
+	sky.fog_light_color=Color("223149" if night else "f8b184" if dusk else "bad3db")
+	sky.fog_density=.006 if night else .004 if dusk else .0026
+	for shop in shop_lights:shop.emission_energy_multiplier=.78 if night else .58 if dusk else .41
 	for l in lights:l.visible=index!=0
 	for tint in ["dad1aa","fff9d1","385465"]:
 		var m=mat(tint)
@@ -239,6 +260,9 @@ func station():
 		var x=-16+s*4.16
 		block(Vector3(x,1.93,-11),Vector3(5.64,3.86,.42),"e0c497",true)
 		block(Vector3(x,.49,-10.76),Vector3(5.63,.98,.08),BRICK)
+		block(Vector3(x,1.039,-10.68),Vector3(3.66,.137,.48),TRIM)
+		block(Vector3(x,2.89,-10.58),Vector3(3.87,.149,.89),BRICK)
+		for y in [1.47,2.47]:block(Vector3(x,y,-10.647),Vector3(3.33,.056,.044),INK)
 		block(Vector3(x,1.94,-10.74),Vector3(3.3,1.67,.12),PANE)
 		for j in 9:
 			block(Vector3(x-1.53+j*.38,1.94,-10.64),Vector3(.04,1.68,.05),INK)
@@ -250,6 +274,11 @@ func station():
 			block(Vector3(x-1.63+j*.65,1,-19.03),Vector3(.21,.08,.084),INK)
 	block(Vector3(-16,4,-16),Vector3(14.5,.37,10.7),TRIM,true)
 	block(Vector3(-16,3.26,-10.67),Vector3(14.68,.19,2.52),BRICK)
+	for y in [3.397,4.625]:
+		block(Vector3(-16,y,-9.923),Vector3(14.28,.034,.046),"e4bf76")
+	for dx in [-6.38,6.38]:
+		for d in [-1,1]:
+			block(Vector3(-16+dx,4.019+d*.168,-9.927),Vector3(.46,.337,.049),"b23731" if d>0 else "315789")
 	block(Vector3(-16,4.01,-10.09),Vector3(14.24,1.32,.28),INK)
 	signboard(world,"POLICE STATION    /    SECTOR 17",Vector3(-16,3.83,-9.931),.74)
 	signboard(world,"थाना  सूर्यनगर",Vector3(-16,4.385,-9.93),.345,"ffca70",0,true)
@@ -270,14 +299,14 @@ func station():
 		fill.position=Vector3(x,3.21,-16)
 		fill.omni_range=8
 		fill.light_energy=1.03
+var canopy=preload("res://src/canopy.gd").new()
 func tree(x,z):
-	piece(world,"c",Vector3(x,2.2,z),Vector3(.33,4.4,.33),"624a38")
 	wall(Vector3(x,1.6,z),Vector3(.37,3.2,.37))
-	for j in 9:
-		var top=Vector3(x+sin(j*13.3)*1.35,4.56+.86*cos(j*3.31),z+cos(j*13.3)*1.35)
-		link(Vector3(x,2.37,z),top,.107,"624a38")
-		piece(world,"o",top,Vector3(3.06,2.31,2.78),["546037","737940","414e30"][j%3])
+	canopy.plant(self,x,z)
 func streetlight(x,z,signal_head=true):
+	# Include poles in the camera ray without adding obstacles to walking paths.
+	var pole=wall(Vector3(x,3,z),Vector3(.39,6,.39))
+	pole.collision_layer=8
 	piece(world,"c",Vector3(x,3,z),Vector3(.133,6,.133),INK)
 	link(Vector3(x,6,z),Vector3(x-sign(x)*2,6.3,z),.11,INK)
 	block(Vector3(x-sign(x)*2,6.27,z),Vector3(.81,.145,.37),"dad1aa")
@@ -369,3 +398,93 @@ func ring_road():
 		l.light_color=Color("f8dfbf")
 		l.light_energy=2
 		lights.append(l)
+
+var shop_lights=[]
+func storefront(i,x,colour):
+	var front=MeshInstance3D.new()
+	var quad=QuadMesh.new()
+	quad.size=Vector2(4.63,2.46)
+	front.mesh=quad
+	front.position=Vector3(x,1.265,-10.975)
+	front.name="Storefront"+str(i)
+	var finish=StandardMaterial3D.new()
+	finish.albedo_texture=preload("res://art/shops.jpg")
+	finish.uv1_scale=Vector3(.49,.485,1)
+	finish.uv1_offset=Vector3(.005+(i%2)*.5,.0075+floor(i*.5)*.5,0)
+	finish.emission_enabled=true
+	finish.emission_texture=finish.albedo_texture
+	finish.emission=Color.BLACK
+	finish.albedo_color=Color(.56,.56,.56)
+	finish.roughness=.96
+	front.material_override=finish
+	shop_lights.append(finish)
+	var glow=OmniLight3D.new()
+	glow.position=Vector3(x,2.07,-9.89)
+	glow.omni_range=4.16
+	glow.light_color=Color(["ffcc79","bfebff","ffac4d","c0fff3"][i])
+	glow.light_energy=1.58
+	glow.distance_fade_enabled=true
+	glow.distance_fade_begin=15
+	glow.distance_fade_length=7
+	world.add_child(glow)
+	lights.append(glow)
+	world.add_child(front)
+	block(Vector3(x,.064,-10.77),Vector3(4.64,.128,.61),"786954")
+	block(Vector3(x,2.422,-10.73),Vector3(4.63,.176,.52),"292e31")
+	block(Vector3(x,2.356,-10.44),Vector3(2.75,.049,.042),"fff9d1")
+	for j in 12:
+		block(Vector3(x-2.28+j*.415,2.244,-9.675),Vector3(.414,.176,.04),colour if j%2 else TRIM)
+	for side in [-1,1]:
+		block(Vector3(x+side*2.31,1.27,-10.84),Vector3(.189,2.54,.37),"504538")
+		block(Vector3(x+side*2.26,1.27,-10.63),Vector3(.055,2.48,.05),"a89b85")
+		link(Vector3(x+side*2.31,1.92,-10.69),Vector3(x+side*2.31,2.25,-9.77),.042,INK)
+		for j in 3:
+			block(Vector3(x+side*2.34,1.62-j*.24,-10.637),Vector3(.117,.181,.013),["cbac87","e7b04d","b24735"][j])
+	# Timber crates, stacked produce, and a stand of spare cycle rims.
+	if i==0:
+		for j in 3:
+			var mid=Vector3(x-1.82+.76*j,0,-10.31)
+			block(mid+Vector3.UP*.23,Vector3(.72,.46,.6),"735132",true)
+			for k in 3:
+				block(mid+Vector3.UP*(.112+k*.148),Vector3(.756,.088,.639),"ba8856")
+			for k in 20:
+				var pos=Vector3(k%5*.136-.272,.474+.034*sin(k*3.74),floor(k*.2)*.135-.21)
+				piece(world,"o",mid+pos,Vector3(.144,.14,.132),["c74925","dda230","8caa43"][j])
+	elif i==1:
+		var rim=TorusMesh.new()
+		rim.rings=24
+		rim.ring_segments=8
+		rim.inner_radius=.294
+		rim.outer_radius=.342
+		shapes["t"]=rim
+		for j in 3:
+			piece(world,"t",Vector3(x+1.35+.19*j,.374,-10.48),Vector3.ONE,"202528",Vector3(1.48,.94,0))
+	elif i==2:
+		block(Vector3(22.36,.924,-9.65),Vector3(1.82,.063,.75),"b69565")
+		signboard(world,"चाय    •    लस्सी",Vector3(22.36,.531,-9.274),.231,"ffdda0",0,true)
+		for j in 8:
+			piece(world,"c",Vector3(x-1.77,1.383+j*.111,-10.47),Vector3(.085,.12,.085),"d07839" if j%2 else "fff9d1")
+	else:
+		block(Vector3(x+1.88,2.92,-10.53),Vector3(.155,.625,.081),"fff9d1")
+		block(Vector3(x+1.88,2.92,-10.52),Vector3(.615,.155,.081),"fff9d1")
+	# Floor above each shop. Brackets and rails project out from the plaster.
+	for j in 10:
+		block(Vector3(x-2.25+j*.5,4,-10.38),Vector3(.027,1.04,.036),INK)
+	for j in 2:
+		var window=x-1.18+j*2.32
+		block(Vector3(window,5.26,-10.91),Vector3(1.49,.044,.08),TRIM)
+		for side in [-1,1]:
+			block(Vector3(window+.765*side,4.82,-10.96),Vector3(.061,1.935,.18),TRIM)
+	block(Vector3(x+2.408,5.19,-10.89),Vector3(.081,3.68,.097),"776857")
+	if i%2==0:
+		block(Vector3(x-1.3,4.09,-10.314),Vector3(.933,.69,.362),"c6c1af")
+		for j in 8:
+			block(Vector3(x-1.063,3.89+j*.054,-10.126),Vector3(.327,.026,.015),INK)
+		for r in [.51,.392,.268]:
+			piece(world,"c",Vector3(x-1.457,4.09,-10.123+r*.012),Vector3(r,.036,r),INK if r!=.392 else "84796d",Vector3(PI/2,0,0))
+	else:
+		for j in 3:
+			var dy=.052*sin(j*3.7)
+			block(Vector3(x-.95+j*.67,4.01+dy,-10.315),Vector3(.603,.756,.074),["ab4936","c6ac80","206557"][j])
+			for stripe in 2:
+				block(Vector3(x-.95+j*.67,3.69+dy+.07*stripe,-10.27),Vector3(.61,.036,.025),TRIM)

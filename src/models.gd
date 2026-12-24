@@ -163,8 +163,18 @@ func skin_part(node,kind,skin,side,variant):
 		else:anatomies[code]=st.commit()
 	var mesh=MeshInstance3D.new()
 	mesh.mesh=anatomies[code]
-	if kind=="head":mesh.name="Face"
 	mesh.material_override=mats.vertex
+	if kind=="head":
+		mesh.name="Face"
+		var person_id=1 if variant==-1 else 0 if skin=="a66b49" else 2 if skin in ["905837","995e3d"] else 3
+		var key="portrait"+str(person_id)
+		if not mats.has(key):
+			var shader=ShaderMaterial.new()
+			shader.shader=preload("res://src/faces.gdshader")
+			shader.set_shader_parameter("portraits",preload("res://art/faces.jpg"))
+			shader.set_shader_parameter("person",float(person_id))
+			mats[key]=shader
+		mesh.material_override=mats[key]
 	node.add_child(mesh)
 
 func person(parent,p,shirt,police=false):
@@ -185,7 +195,7 @@ func person(parent,p,shirt,police=false):
 	piece(hips,"b",Vector3(0,.005,-.14),Vector3(.073,.045,.014),"c29950")
 	piece(chest,"c",Vector3(0,.527,0),Vector3(.13,.13,.13),skin)
 	piece(chest,"c",Vector3(0,.518,0),Vector3(.17,.054,.17),pants if police else shirt)
-	piece(chest,"b",Vector3(0,.273,-.149),Vector3(.019,.198,.009),shirt)
+	piece(chest,"b",Vector3(0,.273,-.146),Vector3(.019,.242,.009),shirt,Vector3(-.136,0,0))
 	for k in 5:
 		piece(chest,"o",Vector3(0,.405-k*.058,-.153+abs(k-1)*.007),Vector3(.014,.014,.012),"594326")
 	var hair="524c48" if shirt=="b3986d" else "241b19"
@@ -193,7 +203,7 @@ func person(parent,p,shirt,police=false):
 		piece(head,"o",Vector3(0,.739,.041),Vector3(.183,.144,.179),hair)
 		for s in [-1,1]:
 			piece(head,"o",Vector3(s*.081,.714,.0),Vector3(.028,.084,.106),hair)
-			piece(head,"o",Vector3(.036*s,.66,-.088),Vector3(.048,.003,.006),"744734")
+
 	elif shirt=="496853":
 		for i in 8:
 			piece(head,"o",Vector3((i-3.5)*.018,.757+.014*sin(i*.51),-.013),Vector3(.057,.13,.19),hair,Vector3(-.24,0,-.29))
@@ -210,20 +220,12 @@ func person(parent,p,shirt,police=false):
 				piece(chest,"b",Vector3(.143-.018*f,y,-.147-.003*f),Vector3(.032,.32+.048*f,.014),[fabric,"d6a568",fabric][f],Vector3(.04,0,.20))
 			for side in [-1,1]:
 				piece(head,"o",Vector3(side*.084,.641,.014),Vector3(.01,.019,.012),"d8b15d")
-			if shirt=="ac4340":piece(head,"o",Vector3(0,.715,-.103),Vector3(.009,.009,.006),"93232a")
-	elif shirt=="e8c9a1":
-		piece(head,"o",Vector3(0,.604,-.086),Vector3(.117,.086,.081),"4a3931")
 	for side in [-1,1]:
 		var x=side*.092
-		piece(head,"o",Vector3(side*.034,.687,-.0855),Vector3(.031,.0175,.027),"b1917a")
-		piece(head,"o",Vector3(side*.034,.687,-.0985),Vector3(.013,.011,.003),"32221b")
-		piece(head,"o",Vector3(side*.035,.689,-.100),Vector3(.0016,.0016,.001),"fffcea")
-		piece(head,"o",Vector3(side*.035,.706,-.101),Vector3(.043,.005,.009),hair,Vector3(0,.17*side,-.09*side))
-		if not tied and shirt!="496853":
-			piece(head,"o",Vector3(side*.016,.624,-.113),Vector3(.042,.011,.016),hair,Vector3(0,.2*side,-.22*side))
-		piece(chest,"b",Vector3(x,.317,-.144),Vector3(.112,.105,.014),shirt,Vector3(0,-side*.21,0))
-		piece(chest,"b",Vector3(x,.368,-.152),Vector3(.118,.033,.013),pants if police else shirt,Vector3(0,-side*.21,0))
-		piece(chest,"o",Vector3(x,.363,-.162),Vector3(.014,.014,.012),"af813e")
+		if not police:
+			piece(chest,"b",Vector3(x,.317,-.144),Vector3(.112,.105,.014),shirt,Vector3(0,-side*.21,0))
+			piece(chest,"b",Vector3(x,.368,-.152),Vector3(.118,.033,.013),pants if police else shirt,Vector3(0,-side*.21,0))
+			piece(chest,"o",Vector3(x,.363,-.162),Vector3(.014,.014,.012),"af813e")
 		piece(chest,"b",Vector3(side*.054,.464,-.117),Vector3(.061,.095,.018),shirt,Vector3(.24,0,side*.45))
 		var arm=group(chest,Vector3(side*.202,.429,0))
 		arm.name="Arm"+str(side)
@@ -281,6 +283,7 @@ func person(parent,p,shirt,police=false):
 			piece(chest,"o",Vector3(x,.348,-.17),Vector3(.014,.014,.006),"aa793a")
 			piece(hips,"b",Vector3(.117*side,.009,.094),Vector3(.094,.132,.073),"302423",Vector3(0,.40*side,0))
 			piece(hips,"b",Vector3(.12*side,.029,.129),Vector3(.095,.039,.019),"49332a",Vector3(0,.4*side,0))
+			piece(hips,"b",Vector3(side*.078,.005,-.131),Vector3(.018,.081,.019),"8b6a44",Vector3(0,-side*.32,0))
 			piece(chest,"b",Vector3(.176*side,.247,.077),Vector3(.005,.196,.016),"a78157",Vector3(.32,.3*side,0))
 		piece(chest,"b",Vector3(.089,.395,-.149),Vector3(.073,.014,.012),"873333")
 		piece(chest,"b",Vector3(.089,.395,-.157),Vector3(.019,.014,.006),"e5cb92")
@@ -289,16 +292,47 @@ func person(parent,p,shirt,police=false):
 		piece(chest,"c",Vector3(-.174,.48,.134),Vector3(.008,.115,.008),"13191c")
 		for k in 4:piece(chest,"b",Vector3(-.169,.372+.011*k,.142),Vector3(.04,.004,.004),"647681")
 	combine(body)
+	if not mats.has("fabric"):
+		var cloth=ShaderMaterial.new()
+		cloth.shader=preload("res://src/fabric.gdshader")
+		mats.fabric=cloth
+	for segment in [chest,hips,hips.get_node("Leg1"),hips.get_node("Leg-1")]:
+		for child in segment.get_children():
+			if child is MeshInstance3D:child.material_override=mats.fabric
 	var blink=group(head)
 	blink.name="Blink"
 	blink.position.y=.686
-	for side in [-1,1]:piece(blink,"o",Vector3(side*.034,0,-.096),Vector3(.035,.024,.018),skin)
+	for side in [-1,1]:piece(blink,"o",Vector3(side*.034,0,-.099),Vector3(.035,.019,.018),skin)
 	combine(blink)
 	blink.visible=false
 	skin_part(head,"head",skin,1,-1 if tied else 1)
 	for side in [-1,1]:skin_part(chest.get_node("Arm"+str(side)+"/Elbow"),"hand",skin,side,0)
+	if parent==world or parent is CharacterBody3D:contact_shadow(body,Vector2(.96,.84))
 	if tied:body.scale=Vector3(.91,.945,.93)
 	return body
+
+func contact_shadow(parent,size):
+	if not mats.has("contact"):
+		var radial=GradientTexture2D.new()
+		radial.gradient=Gradient.new()
+		radial.gradient.colors=PackedColorArray([Color(.028,.02,.015,.72),Color(.028,.02,.015,0.)])
+		radial.fill=GradientTexture2D.FILL_RADIAL
+		radial.fill_from=Vector2(.5,.5)
+		radial.fill_to=Vector2(1,.5)
+		var shade=StandardMaterial3D.new()
+		shade.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+		shade.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+		shade.albedo_texture=radial
+		mats.contact=shade
+	var n=MeshInstance3D.new()
+	n.mesh=PlaneMesh.new()
+	n.mesh.size=size
+	n.position.y=.038
+	n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.material_override=mats.contact
+	n.visibility_range_end=32
+	parent.add_child(n)
+	return n
 
 func car(parent,tint,medic=false):
 	var n=group(parent)
@@ -306,8 +340,19 @@ func car(parent,tint,medic=false):
 		for end in [-1,1]:
 			piece(n,"c",Vector3(side*.83,.339,end*1.19),Vector3(.666,.21,.666),"1c2126",Vector3(0,0,PI/2))
 			piece(n,"c",Vector3(side*.94,.339,end*1.19),Vector3(.396,.018,.396),"a3a8a6",Vector3(0,0,PI/2))
-			piece(n,"b",Vector3(side*.61,.692,end*1.981),Vector3(.399,.148,.051),"fff0b8" if end<0 else "aa342b")
+			piece(n,"c",Vector3(side*.953,.339,end*1.19),Vector3(.31,.022,.31),"303639",Vector3(0,0,PI/2))
+			for k in 3:
+				piece(n,"b",Vector3(side*.972,.339,end*1.19),Vector3(.016,.352,.039),"b9c1c2",Vector3(k*PI/3,0,0))
+			piece(n,"b",Vector3(side*.61,.692,end*1.97),Vector3(.457,.211,.064),"202733")
+			piece(n,"b",Vector3(side*.61,.692,end*1.99),Vector3(.399,.148,.051),"fff0b8" if end<0 else "aa342b")
 		piece(n,"b",Vector3(side*.944,1.022,-.66),Vector3(.187,.125,.18),tint)
+		piece(n,"b",Vector3(side*.855,.378,0),Vector3(.027,.075,3.75),"1d2529")
+		for z in [-.07,.898]:
+			piece(n,"b",Vector3(side*.865,.767,z),Vector3(.035,.045,.196),"3a3d3d")
+		piece(n,"b",Vector3(0,.35,side*1.963),Vector3(1.675,.091,.114),"252a30")
+	for i in 3:
+		piece(n,"b",Vector3(0,.48+i*.061,-2.002),Vector3(.714,.014,.019),"aab3ad")
+	piece(n,"b",Vector3(0,.708,-1.991),Vector3(.414,.117,.024),"e9dfbf")
 	piece(n,"b",Vector3(0,.579,0),Vector3(1.706,.492,3.947),tint)
 	piece(n,"b",Vector3(0,.827,0),Vector3(1.743,.122,3.81),tint)
 	piece(n,"b",Vector3(0,.531,-1.986),Vector3(.766,.188,.02),"212932")
@@ -323,9 +368,12 @@ func car(parent,tint,medic=false):
 		piece(n,"b",Vector3(0,1.069,.122),Vector3(1.554,.53,1.94),"304752")
 		for side in [-1,1]:
 			piece(n,"b",Vector3(0,1.089,side*1.064+.122),Vector3(1.546,.666,.288),"344e5d",Vector3(-side*.66,0,0))
+			piece(n,"b",Vector3(side*.776,1.106,.122+side*1.054),Vector3(.062,.679,.085),tint,Vector3(-side*.66,0,0))
+			piece(n,"b",Vector3(-side*.776,1.106,.122+side*1.054),Vector3(.062,.679,.085),tint,Vector3(-side*.66,0,0))
 			piece(n,"b",Vector3(side*.78,1.086,.186),Vector3(.04,.47,.095),"202731")
 		piece(n,"b",Vector3(0,1.372,.12),Vector3(1.561,.108,1.994),tint)
 	combine(n)
+	if parent==world:contact_shadow(n,Vector2(2.72,5.63))
 	return n
 
 # Collapse rigid parts into a vertex-coloured surface. Preserve animation pivots.

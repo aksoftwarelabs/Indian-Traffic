@@ -1,4 +1,4 @@
-# Development tracker • 0.6
+# Development tracker • 0.8
 | Area | Verified in this slice | Next acceptance gate |
 | --- | --- | --- |
 | M1 foundation | Godot boot, fixed block, exterior and walk-in station, desk, movement, camera view switch, controller logic | Test multitouch on hardware, roofs and corner collisions. Custom appearance, facial animation and further motion capture work. |
@@ -39,3 +39,7 @@ Implemented in the Android test branch and CPU-tested in Godot: seal rotation an
 - Added a playable welfare check, three-person comparison, private response choices, career code transfer and motion refinements. The repeated calls still use a small set of templates. A 100-hour campaign remains unverified.
 - Verify the clipboard, camera framing, prolonged play, safe areas and save integrity on physical Android devices. Check app restart with an interview in progress. Review facial motion, shadow cost and running turns on low settings. Carry out timed sessions with new players.
 - Keep the old test application installed for access to its saves. Future test builds can use SN-C1 for career only. Store release and commercial approval remain pending.
+
+## 0.8 field test
+- Verified locally with Godot 4.8 GL Compatibility captures and the headless suite. Compare fixed market views in daylight and at night, station approach, junction and waiting hall interviews. Check atlas regions, lighting reset, face rig and pole clearance in playthrough.gd.
+- Remaining visual work includes full-depth retail interiors, close-profile skin and hair, more faces, garment deformation, smoother car bodywork and distant building variety. Test transparent canopy cost and texture memory on Android hardware, with shadows on and off. Desktop captures cannot establish a device frame rate.

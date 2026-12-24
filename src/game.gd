@@ -280,6 +280,7 @@ func clear(next):
 		yard.refresh(self)
 		camera_follow()
 	if page in ["seal","lab","cctv"]:exhibits.close(self)
+	if page=="menu":portrait_fill.visible=false
 	if page=="interview":
 		portrait_fill.visible=false
 		cam.fov=60
@@ -324,9 +325,11 @@ func menu():
 	avatar.rotation.y=PI-.36
 	gait=preload("res://src/locomotion.gd").new()
 	gait.update(avatar,0,.02)
-	cam.fov=42
+	portrait_fill.position=player.position+Vector3(.56,1.53,.93)
+	portrait_fill.visible=true
+	cam.fov=37
 	cam.position=Vector3(-16,1.37,-5.72)
-	cam.look_at(Vector3(-16.5,1.29,-7.56))
+	cam.look_at(Vector3(-16.44,1.35,-7.56))
 	panel(-770,-500,3000,2000,"08172832",0)
 	panel(-770,-500,1310,1900,"081620e8",0)
 	panel(59,71,55,5,GOLD)
@@ -344,7 +347,7 @@ func menu():
 	btn("Night patrol|रात की गश्त",277,610,187,58,night.title.bind(self),true,19)
 	btn("Career Mode|करियर मोड",906,524,310,71,career.enter.bind(self),true,23)
 	btn("Chapter select|अध्याय चुनें",906,608,310,62,file.season.chapters.bind(self),false,20)
-	label("OFFLINE     /     FIELD TEST    0.7",61,673,395,32,16,FAINT,true)
+	label("OFFLINE     /     FIELD TEST    0.8",61,673,395,32,16,FAINT,true)
 func quick_screen():
 	special=true
 	sheet("Investigation only|सिर्फ़ जाँच","17-A    /    "+t("INDEPENDENT SAVE|अलग सेव")+"   "+str(slot),menu)
@@ -1002,7 +1005,7 @@ func camera_follow():
 		var roof=AABB(Vector3(-1.105,-.1,-2.35),Vector3(2.21,2.54,4.70))
 		var point=roof.intersects_segment(unit.to_local(pivot),unit.to_local(end))
 		if point!=null:end=pivot.move_toward(end,maxf(0,pivot.distance_to(unit.to_global(point))-.13))
-	var query=PhysicsRayQueryParameters3D.create(pivot,end,1,[player.get_rid()])
+	var query=PhysicsRayQueryParameters3D.create(pivot,end,1|8,[player.get_rid()])
 	var hit=get_world_3d().direct_space_state.intersect_ray(query)
 	if hit:end=pivot.move_toward(end,maxf(0,pivot.distance_to(hit.position)-.22))
 	avatar.visible=not first and pivot.distance_to(end)>.81

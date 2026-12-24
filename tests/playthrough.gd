@@ -35,6 +35,29 @@ func run():
 	g.sensitivity=1.0
 	path_name=g.path()
 	g.menu()
+	var district=g.district
+	check(district.shop_lights.size()==4,"market materials")
+	var regions=[]
+	for i in 4:
+		var display=g.get_node("Storefront"+str(i)).material_override
+		check(display.albedo_texture.get_width()==1536 and display.emission_texture==display.albedo_texture,"shop interior "+str(i))
+		check(display.uv1_offset not in regions,"distinct storefront")
+		regions.append(display.uv1_offset)
+	var day=district.shop_lights[0].emission_energy_multiplier
+	district.weather(2)
+	check(district.shop_lights[0].emission_energy_multiplier>day and district.lights[0].visible,"night lighting")
+	district.weather(0)
+	check(district.shop_lights[0].emission_energy_multiplier==day and not district.lights[0].visible,"day lighting restored")
+	var face=g.avatar.get_node("Hips/Chest/Head/Face")
+	check(face.material_override.get_shader_parameter("portraits").get_width()==1024 and face.mesh.get_blend_shape_count()==1,"textured animated face")
+	check(district.canopy.mesh.get_surface_count()==1,"shared crown mesh")
+	await ticks(2)
+	g.player.position=Vector3(8.8,0,-7.65)
+	g.yaw=-PI/2
+	g.pitch=0.
+	g.camera_follow()
+	check(g.cam.position.x>6.7 and g.cam.position.x<7.4,"camera stays in front of pole")
+	g.spawn()
 	press("New game")
 	press("Realistic")
 	press("Begin shift")

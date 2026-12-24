@@ -1,7 +1,11 @@
 # Indian Cop • City of Secrets
-AK Software Labs | Field test 0.7 | Godot 4.8 | English and Hindi
+AK Software Labs | Field test 0.8 | Godot 4.8 | English and Hindi
 
-A small offline, third-person investigation set in Suryanagar. Play the first assignment, follow a courier’s missing motorcycle through the market and decide what Malik should authorize. After the review, use Radio to take a lost-property call. The Chapter 2 button starts eleven short investigations with a shared story and three possible endings. This is a compact pre-production campaign. The full-length campaign, city and device targets remain in development. Android 0.7 installs separately. It cannot read the older app's slots.
+A small offline, third-person investigation set in Suryanagar. Play the first assignment, follow a courier’s missing motorcycle through the market and decide what Malik should authorize. After the review, use Radio to take a lost-property call. The Chapter 2 button starts eleven short investigations with a shared story and three possible endings. This is a compact pre-production campaign. The full-length campaign, city and device targets remain in development. Android 0.8 installs separately. It cannot read the older app's slots.
+
+## Sector 17 • 0.8
+
+Walk east from the station along the north pavement. The grocery, repair shop, tea stall and chemist use textured backdrops with separate 3D props, awnings and night lights. They are exterior sets. Interviews and the main menu now use textured heads with the existing motion rig. The district uses a shared tree canopy, cloud shader, updated traffic bodywork and camera clearance around lamp poles. This is a visual update. Campaign length and save formats are unchanged.
 
 ## A welfare check • 0.7
 

@@ -29,13 +29,15 @@ void fragment(){
 		float edge=1.-smoothstep(.4,5.,lane);
 		float wheel=abs(abs(lane-2.55)-.86);
 		col*=.83+.22*grit+.09*edge-.11*(1.-smoothstep(.07,.42,wheel));
-		rough=mix(.33,.88,smoothstep(.29,.54,stains));
+		rough=mix(.51,.92,smoothstep(.27,.53,stains));
+		col*=.91+.23*smoothstep(4.45,5.7,lane)+.11*noise(p*11.);
 	}else if(kind<1.5){
 		p*=vec2(1.32,2.65);
 		p.x+=.5*mod(floor(p.y),2.);
 		vec2 line=min(fract(p),1.-fract(p));
 		float joint=1.-smoothstep(.004,.029,min(line.x,line.y));
-		col*=.78+hash(floor(p))*.22-.27*joint;
+		col*=.74+hash(floor(p))*.25-.35*joint;
+		col*=.78+.22*smoothstep(5.49,5.92,min(abs(world_pos.x),abs(world_pos.z)));
 	}else{
 		col*=.77+.26*stains+.07*noise(p*vec2(8.,.34));
 		col*=.74+.26*smoothstep(.0,1.3,world_pos.y);
