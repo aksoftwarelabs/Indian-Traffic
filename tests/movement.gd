@@ -111,9 +111,11 @@ func run():
 	drag(0,center+Vector2.DOWN*132,Vector2.ZERO)
 	for i in 29:await physics_frame
 	check(not g.player.is_on_floor() and g.player.velocity.x>4.6,"retain horizontal momentum through jump apex")
+	check(not g.avatar.get_node("ContactShadow").visible,"no airborne contact patch")
 	tap(0,center,false)
 	for i in 44:await physics_frame
 	check(g.player.is_on_floor() and absf(g.player.velocity.x)<.01,"land and brake")
+	check(g.avatar.get_node("ContactShadow").visible,"ground contact patch returns")
 	g.player.position=Vector3(12.,0.,-7.64)
 	g.avatar.rotation.y=g.yaw
 	tap(0,center,true)

@@ -307,7 +307,7 @@ func person(parent,p,shirt,police=false):
 	blink.visible=false
 	skin_part(head,"head",skin,1,-1 if tied else 1)
 	for side in [-1,1]:skin_part(chest.get_node("Arm"+str(side)+"/Elbow"),"hand",skin,side,0)
-	if parent==world or parent is CharacterBody3D:contact_shadow(body,Vector2(.96,.84))
+	if parent==world or parent is CharacterBody3D:contact_shadow(body,Vector2(.96,.84)).name="ContactShadow"
 	if tied:body.scale=Vector3(.91,.945,.93)
 	return body
 

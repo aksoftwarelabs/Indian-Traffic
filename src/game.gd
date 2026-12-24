@@ -1083,6 +1083,8 @@ func _physics_process(dt):
 	camera_follow(dt)
 	refresh()
 func animate(speed,dt):
+	# The contact patch belongs on the pavement. Directional shadows still cast in flight.
+	avatar.get_node("ContactShadow").visible=player.is_on_floor()
 	if gait.update(avatar,speed,dt,crouch,player.is_on_floor(),minf(1,gesture*4),traffic.request,turn,foot.swivel):
 		sound.play("step")
 func camera_follow(dt=0.):
