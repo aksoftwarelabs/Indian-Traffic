@@ -18,6 +18,7 @@ run_engine_check() {
 }
 run_engine_check import "" --import
 run_engine_check regression TOTAL --script tests/regression.gd
+run_engine_check movement MOTION --fixed-fps 60 --script tests/movement.gd
 run_engine_check playthrough PLAYTHROUGH --fixed-fps 60 --script tests/playthrough.gd
 run_engine_check season STORY --fixed-fps 60 --script tests/season.gd
 run_engine_check relief RELIEF --fixed-fps 60 --script tests/relief.gd

@@ -31,6 +31,9 @@ func run():
 	await snap("driver",Vector3(20.6,1.62,7.8),Vector3(22,1.35,10),40)
 	await snap("terminal",Vector3(-11.75,1.53,-14),Vector3(-11,1.14,-15.4))
 	for i in 3:
+		g.player.position=Vector3(-11,0,-14)
+		g.file.s.video_copy=true
+		g.file.s.phase=3
 		g.playback(i)
 		await snap("film"+str(i),Vector3(21,4.56,-10.1),Vector3(15,.73,-5.63),56)
 	quit()

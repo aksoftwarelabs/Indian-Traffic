@@ -38,6 +38,8 @@ func run():
 	await snap("market")
 	for id in ["tea","stand","camera","clerk","driver","tea","terminal"]:
 		for a in g.file.book.actions[id]:g.file.take(id,a[1])
+	g.player.position=Vector3(-11,0,-14)
+	g.file.s.video_copy=true
 	g.playback(1)
 	await snap("cctv")
 	g.file.link("seal","log")

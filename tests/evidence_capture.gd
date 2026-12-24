@@ -36,7 +36,7 @@ func run():
 	for j in 3:
 		g.exhibits.compare(g,j)
 		await snap("stub"+str(j))
-	g.exhibits.footage(g)
+	g.file.s.phase=3;g.file.s.video_copy=true;g.player.position=Vector3(-11,0,-14);g.exhibits.footage(g)
 	await snap("park")
 	g.exhibits.scrub(5,g)
 	await snap("film")

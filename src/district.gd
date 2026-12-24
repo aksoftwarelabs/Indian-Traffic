@@ -288,9 +288,27 @@ func station():
 		block(Vector3(x,.422,-15.45),Vector3(3,.845,1.04),"714932",true)
 		block(Vector3(x,.895,-15.45),Vector3(3.16,.1,1.22),"ab7548")
 		block(Vector3(x-.64,.97,-15.3),Vector3(.56,.035,.4),TRIM)
-	block(Vector3(-11,1.265,-15.44),Vector3(.96,.65,.106),INK)
-	block(Vector3(-11,1.265,-15.38),Vector3(.88,.56,.03),"467d81")
-	signboard(world,"RECORDS",Vector3(-11,1.27,-15.357),.161)
+	# Records desk faces the public side of the counter.
+	block(Vector3(-11,1.302,-15.44),Vector3(1.039,.657,.089),"131c25")
+	block(Vector3(-11,1.317,-15.389),Vector3(.98,.563,.017),"102738")
+	block(Vector3(-11,1.527,-15.375),Vector3(.98,.107,.009),"23455c")
+	block(Vector3(-11,1.243,-15.372),Vector3(.69,.002,.009),"517280")
+	signboard(world,"SECTOR   17     /     RECORDS",Vector3(-11,1.527,-15.365),.054)
+	signboard(world,"C C T V",Vector3(-11,1.347,-15.354),.139,"ffca70")
+	signboard(world,"ARCHIVE    •    LOCAL",Vector3(-11,1.164,-15.354),.047,"85ede4")
+	block(Vector3(-10.556,1.004,-15.384),Vector3(.026,.009,.011),"31ed8b")
+	block(Vector3(-11,.961,-15.451),Vector3(.423,.039,.243),INK)
+	block(Vector3(-11,.961,-15.089),Vector3(.628,.029,.187),"19242e")
+	for row in 4:
+		for col in 15:
+			if row==3 and col in range(4,11):continue
+			block(Vector3(-11.278+col*.039,.981,-15.151+row*.042),Vector3(.033,.012,.031),"42525c")
+	block(Vector3(-11.005,.98,-15.025),Vector3(.267,.012,.031),"42525c")
+	block(Vector3(-10.506,.95,-15.134),Vector3(.227,.008,.264),"263445")
+	piece(world,"o",Vector3(-10.508,.964,-15.131),Vector3(.085,.052,.129),"151c21")
+	block(Vector3(-11.804,1.178,-15.442),Vector3(.238,.464,.46),"263445")
+	for j in 7:block(Vector3(-11.804,1.015+j*.025,-15.206),Vector3(.17,.011,.014),"151a22")
+	signboard(world,"CCTV    /    RECORDS",Vector3(-11,.62,-14.91),.169)
 	signboard(world,"DUTY  DESK",Vector3(-16,.6,-14.91),.249)
 	for x in [-12,-19]:
 		block(Vector3(x,3.74,-16),Vector3(2,.08,.23),"fff9d1")

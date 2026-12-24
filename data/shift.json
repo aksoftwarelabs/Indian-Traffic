@@ -19,7 +19,7 @@
  "camera":[26,-10,"Pharmacy CCTV|मेडिकल स्टोर का कैमरा"],
  "clerk":[12,10,"Rekha • Dispatch|रेखा • डिस्पैच"],
  "driver":[22,10,"Dev • Driver|देव • चालक"],
- "terminal":[-11,-15,"Records terminal|रिकॉर्ड कंप्यूटर"]
+ "terminal":[-11,-15,"Station computer|थाने का कंप्यूटर"]
  },
  "brief":"Rana, the lights are out. A clinic ambulance is coming from the west. Clear it first, then get both roads moving. Keep the centre clear when you switch.|राणा, बत्ती खराब है। पश्चिम से एम्बुलेंस आ रही है। पहले उसे निकालो, फिर दोनों सड़कें चलवाओ। रास्ता बदलते समय बीच का हिस्सा खाली होना चाहिए।",
  "complaint":"I left my bike at the rail to pick up Ma’s medicine. Both keys are here. They say it was towed. Why would anyone tow a bike from a marked bay?|माँ की दवा लेने गई थी। बाइक रेलिंग के पास थी। दोनों चाबियाँ मेरे पास हैं। लोग कहते हैं कोई उठा ले गया। सही पार्किंग से बाइक कौन उठाता है?",
@@ -39,7 +39,7 @@
  "actions":{
  "stand":[["Examine the rail|रेलिंग जाँचें","seal",[]]],
  "tea":[["What did you actually see?|आपने क्या देखा था?","rumour",[]],["Show evidence and ask again|सबूत दिखाकर दोबारा पूछें","amend",["rumour","film"]]],
- "camera":[["Review 06:14–06:16|06:14–06:16 देखें","film",[]]],
+ "camera":[["Collect CCTV copy|CCTV कॉपी लें","film",[]]],
  "clerk":[["Who issued a tow order?|गाड़ी उठाने का आदेश किसने दिया?","log",[]],["Check the driver of T-9|T-9 का चालक जाँचें","roster",["film"]]],
  "driver":[["Where was your truck?|आपका ट्रक कहाँ था?","denial",[]]],
  "terminal":[["Verify Ravi’s alibi|रवि का बयान जाँचें","alibi",["rumour"]],["Request a fracture comparison|टुकड़ों की जाँच करवाएँ","lab",["seal","log"]]]

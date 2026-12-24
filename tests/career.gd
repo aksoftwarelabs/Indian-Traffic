@@ -120,6 +120,9 @@ func at_site():
 	g.hud()
 	g.player.position=g.loc(id)+Vector3(.8,.02,0)
 	g.interact()
+	if g.page=="computer":
+		test(c.q.b==5 and c.w.step==0 and g.pc.at_desk(g),"boarding image at PC")
+		g.pc.read_record(g,c.destination())
 func inspect(id):
 	var h=g.file.season.ops.shed
 	h.pos.z=h.props[id].position.z

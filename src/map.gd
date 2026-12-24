@@ -26,9 +26,9 @@ func _draw():
 			var tip=center+delta*68
 			draw_colored_polygon([tip+delta*9,tip+delta.rotated(2.3)*8,tip+delta.rotated(-2.3)*8],Color("f9bd56"))
 	for id in game.file.book.places:
-		var entry=game.file.book.places[id]
 		var main=target==id
-		var pt=center+Vector2(entry[0],entry[1])*factor
+		var position3=game.loc(id)
+		var pt=center+Vector2(position3.x,position3.z)*factor
 		if main:draw_arc(pt,9,0,TAU,24,Color("ffbd55"),2)
 		if main or (game.file.s.phase>=3 and id in ["chief","tea","clerk","owner","driver","terminal"]):
 			draw_circle(pt,4 if main else 2.5,Color("ffbd55") if main else Color("fff4ce"))

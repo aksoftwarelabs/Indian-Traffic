@@ -65,12 +65,15 @@ func run():
 		for lead in ep.leads:
 			var key=lead[0]
 			g.hud()
-			var pos=floor_spots[key]
+			var pos=floor_spots["terminal" if ep.get("video","")==key else key]
 			g.player.position=Vector3(pos[0],.02,pos[1])
 			g.player.velocity=Vector3.ZERO
 			for k in 5:await physics_frame
 			check(g.nearest()==key and g.player.position.distance_to(g.loc(key))<3.15,"site "+key)
 			g.interact()
+			if ep.get("video","")==key:
+				check(g.page=="computer" and key not in f.s.season.found,"video lead requires PC")
+				press("Open record")
 			if g.page=="interview":
 				var lines=ep.interviews[key]
 				press(g.t(lines[1+(i%2)*2]))

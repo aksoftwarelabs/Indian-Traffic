@@ -55,6 +55,7 @@
     }
   },
   {
+    "video": "camera",
     "title": "The Last Phone Call|आखिरी फ़ोन",
     "intro": "Om left a message. ‘I got on the bus before they found the register.’ His wife wants a time. The camera clock is wrong.|ओम का संदेश है। ‘उन्हें रजिस्टर मिलने से पहले मैं बस में बैठ गया।’ पत्नी समय पूछ रही है। कैमरे की घड़ी गलत है।",
     "leads": [
@@ -89,6 +90,7 @@
     "reason": "21:19 minus five gives 21:14. Message delivery only proves when Saroj received it. Obtain the bus recording before relying on the yard witness.|21:19 से पाँच मिनट घटाकर 21:14। संदेश सिर्फ़ मिलने का समय बताता है। यार्ड के बयान से पहले बस का वीडियो लो।"
   },
   {
+    "video": "bus",
     "title": "The False Witness|झूठा गवाह",
     "intro": "Kunal says Om drove K2 at 21:15. He is facing eviction. His rent was paid the morning after he signed. Find a conflict, not a motive.|कुणाल के मुताबिक ओम ने 21:15 पर K2 चलाई। कुणाल का किराया बयान के अगले दिन किसी ने चुकाया। शक से पहले बयान की जाँच करो।",
     "leads": [
@@ -240,6 +242,7 @@
     }
   },
   {
+    "video": "camera",
     "title": "Betrayal|विश्वासघात",
     "intro": "Malik has disappeared. Someone sent the search team to the wrong gate. Put the three events in time order.|मलिक गायब हैं। किसी ने टीम को गलत गेट पर भेजा। तीन घटनाएँ समय के क्रम में लगाओ।",
     "leads": [
@@ -371,6 +374,7 @@
     }
   },
   {
+    "video": "store",
     "title": "Under Pressure|दबाव",
     "intro": "The review is due at noon. Rafiq confesses to driving the five stolen frames out himself. Which records make his claim impossible?|दोपहर में समीक्षा है। रफ़ीक ने पाँच फ्रेम ख़ुद ले जाने की बात कबूली। कौन से रिकॉर्ड उसका दावा गलत साबित करते हैं?",
     "leads": [

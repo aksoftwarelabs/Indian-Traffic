@@ -21,7 +21,7 @@ func run():
 		match i:
 			42:g.exhibits.inspect(g)
 			54:g.exhibits.flip()
-			86:g.exhibits.footage(g);g.exhibits.scrub(4.2,g);g.exhibits.play(g)
+			86:g.file.s.phase=3;g.file.s.video_copy=true;g.player.position=Vector3(-11,0,-14);g.exhibits.footage(g);g.exhibits.scrub(4.2,g);g.exhibits.play(g)
 			112:g.exhibits.magnify_film(g)
 			121:g.exhibits.play(g)
 			133:

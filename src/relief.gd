@@ -91,7 +91,7 @@ func screen(g):
 	var log=g.t("Clock audit • Camera runs %d minutes fast. Manifest uses actual time.|समय जाँच • कैमरा %d मिनट आगे है। रजिस्टर में सही समय है।")%m.lag
 	for j in 3:
 		var id=data.sites[j]
-		var text=[seal,film,log][j] if id in r.seen else g.t("Visit   /   |जाएँ   /   ")+g.t(g.file.book.places[id][2])
+		var text=[seal,film,log][j] if id in r.seen else g.t("Visit   /   |जाएँ   /   ")+g.t(g.site_name(id))
 		g.label(text,128,176+68*j,997,65,20,g.WHITE if id in r.seen else g.GOLD)
 	if r.stage==2:
 		g.label("Which sealed bag matches the dispatch slip?|पर्ची से कौन सी थैली मिलती है?",127,389,990,64,22,g.GOLD)

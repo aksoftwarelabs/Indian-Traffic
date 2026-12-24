@@ -125,7 +125,7 @@ func text(g):
 	if g.duty:return g.t(q.label)
 	if q.b==5 and w.signal==2:return g.t("Find traveller|यात्री खोजें")+"  /  "+g.t(g.file.book.places[q.final_site][2])
 	if destination()=="":return g.t("Open case file • Review|केस फ़ाइल • जाँचें")
-	return ("SUV   /   " if q.b==3 else "")+g.t(g.file.book.places[destination()][2])
+	return ("SUV   /   " if q.b==3 else "")+g.t(g.site_name(destination()))
 func brief(g):
 	if q.is_empty():roster(g);return
 	var path=model.paths[q.b]
@@ -172,7 +172,7 @@ func visit(g,id):
 	var note=q.notes[w.step]
 	w.step+=1
 	g.checkpoint()
-	g.message(g.file.book.places[id][2],note,brief.bind(g),"Duty file|ड्यूटी फ़ाइल")
+	g.message(g.site_name(id),note,brief.bind(g),"Duty file|ड्यूटी फ़ाइल")
 func review(g):
 	if destination()!="" or q.choices.is_empty():return
 	if q.b==1:

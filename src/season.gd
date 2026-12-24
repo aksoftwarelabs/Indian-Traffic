@@ -124,7 +124,7 @@ func collect(g,id):
 		g.checkpoint()
 		for lead in current(g.file.s).leads:
 			if lead[0]==id:
-				g.message(g.file.book.places[id][2],lead[1],open.bind(g),"Review leads|सुराग देखें")
+				g.message(g.site_name(id),lead[1],open.bind(g),"Review leads|सुराग देखें")
 func open(g):
 	var s=g.file.s
 	var v=s.season
@@ -164,7 +164,7 @@ func open(g):
 		var got=lead[0] in v.found
 		var y=284+j*83
 		g.panel(126,y,1006,76,"172f3c")
-		g.label("ABC"[j]+"    "+g.t(g.file.book.places[lead[0]][2]),140,y+2,244,71,18,g.GREEN if got else g.GOLD)
+		g.label("ABC"[j]+"    "+g.t(g.site_name(lead[0])),140,y+2,244,71,18,g.GREEN if got else g.GOLD)
 		g.label(lead[1] if got else "Visit this location|यहाँ जाकर पता करें",393,y,721,76,18,g.WHITE if got else g.FAINT)
 	if pending(s).is_empty():g.btn("Review findings|नतीजा दें",126,554,383,71,puzzle.bind(g,""),true)
 	else:g.btn("Go to district|इलाके में जाएँ",126,554,383,71,g.hud,true)
@@ -177,7 +177,7 @@ func guide(g):
 	var todo=pending(s)
 	var note=""
 	if not todo.is_empty():
-		note=g.t("Next unvisited lead|अगला सुराग")+"   •   "+g.t(g.file.book.places[todo[0]][2])+"\n"+g.t("Follow the gold ring on the map. You can visit leads in any order.|नक्शे का सुनहरा निशान देखो। किसी भी क्रम में सुराग देख सकते हो।")
+		note=g.t("Next unvisited lead|अगला सुराग")+"   •   "+g.t(g.site_name(todo[0]))+"\n"+g.t("Follow the gold ring on the map. You can visit leads in any order.|नक्शे का सुनहरा निशान देखो। किसी भी क्रम में सुराग देख सकते हो।")
 	else:
 		v.hints=mini(3,v.hints+1)
 		note=g.t(current(s).tips[v.hints-1])+"\n\n"+g.t("Each new hint costs 5 XP.|हर नए सुझाव पर 5 XP कम।")

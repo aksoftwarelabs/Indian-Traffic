@@ -91,11 +91,14 @@ func run():
 	test(job.active(f.s) and not g.on_story(),"radio temporarily supersedes active story")
 	var points={"camera":[26,-8.7],"terminal":[-11,-14],"archive":[-34,9],"rail":[-6.3,30],"store":[6.3,-29],"bus":[34,-8.1]}
 	for key in ["archive","camera","terminal"]:
-		var p=points[key]
+		var p=points["terminal" if key=="camera" else key]
 		g.player.position=Vector3(p[0],.02,p[1])
 		await physics_frame
 		test(g.nearest()==key,"approach "+key)
 		g.interact()
+		if key=="camera":
+			test(g.page=="computer" and key not in f.s.relief.seen,"scan at PC")
+			press("Open record")
 		test(key in f.s.relief.seen,"recorded "+key)
 		press("Go to district")
 	test(g.target()=="","no solution waypoint before deduction")

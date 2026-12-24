@@ -1,7 +1,15 @@
 # Indian Cop • City of Secrets
-AK Software Labs | Field test 0.8 | Godot 4.8 | English and Hindi
+AK Software Labs | Field test 0.9 | Godot 4.8 | English and Hindi
 
-A small offline, third-person investigation set in Suryanagar. Play the first assignment, follow a courier’s missing motorcycle through the market and decide what Malik should authorize. After the review, use Radio to take a lost-property call. The Chapter 2 button starts eleven short investigations with a shared story and three possible endings. This is a compact pre-production campaign. The full-length campaign, city and device targets remain in development. Android 0.8 installs separately. It cannot read the older app's slots.
+A small offline, third-person investigation set in Suryanagar. Play the first assignment, follow a courier’s missing motorcycle through the market and decide what Malik should authorize. After the review, use Radio to take a lost-property call. The Chapter 2 button starts eleven short investigations with a shared story and three possible endings. This is a compact pre-production campaign. The full-length campaign, city and device targets remain in development. Android 0.9 installs separately. It cannot read the older app's slots.
+
+## Movement and station CCTV • 0.9
+
+Push the stick partway to walk slowly. Drag beyond the ring to sprint, then draw back to walk. You can also tap Sprint with a second finger while moving. The officer brakes before reversing. The original procedural rig now rolls the boots from heel to toe, limits knee extension and follows speed through the hips, elbows and shoulders.
+
+In 17-A, collect the export at the pharmacy, seal it, then enter the police station. Approach the computer beside the duty desk on foot. Select **Use computer → Review CCTV**. Pause, zoom and tag an observation. The board points you back to the desk for replay. Select **Other records** for the alibi and lab. Four later dossiers, the exit scanner and the Missing Persons boarding record use archived observations at the PC. Only 17-A has playable 3D clips.
+
+Keep 0.8 installed for existing story and night saves. Use the career transfer steps below for career slots. The new recording flag is optional in older v2 checkpoints.
 
 ## Sector 17 • 0.8
 

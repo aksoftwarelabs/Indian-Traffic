@@ -9,7 +9,7 @@ func _init(file="res://data/shift.json"):
 	book=JSON.parse_string(FileAccess.get_file_as_string(file))
 	reset(1)
 func reset(level):
-	s={"version":2,"case":book.id,"phase":0,"difficulty":level,"cards":[],"links":[],"hints":0,"trust":70,"integrity":100,"accuracy":100,"xp":0,"traffic":0,"faults":0,"choice":-1,"respect":false,"relief":{},"property":{},"season":{},"career":{},"night":{},"reply":"","recovered":false,"bagged":false}
+	s={"version":2,"video_copy":false,"case":book.id,"phase":0,"difficulty":level,"cards":[],"links":[],"hints":0,"trust":70,"integrity":100,"accuracy":100,"xp":0,"traffic":0,"faults":0,"choice":-1,"respect":false,"relief":{},"property":{},"season":{},"career":{},"night":{},"reply":"","recovered":false,"bagged":false}
 func advance():
 	s.phase+=1
 	changed.emit()
@@ -111,6 +111,7 @@ func missing():
 	if s.difficulty==2:order.append("alibi")
 	for id in order:
 		if id in s.cards:continue
+		if id=="film" and s.video_copy:return ["terminal","film","Review CCTV|CCTV देखें"]
 		for site in book.actions:
 			for a in book.actions[site]:
 				if a[1]==id and has_all(a[2]):return [site,id,a[0]]
@@ -125,7 +126,9 @@ func hint():
 	if not lead.is_empty():
 		var place=book.places[lead[0]][2].split("|")
 		if s.hints==2:return "Try the next lead at "+place[0]+". Check the map.|अगला सुराग यहाँ देखें • "+place[1]+"। नक्शा खोलें।"
-		if lead[1]=="film":return "At the pharmacy camera, freeze the middle minute. What is moving the bike?|मेडिकल स्टोर के कैमरे पर 06:15 का दृश्य रोकें। बाइक कैसे जा रही है?"
+		if lead[1]=="film":
+			if not s.video_copy:return "Collect the recording at the pharmacy. Take it to the station computer.|मेडिकल स्टोर से रिकॉर्डिंग लेकर थाने के कंप्यूटर पर जाओ।"
+			return "At the station computer, freeze the middle minute. What is moving the bike?|थाने के कंप्यूटर पर 06:15 का दृश्य रोको। बाइक कैसे जा रही है?"
 		var a=lead[2].split("|")
 		return place[0]+"   /   "+a[0]+"|"+place[1]+"   /   "+a[1]
 	if proof_ok():return "Review each suspect against the board and request an order.|कड़ियों से हर संदिग्ध का मिलान करके अनुमति माँगें।"
@@ -140,6 +143,8 @@ func hint():
 	return "Remove extra connections. Check the link count under Request order.|अतिरिक्त कड़ियाँ हटाओ। अनुमति में ज़रूरी संख्या देखो।"
 func valid(d):
 	if typeof(d)!=TYPE_DICTIONARY:return false
+	if not d.has("video_copy"):d.video_copy=typeof(d.get("cards"))==TYPE_ARRAY and "film" in d.cards
+	if typeof(d.video_copy)!=TYPE_BOOL:return false
 	if not d.has("career"):d.career={}
 	if not career_model.valid(d.career):return false
 	if not d.career.is_empty() and (d.get("phase",-1)!=0 or d.get("night",{})!={} or d.get("season",{})!={}):return false
@@ -171,7 +176,7 @@ func valid(d):
 	for id in d.cards:
 		if typeof(id)!=TYPE_STRING or id not in book.evidence or seen.has(id):return false
 		seen[id]=true
-	if d.phase<3 and (not d.cards.is_empty() or not d.links.is_empty()):return false
+	if d.phase<3 and (d.video_copy or not d.cards.is_empty() or not d.links.is_empty()):return false
 	if d.recovered and not book.has("recovery"):return false
 	if d.reply!="" and (not book.has("interviews") or d.reply not in book.interviews.driver.accept or d.reply not in d.cards or "denial" not in d.cards):return false
 	for key in d.links:

@@ -1,4 +1,4 @@
-# Development tracker • 0.8
+# Development tracker • 0.9
 | Area | Verified in this slice | Next acceptance gate |
 | --- | --- | --- |
 | M1 foundation | Godot boot, fixed block, exterior and walk-in station, desk, movement, camera view switch, controller logic | Test multitouch on hardware, roofs and corner collisions. Custom appearance, facial animation and further motion capture work. |
@@ -43,3 +43,9 @@ Implemented in the Android test branch and CPU-tested in Godot: seal rotation an
 ## 0.8 field test
 - Verified locally with Godot 4.8 GL Compatibility captures and the headless suite. Compare fixed market views in daylight and at night, station approach, junction and waiting hall interviews. Check atlas regions, lighting reset, face rig and pole clearance in playthrough.gd.
 - Remaining visual work includes full-depth retail interiors, close-profile skin and hair, more faces, garment deformation, smoother car bodywork and distant building variety. Test transparent canopy cost and texture memory on Android hardware, with shadows on and off. Desktop captures cannot establish a device frame rate.
+
+## 0.9 movement and evidence review
+
+- Implemented the station workstation and pharmacy export in case 17-A. Covered remote access, saving, weak frames, playback, returning to the investigation and older checkpoints.
+- Added a 60 Hz gait trace, contact and cadence limits, simulated touch steering, second-finger sprint, braking, reversal, mirrored layouts and focus-loss checks.
+- Pending field tests on Android for pad reach, handoff during quick turns, frame timing and camera clipping near doorways. Compare procedural movement with licensed motion capture. Later camera leads need their own authored scenes. Longer investigations, full-length campaign testing and commercial release gates remain open.

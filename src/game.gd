@@ -15,6 +15,7 @@ var drive=preload("res://src/drive.gd").new()
 var night=preload("res://src/night.gd").new()
 var entry
 var yard=preload("res://src/yard.gd").new()
+var pc=preload("res://src/workstation.gd").new()
 var exhibits=preload("res://src/exhibits.gd").new()
 var file=Case.new()
 var district
@@ -39,6 +40,11 @@ var special=false
 var practice=false
 var marker=""
 var sensitivity=1.0
+var boost=false
+var held_buttons={}
+var pad_label
+var jump_button
+var view_button
 var sprint_button
 var crouch_button
 var prefs_path="user://controls.cfg"
@@ -178,15 +184,21 @@ func target():
 	if on_story():
 		var todo=file.season.pending(file.s)
 		return todo[0] if not todo.is_empty() else ""
+	if file.s.phase==3 and file.s.video_copy and "film" not in file.s.cards:return "terminal"
 	if file.s.phase==3 and (file.s.difficulty==0 or file.s.hints>=2):
 		var lead=file.missing()
 		if not lead.is_empty():return lead[0]
 	if post_case() and not file.s.property.examined:return file.s.property.spot
 	return file.book.stages[file.s.phase][0]
+func site_name(id):
+	return pc.TITLE if pc.video_lead(self,id) else file.book.places[id][2]
 func loc(id):
-	var a=file.book.places[id]
+	var a=file.book.places["terminal" if pc.video_lead(self,id) else id]
 	return Vector3(a[0],0,a[1])
+func replay_pin():
+	return marker=="terminal" and file.s.phase>3 and "film" in file.s.cards and not (career.enabled or night.enabled or on_story() or file.relief.active(file.s))
 func nearest():
+	if replay_pin() and pc.at_desk(self):return "terminal"
 	var pool=file.book.places.keys() if file.s.phase==3 else [target()]
 	if file.relief.active(file.s):pool=file.relief.pending(file.s.relief)
 	if night.enabled:pool=night.pending(file.s.night)
@@ -198,6 +210,7 @@ func nearest():
 		if id=="":continue
 		if file.s.phase==3 and (id in ["cross","owner",yard.KEY] or id in District.SITES or id in night.data.sites):continue
 		var d=player.position.distance_to(loc(id))
+		if (pc.video_lead(self,id) or (id=="terminal" and file.s.phase==3)) and not pc.at_desk(self):continue
 		if d<distance and (id!="cross" or d<1.19):
 			distance=d
 			best=id
@@ -252,6 +265,7 @@ func btn(words,x,y,w,h,fn,primary=false,sz=21,parent=null):
 	b.pressed.connect(fn)
 	return put(b,x,y,w,h,parent)
 func clear(next):
+	boost=false
 	var ops=file.season.ops
 	ops.chimes.stop()
 	if page in ["hall","statement"] and next not in ["hall","statement"]:
@@ -280,7 +294,12 @@ func clear(next):
 		yard.refresh(self)
 		camera_follow()
 	if page in ["seal","lab","cctv"]:exhibits.close(self)
-	if page=="menu":portrait_fill.visible=false
+	if page=="computer":
+		cam.fov=60.
+		camera_follow()
+	if page=="menu":
+		portrait_fill.visible=false
+		cam.fov=60
 	if page=="interview":
 		portrait_fill.visible=false
 		cam.fov=60
@@ -347,7 +366,7 @@ func menu():
 	btn("Night patrol|रात की गश्त",277,610,187,58,night.title.bind(self),true,19)
 	btn("Career Mode|करियर मोड",906,524,310,71,career.enter.bind(self),true,23)
 	btn("Chapter select|अध्याय चुनें",906,608,310,62,file.season.chapters.bind(self),false,20)
-	label("OFFLINE     /     FIELD TEST    0.8",61,673,395,32,16,FAINT,true)
+	label("OFFLINE     /     FIELD TEST    0.9",61,673,395,32,16,FAINT,true)
 func quick_screen():
 	special=true
 	sheet("Investigation only|सिर्फ़ जाँच","17-A    /    "+t("INDEPENDENT SAVE|अलग सेव")+"   "+str(slot),menu)
@@ -435,11 +454,12 @@ func hud():
 	ring=panel(61,463,178,178,"0a18259d",89)
 	if side<0:ring.position.x=1041
 	knob=panel(115,517,70,70,"f9efce91",35)
-	label("MOVE|चलें",ring.position.x+44,641,90,40,17,WHITE,true,true)
-	btn("View|दृश्य",1119,613,119,61,view)
+	pad_label=label("MOVE|चलें",ring.position.x-33,641,244,40,17,WHITE,true,true)
+	label("↑    SPRINT|↑    दौड़ें",ring.position.x,411,178,37,18,GOLD,true,true)
+	view_button=btn("View|दृश्य",1119,613,119,61,view)
 	crouch_button=btn("Rise|उठें" if crouch else "Crouch|झुकें",976,613,132,61,toggle_crouch)
 	sprint_button=btn("Walk|चलें" if sprint else "Sprint|दौड़ें",834,613,130,61,toggle_sprint)
-	btn("Jump|कूदें",1119,534,119,61,jump)
+	jump_button=btn("Jump|कूदें",1119,534,119,61,jump)
 	action=btn("",853,448,384,72,interact,true)
 	entry=btn("Enter SUV|गाड़ी में बैठें",948,366,289,67,drive.board.bind(self),true)
 	if side<0:
@@ -452,11 +472,11 @@ func refresh():
 	if career.enabled:text=career.text(self)
 	elif night.enabled:text=drive_goal(false)
 	elif file.relief.active(file.s):
-		text="17-C   •   "+(t(file.book.places[id][2]) if id!="" else t("Open radio to review|रेडियो खोलकर जाँचें"))
+		text="17-C   •   "+(t(site_name(id)) if id!="" else t("Open radio to review|रेडियो खोलकर जाँचें"))
 	elif post_case():
-		text=t("Interview all three claimants • Radio|तीनों से मिलें • रेडियो") if id=="" else t("Inspect item|सामान जाँचें")+"   /   "+t(file.book.places[id][2])
+		text=t("Interview all three claimants • Radio|तीनों से मिलें • रेडियो") if id=="" else t("Inspect item|सामान जाँचें")+"   /   "+t(site_name(id))
 	elif on_story():
-		text=t(file.book.places[id][2]) if id!="" else t("Open Story to review findings|नतीजे देखने के लिए कहानी खोलें")
+		text=t(site_name(id)) if id!="" else t("Open Story to review findings|नतीजे देखने के लिए कहानी खोलें")
 		if file.season.ops.active(file.s):
 			var op=file.season.ops.current(file.s)
 			if op.mode=="escort":
@@ -465,14 +485,16 @@ func refresh():
 			else:text=t("Investigate • |जाँच • ")+text
 		if file.season.complete(file.s):text=t("Season complete • Patrol Sector 17|कहानी पूरी • गश्त करें")
 	elif file.s.phase==3:
-		if id!="":text=t(file.book.places[id][2])
+		if id!="":text=t(site_name(id))
 		elif (file.s.difficulty==0 or file.s.hints>=2) and file.missing().is_empty():text=t("Case file • Connect evidence and request order|केस फ़ाइल • कड़ियाँ जोड़कर अनुमति लें")
+	if file.s.phase==3 and id=="terminal" and file.s.video_copy and "film" not in file.s.cards:
+		text=t("Review CCTV • Station computer|थाने के कंप्यूटर पर CCTV देखो")
 	if file.s.phase==3 and marker=="" and id=="driver" and "denial" in file.s.cards and file.needs_reply():text=t("Revisit Dev • Challenge his statement|देव से दोबारा पूछताछ करें")
 	if yard.active(self):text=t("Inspect the seized bikes at dispatch|डिस्पैच पर ज़ब्त बाइक जाँचें")
-	if marker!="" and player.position.distance_to(loc(marker))<2.7:marker=""
+	if marker!="" and not replay_pin() and player.position.distance_to(loc(marker))<2.7:marker=""
 	if marker!="":
 		id=marker
-		text=t("Pin  /  |निशान  /  ")+t(file.book.places[id][2])
+		text=t("Pin  /  |निशान  /  ")+t(site_name(id))
 	if id!="":text+="   •   %d m"%roundi(player.position.distance_to(loc(id)))
 	stage_label.text=text
 	minimap.queue_redraw()
@@ -492,13 +514,14 @@ func refresh():
 		if on_story() and file.season.ops.active(file.s):
 			action_name=t("Investigate|जाँच करें")
 			if file.season.ops.current(file.s).mode=="escort":action_name=t("Collect Om|ओम को लें" if key=="rail" else "Sign handover|सुपुर्दगी दें")
+		if replay_pin() and key=="terminal" or pc.video_lead(self,key) or (file.s.phase==3 and key=="terminal"):action_name=t("Use computer|कंप्यूटर चलाएँ")
 		action.text=action_name+"   ›"
 func drive_goal(distance=true):
 	var dest=route()
 	if dest=="" and career.enabled:return career.text(self)
 	if dest=="":return t("Free patrol • Sector 17|खुली गश्त • सेक्टर 17") if night.enabled else t("Park and investigate on foot|गाड़ी रोककर पैदल जाँचें")
 	var meters=player.position.distance_to(loc(dest))
-	var nameplate=t(file.book.places[dest][2])
+	var nameplate=t(site_name(dest))
 	if dest=="chief" and file.season.ops.active(file.s):nameplate=t("Station desk|थाना डेस्क")
 	if not distance:return nameplate
 	if on_story() and file.season.ops.active(file.s) and file.season.ops.current(file.s).mode=="escort" and meters<12:return nameplate+t(" • Stop and exit| • रुककर उतरें")
@@ -510,11 +533,13 @@ func update_motion_labels():
 	sprint_button.text=t("Walk|चलें" if sprint else "Sprint|दौड़ें")
 	crouch_button.text=t("Rise|उठें" if crouch else "Crouch|झुकें")
 func toggle_sprint():
-	sprint=not sprint
+	sprint=not (sprint or boost)
+	boost=false
 	crouch=false
 	update_motion_labels()
 func toggle_crouch():
 	crouch=not crouch
+	boost=false
 	sprint=false
 	update_motion_labels()
 func jump():
@@ -600,6 +625,11 @@ func interact():
 	var key=nearest()
 	if key=="":return
 	sound.play("radio")
+	if key=="terminal" and replay_pin():
+		marker=""
+		pc.open(self)
+		return
+	if pc.video_lead(self,key):pc.open(self,key);return
 	if career.enabled:career.visit(self,key);return
 	if night.enabled:
 		night.visit(self,key)
@@ -636,7 +666,9 @@ func interact():
 			btn("Take your time. I’ll write it down.|आराम से बताइए। मैं लिख लेता हूँ।",68,600,629,72,hear.bind(true),true,20)
 			btn("Just give me the number.|बस नंबर बताइए।",715,600,498,72,hear.bind(false))
 		3:
-			if key=="chief":notebook()
+			if key=="camera":pc.pharmacy(self)
+			elif key=="terminal":pc.open(self)
+			elif key=="chief":notebook()
 			else:question(key)
 		4:
 			sheet("Dev|देव","ORDER     /     17-A",hud)
@@ -667,7 +699,7 @@ func accept_duty():
 	hud()
 func hear(kind):
 	file.complaint(kind)
-	message(file.book.title,"Walk along the shopfronts. Check the parking bay, speak to witnesses and visit dispatch across the road. Your case file holds the evidence board.|दुकानों के आगे देखें। पार्किंग जाँचें, लोगों से बात करें और सड़क पार यार्ड जाएँ। केस फ़ाइल में सबूत जोड़ें।",hud)
+	message(file.book.title,"Collect the pharmacy recording and review it at the station computer. Inspect the parking rail, speak to witnesses and visit dispatch.|मेडिकल स्टोर से रिकॉर्डिंग लेकर थाने के कंप्यूटर पर देखो। पार्किंग जाँचो, गवाहों से बात करो और यार्ड जाओ।",hud)
 func order(axis):
 	if career.enabled:career.order(self,axis)
 	traffic.order(axis)
@@ -682,6 +714,7 @@ func finish(i):
 		message("11 more|ग्यारह और",t(file.book.twist)+"\n\n"+stats(),hud,"Continue patrol|गश्त जारी रखें")
 	else:message("Review returned|रिपोर्ट वापस","Your finding conflicts with the file. Review the evidence before filing again.|नतीजा रिकॉर्ड से मेल नहीं खाता। सबूत फिर से देखें।",hud)
 func question(key):
+	if key=="camera":pc.open(self);return
 	sheet(file.book.places[key][2],"FIELD NOTES    /    17-A",hud)
 	var j=0
 	for a in file.book.actions.get(key,[]):
@@ -725,10 +758,12 @@ func record(key,id):
 			"amend":present("tea");return
 	record_verified(key,id)
 func record_verified(key,id):
+	if id=="film" and not pc.ready(self):pc.route(self);return
 	file.take(key,id)
 	var e=file.book.evidence[id]
 	message(e[2],e[0]+"    /    "+t(e[1])+"\n\n"+t(e[3]),question.bind(key),"Return to questions|वापस जाएँ")
 func playback(i):
+	if not pc.ready(self):return
 	exhibits.footage(self)
 	exhibits.scrub([0,5,10][i],self)
 func notebook():
@@ -784,7 +819,9 @@ func board(selected=""):
 		label(e[1],127,433,930,41,20,GOLD)
 		label(e[3],127,479,977,114,22)
 	if selected=="seal" and file.s.phase==3:btn("Inspect again|फिर जाँचें",779,586,336,62,exhibits.inspect.bind(self))
-	if selected=="film":btn("Replay CCTV|फिर देखें",779,586,336,62,exhibits.footage.bind(self))
+	if selected=="film":
+		if pc.ready(self):btn("Use computer|कंप्यूटर चलाएँ",779,586,336,62,pc.open.bind(self))
+		else:btn("Locate CCTV PC|कंप्यूटर दिखाएँ",779,586,336,62,pc.route.bind(self))
 func choose(a,b):
 	if a=="" or file.s.phase!=3:board(b)
 	else:
@@ -807,6 +844,10 @@ func request(i):
 	else:message("Order refused|अनुमति नहीं मिली","The file fails to support this request. Reconsider the statements and your links. Integrity −5, accuracy −10.|फ़ाइल से इसकी पुष्टि नहीं हुई। बयान और कड़ियाँ फिर देखें। ईमानदारी −5, सटीकता −10।",notebook)
 func _notification(what):
 	if what in [NOTIFICATION_APPLICATION_FOCUS_IN,NOTIFICATION_APPLICATION_RESUMED] and career.enabled:career.suspended=false
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED] and page=="play":
+		player.velocity.x=0.
+		player.velocity.z=0.
+		if not career.enabled:pause_game()
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED] and playing and career.enabled:
 		career.suspended=true
 		stick_id=-1
@@ -821,21 +862,49 @@ func _notification(what):
 		elif page in ["play","drive"]:pause_game()
 		elif page=="sheet" and not playing:menu()
 		else:hud()
+# Screen drag on a held movement pad must coexist with a second finger.
+# Godot's emulated mouse can only represent the primary pointer.
+func motion_key(e):
+	if e.index in held_buttons:
+		if not e.pressed:held_buttons.erase(e.index)
+		return true
+	if not e.pressed or e.canceled or stick_id<0 or e.index==stick_id:return false
+	if duty or page!="play":return false
+	for button in [sprint_button,crouch_button,jump_button,view_button]:
+		if is_instance_valid(button) and button.is_visible_in_tree() and button.get_global_rect().has_point(e.position):
+			held_buttons[e.index]=true
+			button.pressed.emit()
+			return true
+	return false
+func pad_input(pos):
+	var delta=pos-origin
+	var amount=delta.length()
+	# Keep a neutral centre, a full walking band and a separate outer sprint.
+	var value=clampf((amount-9.)/60.,0.,1.)
+	joy=delta.normalized()*value
+	boost=page=="play" and not crouch and amount>(97. if boost else 118.)
 func touch(id,pos,down):
 	if not down:
 		if id==stick_id:
 			stick_id=-1
 			joy=Vector2.ZERO
+			boost=false
 		if id==look_id:look_id=-1
 		return
-	if duty:return
-	if side*(pos.x-640)<0 and pos.y>250 and stick_id==-1:
+	if duty or id==stick_id or id==look_id:return
+	if side*(pos.x-640)<0 and pos.y>250:
+		if stick_id!=-1:return
 		stick_id=id
 		origin=pos
+		if page=="play":
+			var center=ring.position+ring.size*.5
+			if pos.distance_to(center)<=89.:
+				origin=center
+				pad_input(pos)
 	elif look_id==-1:
 		look_id=id
 func drag(id,pos,delta):
-	if id==stick_id:joy=((pos-origin)/73).limit_length()
+	if id==stick_id:pad_input(pos)
 	elif id==look_id:
 		if page=="hall":return
 		if page=="shed":
@@ -855,7 +924,11 @@ func _input(e):
 		exhibits.flip_goal+=e.relative.x*.014
 		exhibits.angle=exhibits.flip_goal
 	if page not in ["play","shed","hall"]:return
-	if e is InputEventScreenTouch and not e.pressed:touch(e.index,e.position,false)
+	if e is InputEventScreenTouch:
+		if motion_key(e):
+			get_viewport().set_input_as_handled()
+			return
+		if not e.pressed or e.canceled:touch(e.index,e.position,false)
 	if e is InputEventMouseButton and not e.pressed:touch(-2,e.position,false)
 	if e is InputEventScreenDrag:drag(e.index,e.position-ui.global_position,e.relative)
 	if e is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and e.device!=-1:
@@ -907,7 +980,7 @@ func _unhandled_input(e):
 					if duty:order({KEY_1:0,KEY_2:1,KEY_0:-1}[e.keycode])
 		return
 	if page not in ["play","shed","hall"]:return
-	if e is InputEventScreenTouch and e.pressed:touch(e.index,e.position-ui.global_position,true)
+	if e is InputEventScreenTouch and e.pressed and not e.canceled:touch(e.index,e.position-ui.global_position,true)
 	if e is InputEventMouseButton and e.button_index==1 and e.pressed and e.device!=-1:
 		touch(-2,e.position-ui.global_position,true)
 func _physics_process(dt):
@@ -954,12 +1027,25 @@ func _physics_process(dt):
 	var vec=joy+Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
 	vec=vec.limit_length()
 	var direction=Vector3(vec.x,0,vec.y).rotated(Vector3.UP,yaw)
-	var speed=1.25 if crouch else (5.45 if sprint or Input.is_key_pressed(KEY_SHIFT) else 1.96)
+	# Let the player plant and pivot instead of travelling backwards while
+	# the model is still facing the other way. Preserve diagonal input length.
+	var fast=not crouch and (boost or sprint or Input.is_key_pressed(KEY_SHIFT))
+	var speed=1.25 if crouch else (5.45 if fast else 1.96)
 	var planar=Vector2(player.velocity.x,player.velocity.z)
 	var desired=Vector2(direction.x,direction.z)*speed
-	# A reversal should brake to a plant before the officer faces the new route.
 	var reversing=planar.dot(desired)<-.01
-	var rate=24. if reversing else 17. if vec.length()>.04 else 20.
+	var moving=vec.length()>.001
+	var heading=atan2(-direction.x,-direction.z) if moving else avatar.rotation.y
+	turn=angle_difference(avatar.rotation.y,heading)
+	var pivoting=absf(turn)>1.31
+	if reversing and planar.length()>.47:
+		desired=Vector2.ZERO
+		turn=0.
+	else:
+		var limit=dt*(12.8 if pivoting else 9.4)
+		avatar.rotation.y+=clampf(turn,-limit,limit)
+		desired*=smoothstep(-.12,.83,cos(heading-avatar.rotation.y))
+	var rate=26. if reversing else 22. if not moving else 14.8 if fast else 17.5
 	planar=planar.move_toward(desired,dt*rate)
 	player.velocity.x=planar.x
 	player.velocity.z=planar.y
@@ -985,10 +1071,18 @@ func _physics_process(dt):
 				player.velocity.x=0
 				player.velocity.z=0
 	player.move_and_slide()
-	var facing=Vector3(planar.x,0,planar.y) if planar.length()>.24 else direction
-	turn=angle_difference(avatar.rotation.y,atan2(-facing.x,-facing.z)) if facing.length()>.05 else 0.
-	if facing.length()>.05:avatar.rotation.y+=clampf(turn,-dt*14.,dt*14.)
-	animate(Vector2(player.get_real_velocity().x,player.get_real_velocity().z).length(),dt)
+	var actual=Vector2(player.get_real_velocity().x,player.get_real_velocity().z)
+	if actual.length()>.38 and player.is_on_wall() and actual.normalized().dot(desired.normalized())<.9:
+		var follow=atan2(-actual.x,-actual.y)
+		avatar.rotation.y=rotate_toward(avatar.rotation.y,follow,dt*7.)
+	animate(actual.length(),dt)
+	var running=fast and actual.length()>2.2
+	var state=t("SPRINT|दौड़") if running else t("WALK|चाल") if actual.length()>.1 else t("MOVE|चलें")
+	if pad_label.text!=state:
+		pad_label.text=state
+		pad_label.add_theme_color_override("font_color",Color(GOLD if running else WHITE))
+	var goal=60.+4.*smoothstep(2.,5.45,actual.length())
+	cam.fov=lerpf(cam.fov,goal,1.-exp(-dt*6.))
 	knob.position=ring.position+Vector2(54,54)+joy*56
 	camera_follow()
 	refresh()

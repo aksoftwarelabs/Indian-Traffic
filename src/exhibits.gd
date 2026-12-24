@@ -154,6 +154,9 @@ func close(g):
 
 # Excerpts are separated by a documented gap. We never depict an unrecorded loading event.
 func footage(g):
+	if not g.pc.ready(g):
+		g.pc.route(g)
+		return
 	g.clear("cctv")
 	g.avatar.visible=false
 	for c in g.traffic.cars:c.model.visible=false
@@ -163,7 +166,7 @@ func footage(g):
 	g.panel(-900,523,3200,1200,"071721fc",0)
 	counter=g.label("",49,16,644,52,26,g.WHITE,true)
 	g.btn("Zoom|ज़ूम",820,12,174,58,magnify_film.bind(g))
-	g.btn("Back|वापस",1015,12,191,58,g.question.bind("camera"))
+	g.btn("Back|वापस",1015,12,191,58,g.pc.open.bind(g))
 	slider=HSlider.new()
 	slider.min_value=0
 	slider.max_value=12
@@ -202,7 +205,7 @@ func frame(g):
 	toggle.text=g.t("Pause|रोकें" if playing else "Play|चलाएँ")
 	shot.visible=not playing
 	g.cam.fov=26 if zoom else 41
-	g.cam.position=Vector3(21.2,4.25,-10.24)
+	g.cam.position=Vector3(20.8,4.25,-9.42)
 	g.truck.visible=part!=0
 	g.truck.rotation.y=PI/2
 	var t=maxf(0,player_time-5.5)
@@ -217,8 +220,9 @@ func identify(g):
 	if player_time<4 or player_time>=9:
 		g.message("Frame too weak|फ़्रेम साफ़ नहीं","Select a closer view showing both the vehicle mark and the load.|ऐसा नज़दीकी दृश्य चुनें जिसमें वाहन का निशान और लदा सामान दोनों दिखें।",footage.bind(g))
 		return
-	g.sheet("What does this frame establish?|फ़्रेम से क्या पता चला?","CAM 03   /   "+counter.text,footage.bind(g))
+	g.sheet("What does this frame establish?|फ़्रेम से क्या पता चला?",counter.text,footage.bind(g))
 	for j in 3:g.btn(["A rider in a red jacket left on SN-618|लाल जैकेट वाला बाइक चला कर गया","T-9 carried a blue bike with a silver moon|T-9 पर चाँद वाली नीली बाइक थी","The driver’s face identifies Dev|चालक के चेहरे से देव की पहचान हुई"][j],126,221+j*104,1002,79,frame_result.bind(g,j))
 func frame_result(g,j):
+	if not g.pc.ready(g):return
 	if j==1:g.record_verified("camera","film")
 	else:g.message("Keep observing|दोबारा देखें","A frame can establish only what is visible. Check the mirror and the load.|जो दिखता है वही दर्ज करें। शीशा और लदा सामान देखें।",footage.bind(g))
