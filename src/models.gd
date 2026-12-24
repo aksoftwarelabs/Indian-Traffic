@@ -160,9 +160,25 @@ func skin_part(node,kind,skin,side,variant):
 			face.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_NORMALIZED
 			face.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays,[blend])
 			anatomies[code]=face
-		else:anatomies[code]=st.commit()
+		else:
+			var arrays=st.commit_to_arrays()
+			var verts=arrays[Mesh.ARRAY_VERTEX].duplicate()
+			for i in verts.size():
+				var v=verts[i]
+				var curl=smoothstep(.3,.41,-v.y)
+				verts[i]=v+Vector3(-side*.035*curl,.079*curl*curl,-.012*curl)
+			var blend=[]
+			blend.resize(Mesh.ARRAY_MAX)
+			blend[Mesh.ARRAY_VERTEX]=verts
+			blend[Mesh.ARRAY_NORMAL]=arrays[Mesh.ARRAY_NORMAL]
+			var hand=ArrayMesh.new()
+			hand.add_blend_shape("Grip")
+			hand.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_NORMALIZED
+			hand.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays,[blend])
+			anatomies[code]=hand
 	var mesh=MeshInstance3D.new()
 	mesh.mesh=anatomies[code]
+	if kind=="hand":mesh.name="Hand"
 	mesh.material_override=mats.vertex
 	if kind=="head":
 		mesh.name="Face"
@@ -242,10 +258,15 @@ func person(parent,p,shirt,police=false):
 			piece(elbow,"o",Vector3(-.038,-.217,0),Vector3(.013,.044,.044),"28323b")
 		var leg=group(hips,Vector3(x,-.034,0))
 		leg.name="Leg"+str(side)
-		loft(leg,[[-.46,.052,.056,0],[-.417,.068,.076,-.006],[-.389,.073,.08,-.004],[-.371,.066,.073,0],[-.24,.083,.102,0],[-.121,.094,.12,0],[.012,.091,.11,0],[.051,0,0,0]],pants)
 		var knee=group(leg,Vector3(0,-.43,0))
 		knee.name="Knee"
-		loft(knee,[[-.401,.057,.066,0],[-.364,.066,.071,0],[-.345,.06,.063,0],[-.31,.061,.064,0],[-.159,.075,.088,.013],[-.081,.068,.072,.004],[-.049,.069,.078,.001],[0,.068,.075,0],[.035,.06,.068,0]],pants)
+		if parent is CharacterBody3D:
+			loft(leg,[[-.84,.053,.061,0],[-.79,.065,.074,0],[-.77,.061,.071,.002],[-.75,.065,.076,.005],[-.62,.077,.085,.013],[-.56,.077,.082,.011],[-.52,.07,.079,.004],[-.49,.069,.075,0],[-.46,.07,.074,-.003],[-.43,.071,.078,-.006],[-.4,.072,.079,-.005],[-.37,.074,.08,-.004],[-.34,.078,.088,-.002],[-.245,.086,.105,0],[-.13,.095,.116,.003],[-.05,.095,.117,.004],[.014,.088,.105,0],[.046,0,0,0]],pants)
+			piece(leg,"b",Vector3(side*.083,-.205,.011),Vector3(.018,.135,.111),"896d48")
+			piece(leg,"b",Vector3(side*.093,-.162,.01),Vector3(.009,.041,.113),"a38459")
+		else:
+			loft(leg,[[-.46,.052,.056,0],[-.417,.068,.076,-.006],[-.389,.073,.08,-.004],[-.371,.066,.073,0],[-.24,.083,.102,0],[-.121,.094,.12,0],[.012,.091,.11,0],[.051,0,0,0]],pants)
+			loft(knee,[[-.401,.057,.066,0],[-.364,.066,.071,0],[-.345,.06,.063,0],[-.31,.061,.064,0],[-.159,.075,.088,.013],[-.081,.068,.072,.004],[-.049,.069,.078,.001],[0,.068,.075,0],[.035,.06,.068,0]],pants)
 		var foot=group(knee,Vector3(0,-.43,0))
 		foot.name="Boot"
 		loft(foot,[[-.087,.065,.143,-.06],[-.065,.067,.146,-.06],[-.03,.065,.139,-.056],[.008,.06,.106,-.025],[.045,.054,.067,0],[.107,.053,.059,0]],"241d1b")
@@ -291,6 +312,16 @@ func person(parent,p,shirt,police=false):
 		piece(chest,"b",Vector3(-.169,.391,.128),Vector3(.056,.103,.024),"202830")
 		piece(chest,"c",Vector3(-.174,.48,.134),Vector3(.008,.115,.008),"13191c")
 		for k in 4:piece(chest,"b",Vector3(-.169,.372+.011*k,.142),Vector3(.04,.004,.004),"647681")
+	if parent is CharacterBody3D:
+		# Tailored back yoke, two welt seams, belt keepers and a radio cord.
+		for side in [-1,1]:
+			piece(chest,"b",Vector3(side*.089,.414,.121),Vector3(.17,.007,.009),"806444",Vector3(.07,side*.16,.04*side))
+			piece(chest,"b",Vector3(side*.067,.18,.121),Vector3(.006,.212,.007),"927144",Vector3(.043,0,side*.037))
+			piece(hips,"b",Vector3(side*.036,.004,.138),Vector3(.02,.067,.009),"674932")
+			piece(hips,"o",Vector3(side*.116,.025,.157),Vector3(.013,.012,.006),"d5b683")
+		for i in 12:
+			var u=i/11.
+			piece(chest,"o",Vector3(-.167+.052*u,.327-.227*u,.116+.025*sin(u*PI)),Vector3(.011,.027,.011),"1e2024")
 	combine(body)
 	if not mats.has("fabric"):
 		var cloth=ShaderMaterial.new()
@@ -299,6 +330,16 @@ func person(parent,p,shirt,police=false):
 	for segment in [chest,hips,hips.get_node("Leg1"),hips.get_node("Leg-1")]:
 		for child in segment.get_children():
 			if child is MeshInstance3D:child.material_override=mats.fabric
+	if parent is CharacterBody3D:
+		for side in [-1,1]:
+			var leg=hips.get_node("Leg"+str(side))
+			for section in leg.get_children():
+				if section is MeshInstance3D:
+					section.name="Trousers"
+					var fabric=ShaderMaterial.new()
+					fabric.shader=preload("res://src/trousers.gdshader")
+					section.material_override=fabric
+					section.custom_aabb=AABB(Vector3(-.18,-.91,-.61),Vector3(.36,1.16,1.22))
 	var blink=group(head)
 	blink.name="Blink"
 	blink.position.y=.686

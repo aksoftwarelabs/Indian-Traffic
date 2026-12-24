@@ -1,5 +1,7 @@
 extends RefCounted
 # Distance driven gait. During stance the ankle moves backwards by the distance travelled.
+const OfficerPose=preload("res://src/officer_pose.gd")
+var clips
 var cycle=.25
 var strength=0.0
 var run=0.0
@@ -59,15 +61,24 @@ func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,
 	var running_height=.899-.032*cos(2*a-contact*TAU)
 	var breath=sin(phase_time*2.83)*(1.-movement)
 	var height=.003*breath-.018*sin(settle*PI)+lerpf(.962,lerpf(walk_height,running_height,run),movement)-.201*bend-.083*impact-.045*pivot_weight-.045*braking
+	if actor.has_meta("officer_motion"):
+		if clips==null:clips=OfficerPose.new()
+		clips.sample(cycle,phase_time,strength,run,bend,grounded,dt)
+		height+=clips.pose[1]*.24*(1.-air)
 	var feet=[]
 	for side in [-1,1]:
 		var phase=fposmod(cycle+(.5 if side<0 else 0.),1.)
 		var foot=step_pose(phase,side,movement)
+		if clips!=null:foot=clips.leg_pose(foot,phase,side,contact,movement,air,lead,run)
 		feet.append(foot)
 	# Limit pelvis height using both ankle targets. Keep the knee slightly bent
 	# through contact instead of snapping between a straight leg and deep flex.
 	hips.rotation=Vector3(0,.111*swing-.075*lean,-.039*swaying*(1.-run*.55)+.035*lean)
 	hips.position=Vector3(.028*swaying*(1-.71*run)-.054*lean,height,.049*bend+.038*braking)
+	if clips!=null:
+		hips.position.x=clips.pose[0]-.055*lean
+		hips.position.z+=clips.pose[2]
+		hips.rotation=clips.vec(3)+Vector3(0,-.054*lean,.05*lean)
 	for i in 2:
 		var socket=hips.basis*Vector3(.092*(i*2-1),-.034,0)
 		var d=feet[i][0]-hips.position-socket
@@ -77,6 +88,7 @@ func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,
 	hips.position.y=height
 	upper.rotation=Vector3(-.031*movement-.212*run-.12*air-.33*bend+.008*sin(phase_time*2.83)-.066*acceleration+.051*braking-.068*impact,-.238*swing+.245*lean,-.037*swaying+.165*lean)
 	head.rotation=Vector3(.028*movement+.182*run+.078*air+.23*bend+.05*acceleration,.086*swing+.03*sin(phase_time*1.47)+.236*lean,.022*swaying-.097*lean)
+	if clips!=null:clips.upper_body(hips,upper,head,lean,air,acceleration,braking)
 	# The head mesh shares shirt coordinates. Rotate around the neck joint.
 	var neck=Vector3(0,.556,.004)
 	head.position=neck-head.basis*neck
@@ -98,7 +110,13 @@ func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,
 		leg.basis=hips.basis.transposed()*Basis(Vector3.BACK,out)*Basis(Vector3.RIGHT,flex)
 		knee.rotation.x=-2.*half
 		boot.basis=(hips.basis*leg.basis*knee.basis).transposed()*Basis(Vector3.UP,-.066*side)*Basis(Vector3.RIGHT,foot[1])
+		if clips!=null:
+			leg.get_node("Trousers").material_override.set_shader_parameter("knee_angle",knee.rotation.x)
+			upper.get_node("Arm"+str(side)+"/Elbow/Hand").set_blend_shape_value(0,(.15+.68*run+.12*movement)*(1.-signal_weight))
 		var arm=upper.get_node("Arm"+str(side))
+		if clips!=null and signal_weight==0.:
+			clips.arm_pose(arm,arm.get_node("Elbow"),side,hips.basis*upper.basis,lean,air,lead,braking)
+			continue
 		# The shoulder leads the forearm. At speed flex the recovering elbow,
 		# open the trailing elbow and drive the forearm across the chest.
 		var counter=side*cos(a-.07+.74*run)*movement+.035*breath
@@ -109,6 +127,7 @@ func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,
 		arm.rotation.y=side*(.045+.153*run)*(1.-signal_weight)
 		arm.rotation.z=side*lerpf(.113+.035*movement+.17*air+.04*counter+.074*braking,1.43 if axis==0 else .28,signal_weight)
 		var elbow=arm.get_node("Elbow")
+		elbow.rotation.y=0.
 		elbow.rotation.x=lerpf(.23+1.04*run+.14*movement+.14*bend-(.10+.24*run)*pump+.17*air,.12,signal_weight)
 		elbow.rotation.z=-side*(.046+.072*run)*(1.-signal_weight)
 	return grounded and movement>.12 and int(last*2)!=int(cycle*2)

@@ -303,11 +303,17 @@ func run():
 	press("Menu")
 	press("Look speed")
 	press("Swap controls")
+	g.chase=true
+	g.pause_game()
+	press("Follow camera on")
+	check(not g.chase,"disable follow camera")
 	press("हिन्दी")
 	g.hindi=false
 	g.side=1
 	g.sensitivity=1
+	g.chase=true
 	g.nav.load_prefs(g)
+	check(not g.chase,"saved camera choice")
 	check(g.side==-1 and is_equal_approx(g.sensitivity,1.4),"persisted control settings")
 	check(g.hindi,"language")
 	DirAccess.remove_absolute(g.prefs_path)

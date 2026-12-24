@@ -1,4 +1,4 @@
-# Development tracker • 0.10
+# Development tracker • 0.11
 | Area | Verified in this slice | Next acceptance gate |
 | --- | --- | --- |
 | M1 foundation | Godot boot, fixed block, exterior and walk-in station, desk, movement, camera view switch, controller logic | Test multitouch on hardware, roofs and corner collisions. Custom appearance, facial animation and further motion capture work. |
@@ -55,3 +55,9 @@ Implemented in the Android test branch and CPU-tested in Godot: seal rotation an
 - Added a jog between walking and sprinting, direction-aware steering, pivot steps, jump carry and third-person camera recovery. The station, market and surrounding district use the new controller. The vehicle and separate indoor investigation scenes keep their controls.
 - Covered cadence, high-speed direction changes, lateral motion, jump apex, landing, camera recovery and desktop paces in the movement suite.
 - Next test the ring distances on physical phones and tablets, assess pivot contacts on sloped terrain and compare with licensed motion capture. Hardware frame times and touch latency remain unmeasured.
+
+## 0.11 officer animation and pursuit camera
+
+- Six retargeted player loops, speed-blended grip, knee deformation and a different pose for takeoff and landing. Third-person view gradually follows a sustained run. Manual look and a stored free-camera preference remain available.
+- Regression scope includes wraparound, hand shape, knee uniform, boot contact, direction stability at three tick rates and saving the camera option.
+- Pending device playtests for thumb reach, comfort through U-turns, frame pacing and shader compatibility. Check clipping at the belt and extreme knee bends. Indoor scenes and NPCs do not yet use the retargeted motion library.

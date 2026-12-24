@@ -53,6 +53,7 @@ var quality=1
 var yaw=0.0
 var pitch=-.24
 var first=false
+var chase=true
 var joy=Vector2.ZERO
 var origin=Vector2.ZERO
 var stick_id=-1
@@ -111,6 +112,7 @@ func _ready():
 	collision.position.y=.89
 	player.add_child(collision)
 	avatar=district.person(player,Vector3.ZERO,"c4a26e",true)
+	avatar.set_meta("officer_motion",true)
 	add_child(cam)
 	add_child(portrait_fill)
 	portrait_fill.light_color=Color("ffe9d5")
@@ -268,6 +270,7 @@ func btn(words,x,y,w,h,fn,primary=false,sz=21,parent=null):
 	b.pressed.connect(fn)
 	return put(b,x,y,w,h,parent)
 func clear(next):
+	foot.reset_view()
 	foot.reach=0.
 	foot.arm_length=0.
 	held_buttons.clear()
@@ -372,7 +375,7 @@ func menu():
 	btn("Night patrol|रात की गश्त",277,610,187,58,night.title.bind(self),true,19)
 	btn("Career Mode|करियर मोड",906,524,310,71,career.enter.bind(self),true,23)
 	btn("Chapter select|अध्याय चुनें",906,608,310,62,file.season.chapters.bind(self),false,20)
-	label("OFFLINE     /     FIELD TEST    0.10",61,673,395,32,16,FAINT,true)
+	label("OFFLINE     /     FIELD TEST    0.11",61,673,395,32,16,FAINT,true)
 func quick_screen():
 	special=true
 	sheet("Investigation only|सिर्फ़ जाँच","17-A    /    "+t("INDEPENDENT SAVE|अलग सेव")+"   "+str(slot),menu)
@@ -534,6 +537,7 @@ func drive_goal(distance=true):
 	if meters<8:return nameplate+t(" • Stop and exit| • रुककर उतरें")
 	return nameplate+"   /   %d m"%roundi(meters)
 func view():
+	foot.reset_view()
 	first=not first
 func update_motion_labels():
 	sprint_button.text=t("Auto|ऑटो" if sprint else "Sprint|दौड़ें")
@@ -576,7 +580,13 @@ func pause_game():
 	else:btn("Case diary|केस डायरी",469,471,285,66,nav.diary.bind(self))
 	btn("Reset SUV|गाड़ी वापस",781,471,315,66,reset_suv)
 	btn("Music on|संगीत चालू" if music else "Music off|संगीत बंद",865,554,231,64,toggle_music)
-	label("Left pad to move. Drag opposite side to look. Keyboard: WASD, drag, Shift, Space, C, V, E, B, M, Esc. Traffic: 1, 2, 0.\nSaves resume at the station. Unfinished traffic restarts.|पैड से चलें। दूसरी ओर खींचकर घूमें। सेव खोलने पर थाने से शुरू करेंगे। अधूरी ट्रैफ़िक ड्यूटी फिर करनी होगी।",128,545,713,104,16,FAINT)
+	btn("Follow camera on|पीछे कैमरा चालू" if chase else "Follow camera off|पीछे कैमरा बंद",126,554,304,64,toggle_camera)
+	label("Half stick to walk, rim to jog, beyond to sprint. Drag the other side to look.|आधा पैड चलें, किनारे तक हल्की दौड़, आगे तेज़ दौड़। दूसरी तरफ़ खींचकर देखें।",451,545,395,88,16,FAINT)
+func toggle_camera():
+	chase=not chase
+	foot.reset_view()
+	nav.save_prefs(self)
+	pause_game()
 func toggle_music():
 	music=not music
 	score.enabled=music
@@ -893,6 +903,7 @@ func pad_input(pos):
 func touch(id,pos,down):
 	if not down:
 		if id==stick_id:
+			foot.course(Vector2.ZERO,yaw)
 			stick_id=-1
 			foot.reach=0.
 			joy=Vector2.ZERO
@@ -1034,7 +1045,7 @@ func _physics_process(dt):
 		return
 	var keys=Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
 	var vec=(joy+keys).limit_length()
-	var direction=vec.normalized().rotated(-yaw)
+	var direction=foot.course(vec,yaw)
 	var fast=not crouch and (boost or sprint or Input.is_key_pressed(KEY_SHIFT))
 	var speed=foot.pace(vec.length(),fast,crouch,keys!=Vector2.ZERO,Input.is_key_pressed(KEY_CTRL))
 	var desired=direction*speed
@@ -1071,6 +1082,8 @@ func _physics_process(dt):
 	if actual.length()>.38 and player.is_on_wall() and actual.normalized().dot(desired.normalized())<.9:
 		var follow=atan2(-actual.x,-actual.y)
 		avatar.rotation.y=rotate_toward(avatar.rotation.y,follow,dt*7.)
+	if chase and not first and player.is_on_floor():
+		yaw=foot.follow(dt,yaw,avatar.rotation.y,actual.length(),look_id!=-1)
 	animate(actual.length(),dt)
 	var running=actual.length()>4.4
 	var state=t("SPRINT|दौड़") if running else t("JOG|हल्की दौड़") if actual.length()>2.12 else t("WALK|चाल") if actual.length()>.1 else t("MOVE|चलें")

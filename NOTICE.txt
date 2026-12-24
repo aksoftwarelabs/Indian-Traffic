@@ -8,3 +8,6 @@ All ranks, orders, investigative tools and personal records are fictional.
 Head and hand geometry adapted from MakeHuman base.obj (2020 Data Collection AB, Joel Palmius, Jonas Hauquier), released as CC0 in September 2020.
 https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj
 https://creativecommons.org/publicdomain/zero/1.0/
+Officer motion curves adapted from Universal Animation Library by Quaternius, CC0 1.0 Universal.
+https://quaternius.com/packs/universalanimationlibrary.html
+https://creativecommons.org/publicdomain/zero/1.0/

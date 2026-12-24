@@ -47,6 +47,54 @@ func trace(speed):
 	check(low>=-.003 and low<.01 and high>.055,"heel and toe contact")
 	check(count in range(12,15) if speed<3. else count in range(15,18),"cadence")
 
+func verify_clips():
+	var pose=preload("res://src/officer_pose.gd").new()
+	for key in ["rest","walk","jog","sprint","duck","low"]:
+		var frames=pose.clips[key]
+		var complete=frames.size()==32
+		for row in frames:
+			complete=complete and row.size()==28
+		check(complete and frames[0]!=frames[7],"complete motion data "+key)
+		pose.pose.fill(0.)
+		pose.mix_clip(key,.99999,1.)
+		var before=pose.pose.duplicate()
+		pose.pose.fill(0.)
+		pose.mix_clip(key,0.,1.)
+		var delta=0.
+		for i in pose.WIDTH:delta=maxf(delta,absf(before[i]-pose.pose[i]))
+		check(delta<.001,"continuous loop "+key)
+	var gait=preload("res://src/locomotion.gd").new()
+	var elbow=g.avatar.get_node("Hips/Chest/Arm1/Elbow")
+	var knee=g.avatar.get_node("Hips/Leg1/Knee")
+	var cloth=knee.get_parent().get_node("Trousers").material_override
+	var poses=[]
+	for speed in [0.,1.78,3.38,6.05,1.25]:
+		for i in 100:gait.update(g.avatar,speed,1./60.,speed==1.25)
+		check(gait.clips!=null and is_equal_approx(cloth.get_shader_parameter("knee_angle"),knee.rotation.x),"connected trousers")
+		poses.append(elbow.get_node("Hand").get_blend_shape_value(0))
+	check(poses[0]<poses[1] and poses[1]<poses[2] and poses[2]<poses[3] and poses[4]<poses[3],"hand grip follows gait")
+	gait.update(g.avatar,0.,1./60.,false,true,1.,0)
+	check(elbow.get_node("Hand").get_blend_shape_value(0)==0.,"open palm during traffic duty")
+func verify_chase():
+	for hz in [30,60,120]:
+		var c=preload("res://src/foot_controller.gd").new()
+		var yaw=0.
+		var error=0.
+		for i in hz*2:
+			var dir=c.course(Vector2.RIGHT,yaw)
+			error=maxf(error,dir.distance_to(Vector2.RIGHT))
+			yaw=c.follow(1./hz,yaw,-PI/2,5.,false)
+		check(error<.001 and absf(yaw+PI/2)<.02,"follow without circular path "+str(hz))
+		for i in hz*2:
+			var noisy=Vector2.RIGHT.rotated(.022 if i%2==0 else -.022)
+			var actual=c.course(noisy,yaw)
+			error=maxf(error,actual.distance_to(Vector2.RIGHT))
+			yaw=c.follow(1./hz,yaw,-PI/2,5.,false)
+		check(error<.025,"thumb jitter does not spin course "+str(hz))
+		c.course(Vector2.ZERO,yaw)
+		check(c.course(Vector2.UP,yaw).distance_to(Vector2.RIGHT)<.02,"new stick uses view "+str(hz))
+		for i in hz:yaw=c.follow(1./hz,yaw,.7,5.,true)
+		check(absf(yaw+PI/2)<.02,"manual view holds "+str(hz))
 func run():
 	g=load("res://main.tscn").instantiate()
 	root.add_child(g)
@@ -54,6 +102,8 @@ func run():
 	g.hindi=false
 	g.side=1
 	g.menu()
+	verify_clips()
+	verify_chase()
 	trace(1.78)
 	trace(1.96)
 	trace(3.38)

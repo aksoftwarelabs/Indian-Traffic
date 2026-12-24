@@ -80,3 +80,48 @@ func boom(dt,clearance):
 	if dt<=0. or arm_length<=0.:arm_length=clearance
 	else:arm_length=minf(clearance,lerpf(arm_length,clearance,1.-exp(-dt*7.8)))
 	return arm_length
+
+# The view can orbit without feeding a fresh direction into a held stick.
+# A new touch uses the current view. A look drag has priority over pursuit.
+var orbit=0.
+var hold_time=0.
+var manual_delay=0.
+var previous_stick=Vector2.ZERO
+
+func reset_view():
+	orbit=0.
+	hold_time=0.
+	manual_delay=0.
+	previous_stick=Vector2.ZERO
+
+func course(stick,yaw):
+	if stick.length_squared()<.0001:
+		previous_stick=Vector2.ZERO
+		orbit=0.
+		hold_time=0.
+		return Vector2.ZERO
+	var axis=stick.normalized()
+	if previous_stick!=Vector2.ZERO:
+		# Fold a change of thumb direction back into the new camera frame.
+		var delta=absf(previous_stick.angle_to(axis))
+		# Do not accumulate the absolute value of tiny thumb tremors. That
+		# would slowly rotate a straight run whenever the camera is offset.
+		if delta<.085:return axis.rotated(orbit-yaw)
+		orbit*=maxf(0.,1.-delta*.84)
+		if delta>.35:hold_time=0.
+	previous_stick=axis
+	return axis.rotated(orbit-yaw)
+
+func follow(dt,yaw,heading,speed,manual):
+	if manual:manual_delay=1.15
+	manual_delay=maxf(0.,manual_delay-dt)
+	if previous_stick==Vector2.ZERO or speed<2.35 or manual_delay>0.:
+		hold_time=0.
+		return yaw
+	hold_time+=dt
+	var delta=angle_difference(yaw,heading)
+	if absf(delta)>PI-.04:delta=last_direction*absf(delta)
+	var ramp=smoothstep(.16,.52,hold_time)
+	var step=clampf(delta*(1.-exp(-dt*4.3)),-dt*3.62,dt*3.62)*ramp
+	orbit=wrapf(orbit+step,-PI,PI)
+	return wrapf(yaw+step,-PI,PI)

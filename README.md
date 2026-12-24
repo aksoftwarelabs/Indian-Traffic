@@ -1,7 +1,15 @@
 # Indian Cop • City of Secrets
-AK Software Labs | Field test 0.10 | Godot 4.8 | English and Hindi
+AK Software Labs | Field test 0.11 | Godot 4.8 | English and Hindi
 
-A small offline, third-person investigation set in Suryanagar. Play the first assignment, follow a courier’s missing motorcycle through the market and decide what Malik should authorize. After the review, use Radio to take a lost-property call. The Chapter 2 button starts eleven short investigations with a shared story and three possible endings. This is a compact pre-production campaign. The full-length campaign, city and device targets remain in development. Android 0.10 installs separately. It cannot read the older app's slots.
+A small offline, third-person investigation set in Suryanagar. Play the first assignment, follow a courier’s missing motorcycle through the market and decide what Malik should authorize. After the review, use Radio to take a lost-property call. The Chapter 2 button starts eleven short investigations with a shared story and three possible endings. This is a compact pre-production campaign. The full-length campaign, city and device targets remain in development. Android 0.11 installs separately. It cannot read the older app's slots.
+
+## Officer animation and follow camera • 0.11
+
+On foot in the district, hold a direction at jog or sprint speed. The camera turns behind Rana while he keeps his course. Drag the look side to override tracking. Release the stick and press again to move relative to the new view. **Menu → Follow camera** switches back to free look and remembers the setting.
+
+Rana uses six adapted Quaternius animation loops, a ground-contact solver, procedural jumps and turns, a continuous trouser mesh and hand grip shapes. The clips are on the player. Other pedestrians and indoor investigation avatars retain the earlier rig. The offline game needs no external animation files.
+
+Keep previous Android field builds installed for story and patrol progress. Career backup and restore instructions are below.
 
 ## Movement • 0.10
 
