@@ -2,6 +2,10 @@ extends RefCounted
 # Distance driven gait. During stance the ankle moves backwards by the distance travelled.
 const OfficerPose=preload("res://src/officer_pose.gd")
 var clips
+var released=false
+var anticipation=0.
+var last_step=preload("res://src/last_step.gd").new()
+var takeoff=0.
 var cycle=.25
 var strength=0.0
 var run=0.0
@@ -47,6 +51,7 @@ func stabilize(frame,foot,i,phase,amount,dt):
 # previews and cutscenes retain the ground-speed relative stride.
 func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,turn=0.0,swivel=0.,frame=null):
 	var hips=actor.get_node("Hips")
+	if clips==null and actor.has_meta("officer_motion"):clips=OfficerPose.new()
 	var upper=hips.get_node("Chest")
 	var head=upper.get_node("Head")
 	speed=clampf(speed/maxf(.7,actor.scale.y),0.,6.5)
@@ -69,6 +74,10 @@ func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,
 	braking=lerpf(braking,clampf((previous_speed-speed)/maxf(.001,dt*20.),0.,1.),1-exp(-dt*15.))
 	if previous_speed>.15 and speed<=.15:settle=1.
 	settle=move_toward(settle,0.,dt*3.7)
+	if clips!=null and previous_speed<=.05 and speed>.05 and grounded:
+		takeoff=1.
+		if strength<.05:cycle=floor(cycle)+(.23 if clips.stop_side>0 else .73)
+	takeoff=move_toward(takeoff,0.,dt*3.7)
 	previous_speed=speed
 	impact=move_toward(impact,0.,dt*4.6)
 	if grounded and old_air>=.95:impact=1.
@@ -78,6 +87,13 @@ func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,
 	stride=lerpf(walk_stride,clampf(1.44+speed*.365,2.28,3.64),run)
 	contact=lerpf(.575,.211,run)
 	contact=minf(contact,.718/stride)
+	if clips!=null:
+		var chase=smoothstep(.62,1.,run)
+		var jog=smoothstep(0.,.62,run)
+		var patrol=lerpf(.43,1.59,sqrt(pace))
+		var length=lerpf(lerpf(patrol,2.265,jog),clampf(1.79+.341*speed,2.36,3.86),chase)
+		stride=lerpf(length,stride,bend)
+		contact=lerpf(minf(.59,lerpf(.78,.728,chase)/stride),contact,bend)
 	cycle+=dt*speed/stride*(1.-.92*air)
 	var a=TAU*cycle
 	var movement=strength*(1-air)
@@ -87,36 +103,46 @@ func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,
 	var running_height=.899-.032*cos(2*a-contact*TAU)
 	var breath=sin(phase_time*2.83)*(1.-movement)
 	var height=.003*breath-.018*sin(settle*PI)+lerpf(.962,lerpf(walk_height,running_height,run),movement)-.201*bend-.083*impact-.045*pivot_weight-.045*braking
-	if actor.has_meta("officer_motion"):
-		if clips==null:clips=OfficerPose.new()
+	if clips!=null:
 		clips.sample(cycle,phase_time,strength,run,bend,grounded,dt)
+		height+=(clips.patrol.pelvis()-lerpf(walk_height,running_height,run))*movement*(1.-bend)
 		height+=clips.pose[1]*.32*(1.-air)
+	var launch=sin(PI*takeoff)*(1.-bend)
+	height-=.052*launch
 	var feet=[]
 	for side in [-1,1]:
 		var phase=fposmod(cycle+(.5 if side<0 else 0.),1.)
 		var foot=step_pose(phase,side,movement)
-		if clips!=null:foot=clips.leg_pose(foot,phase,side,contact,movement,air,lead,run)
+		if clips!=null:foot=clips.leg_pose(foot,side,movement,air,lead)
 		if clips!=null and frame!=null:stabilize(frame,foot,feet.size(),phase,movement,dt)
 		feet.append(foot)
+	var contact_sound=false
+	if clips!=null and frame!=null:
+		contact_sound=last_step.update(feet,dt,speed,released,grounded,crouch)
 	# Limit pelvis height using both ankle targets. Keep the knee slightly bent
 	# through contact instead of snapping between a straight leg and deep flex.
 	hips.rotation=Vector3(0,.111*swing-.075*lean,-.039*swaying*(1.-run*.55)+.035*lean)
 	hips.position=Vector3(.028*swaying*(1-.71*run)-.054*lean,height,.049*bend+.038*braking)
 	if clips!=null:
 		hips.position.x=clips.pose[0]-.055*lean
-		hips.position.z+=clips.pose[2]
+		hips.position.z+=clips.pose[2]-.044*launch
+		if last_step.weight>0.:
+			var shift=sin(PI*last_step.time/last_step.duration)*last_step.weight
+			hips.position.x+=(last_step.support*2-1)*.044*shift
+			height-=.025*shift
 		hips.rotation=clips.vec(3)+Vector3(0,-.054*lean,.05*lean)
 	for i in 2:
 		var socket=hips.basis*Vector3(.092*(i*2-1),-.034,0)
 		var d=feet[i][0]-hips.position-socket
-		var ceiling=feet[i][0].y-socket.y+sqrt(maxf(.01,.849*.849-d.x*d.x-d.z*d.z))
-		var cushion=.078 if clips!=null else .025
+		var reach=lerpf(.857,.848,run) if clips!=null else .849
+		var ceiling=feet[i][0].y-socket.y+sqrt(maxf(.01,reach*reach-d.x*d.x-d.z*d.z))
+		var cushion=lerpf(.043,.088,run) if clips!=null else .025
 		var overlap=maxf(.0,cushion-absf(height-ceiling))
 		height=minf(height,ceiling)-overlap*overlap/(4.*cushion)
 	hips.position.y=height
 	upper.rotation=Vector3(-.031*movement-.212*run-.12*air-.33*bend+.008*sin(phase_time*2.83)-.066*acceleration+.051*braking-.068*impact,-.238*swing+.245*lean,-.037*swaying+.165*lean)
 	head.rotation=Vector3(.028*movement+.182*run+.078*air+.23*bend+.05*acceleration,.086*swing+.03*sin(phase_time*1.47)+.236*lean,.022*swaying-.097*lean)
-	if clips!=null:clips.upper_body(hips,upper,head,lean,air,acceleration,braking)
+	if clips!=null:clips.upper_body(hips,upper,head,lean,air,acceleration,braking,launch,anticipation)
 	# The head mesh shares shirt coordinates. Rotate around the neck joint.
 	var neck=Vector3(0,.556,.004)
 	head.position=neck-head.basis*neck
@@ -158,7 +184,7 @@ func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,
 		elbow.rotation.y=0.
 		elbow.rotation.x=lerpf(.23+1.04*run+.14*movement+.14*bend-(.10+.24*run)*pump+.17*air,.12,signal_weight)
 		elbow.rotation.z=-side*(.046+.072*run)*(1.-signal_weight)
-	return grounded and movement>.12 and int(last*2)!=int(cycle*2)
+	return contact_sound or (grounded and last_step.weight==0. and movement>.12 and int(last*2)!=int(cycle*2))
 
 # Stance translates at ground speed. Hermite swing starts and ends at that
 # same velocity, with the trailing heel recovering before the knee extends.
@@ -179,6 +205,21 @@ func step_pose(phase,side,movement):
 		pitch=lerpf(pitch,heel,smoothstep(.235,.96,t))
 		var wave=sin(PI*t)
 		clearance=(.067+.197*run)*wave*wave*(1.46-.97*t)
+	if clips!=null and bend<1.:
+		var profile=clips.patrol
+		var heel_strike=profile.blend(.33,.16,.073)
+		var push_off=profile.blend(.55,.61,.67)
+		var tilt=heel_strike*(1.-smoothstep(0.,contact*.26,phase))-push_off*smoothstep(contact*.62,contact,phase)
+		var step=phase*stride-.5*distance
+		var lift_y=0.
+		if phase>contact:
+			var curve=profile.swing(t,contact)
+			step=curve.x*.5*distance
+			lift_y=curve.y
+			tilt=curve.z
+		pitch=lerpf(tilt,pitch,bend)
+		clearance=lerpf(lift_y,clearance,bend)
+		back=lerpf(step,back,bend)
 	# In a planted turn the inside foot bears weight while the other clears.
 	var lift=maxf(0.,side*sin(TAU*pivot_cycle))*pivot_weight
 	var forward=lead*side>0
@@ -188,5 +229,7 @@ func step_pose(phase,side,movement):
 	var rise=clearance*movement+air*(.26 if forward else .145)+.095*lift
 	var travel=(back+.022+.043*run)*movement+air*(-.194 if forward else .342)
 	travel+=.093*lift-.027*braking
-	var ankle=Vector3(side*(.091-.023*run)+lean*.027*movement,sole+rise,travel)
+	var width=.091-.023*run
+	if clips!=null:width-=movement*(1.-bend)*(.022+.019*run)
+	var ankle=Vector3(side*width+lean*.027*movement,sole+rise,travel)
 	return [ankle,roll]

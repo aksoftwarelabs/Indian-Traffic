@@ -1,4 +1,4 @@
-# Development tracker • 0.12
+# Development tracker • 0.13
 | Area | Verified in this slice | Next acceptance gate |
 | --- | --- | --- |
 | M1 foundation | Godot boot, fixed block, exterior and walk-in station, desk, movement, camera view switch, controller logic | Test multitouch on hardware, roofs and corner collisions. Custom appearance, facial animation and further motion capture work. |
@@ -67,3 +67,8 @@ Implemented in the Android test branch and CPU-tested in Godot: seal rotation an
 - Built and inspected in desktop Godot. Officer vest and boots, projected balcony strips and roof silhouettes, thumb controls, camera clearance and a ground contact pass. Reuse the market walkway as the comparison route.
 - Automated checks cover changing pace on level pavement, mirrored action rectangles, pad return and upward lens clearance. Test on slopes and steps after adding ground probes. Check first-person and chase views in narrow lanes and test Hindi labels at multiple screen densities.
 - Open work includes articulated fingers for interactions, facial performance and hair, smoother transitions in tight pivots, varied shop interiors and parked traffic. Profile fill rate and memory on 4 GB hardware. Long campaign and store gates remain open.
+
+## 0.13 • On-foot animation
+
+- Replaced the playable officer's three upright travel cycles and added a last step after release. Regression tests sample the ankle, knee, wrist and torso in the rendered rig hierarchy at 30, 60 and 120 simulated updates per second.
+- Next check physical touch response and diagonal reversals in tight spaces. Sample stops on slopes and steps before extending terrain. Review hand contact with the vest and shoulder motion in close views. Pedestrian cycles, crouch, facial performance and the campaign remain separate work.

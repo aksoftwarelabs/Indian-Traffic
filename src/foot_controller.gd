@@ -6,6 +6,7 @@ const JOG=3.38
 const SPRINT=6.05
 var reach=0.
 var facing=0.
+var anticipation=0.
 var lean=0.
 var swivel=0.
 var arm_length=0.
@@ -31,6 +32,10 @@ func steer(dt,current,angle,direction,speed,in_air,first):
 	# Stick noise at the antipode must not alternate between turning left and right.
 	if absf(error)>PI-.055:error=absf(error)*last_direction
 	elif absf(error)>.12:last_direction=signf(error)
+	# Read the requested direction before the feet are able to turn. Let
+	# the eyes lead during a braking pivot, then catch up without twisting.
+	var intent=clampf(error/1.8,-1.,1.) if moving and not in_air and not first else 0.
+	anticipation=lerpf(anticipation,intent,1.-exp(-dt*15.))
 	facing=angle
 	lean=0.
 	swivel=0.
@@ -51,7 +56,7 @@ func steer(dt,current,angle,direction,speed,in_air,first):
 	if reversing and v>1.25:
 		lean=signf(error)*.48
 		return current.move_toward(Vector2.ZERO,dt*29.)
-	var angular=lerpf(12.7,4.95,running)
+	var angular=lerpf(9.9,4.95,running)
 	var step=clampf(error,-dt*angular,dt*angular)
 	facing+=step
 	lean=clampf(step/(dt*6.),-1.,1.)*lerpf(.45,1.,running)

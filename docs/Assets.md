@@ -35,3 +35,7 @@ With NumPy and SciPy installed, run `python3 tools/bake_officer.py /path/to/univ
 ## Sector 17 apartments, field test 0.12
 
 `art/sector.jpg` is a new AI-generated four-tile elevation atlas created for this project with OpenAI image generation on 25 December 2026. JPEG conversion, mipmaps and the depth profiles in `src/balconies.gd` are project-specific. The shutters, signs and balcony contents are decorative. Review incidental text and texture reuse before any public release. The vest, boots and touch symbols are procedural project geometry and vector strokes.
+
+## Patrol stride • 0.13
+
+The travel tracks in `src/patrol_stride.gd` and gather step in `src/last_step.gd` are authored in the project. Standing, crouched idle and crouched travel still sample the credited Quaternius tracks. The original six-track archive remains intact for the conversion tests and reference. No additional external animation assets were imported.

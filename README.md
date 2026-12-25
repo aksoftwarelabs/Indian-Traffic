@@ -1,7 +1,13 @@
 # Indian Cop • City of Secrets
-AK Software Labs | Field test 0.12 | Godot 4.8 | English and Hindi
+AK Software Labs | Field test 0.13 | Godot 4.8 | English and Hindi
 
-A small offline, third-person investigation set in Suryanagar. Play the first assignment, follow a courier’s missing motorcycle through the market and decide what Malik should authorize. After the review, use Radio to take a lost-property call. The Chapter 2 button starts eleven short investigations with a shared story and three possible endings. This is a compact pre-production campaign. The full-length campaign, city and device targets remain in development. Android 0.12 installs separately. It cannot read the older app's slots.
+A small offline, third-person investigation set in Suryanagar. Play the first assignment, follow a courier’s missing motorcycle through the market and decide what Malik should authorize. After the review, use Radio to take a lost-property call. The Chapter 2 button starts eleven short investigations with a shared story and three possible endings. This is a compact pre-production campaign. The full-length campaign, city and device targets remain in development. Android 0.13 installs separately. It cannot read the older app's slots.
+
+## On-foot movement • 0.13
+
+Walk at about half of the stick travel. Move to the rim to jog and push beyond it to sprint. Release on a straight stretch to see the last foot gather under the body. Reverse at speed to see the officer look into the pivot while braking.
+
+This field build uses new authored walk, jog and sprint curves for the player. The previous idle and crouching clips remain. NPCs have separate locomotion. The market route and top speeds are unchanged. Keep previous Android builds installed for story and night saves. Only careers support manual transfer through Backup.
 
 ## Market patrol • 0.12
 

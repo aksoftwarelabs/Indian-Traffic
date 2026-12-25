@@ -129,6 +129,7 @@ func run():
 	g.menu()
 	verify_clips()
 	verify_chase()
+	verify_patrol_motion()
 	trace(1.78)
 	trace(1.96)
 	trace(3.38)
@@ -273,3 +274,56 @@ func run():
 	await process_frame
 	print("MOTION ",checks," FAILED ",failed)
 	quit(int(failed>0))
+
+func verify_patrol_motion():
+	# Inspect the final joint transforms, not just the animation tables.
+	var actor=g.avatar
+	var hips=actor.get_node("Hips")
+	var leg=hips.get_node("Leg1/Knee")
+	var boot=leg.get_node("Boot")
+	var wrist=hips.get_node("Chest/Arm1/Elbow")
+	var bounds=[]
+	for hz in [30,60,120]:
+		var samples=[]
+		for velocity in [1.78,3.38,6.05]:
+			var gait=preload("res://src/locomotion.gd").new()
+			var heel=0.
+			var hand=0.
+			var knee=180.
+			var floor_y=1.
+			var lean=0.
+			for tick in hz*3:
+				gait.update(actor,velocity,1./hz)
+				if tick<hz:continue
+				var local=actor.global_transform.affine_inverse()*boot.global_transform
+				var sole=minf((local*Vector3(0,-.087,-.203)).y,(local*Vector3(0,-.087,.083)).y)
+				floor_y=minf(floor_y,sole)
+				heel=maxf(heel,local.origin.y)
+				hand=maxf(hand,actor.to_local(wrist.to_global(Vector3(0,-.256,0))).y)
+				knee=minf(knee,-rad_to_deg(leg.rotation.x))
+				lean=maxf(lean,-rad_to_deg((hips.basis*hips.get_node("Chest").basis).get_euler().x))
+			check(floor_y>-.003 and floor_y<.009,"support sole at %d Hz and %.2f m/s"%[hz,velocity])
+			samples.append(Vector4(heel,hand,knee,lean))
+		print("Patrol ",hz," Hz • ankle, wrist, knee bend, forward lean ",samples)
+		check(samples[0].z>5. and samples[0].z<18.,"walking extension without knee lock")
+		check(samples[1].x-samples[0].x>.09 and samples[2].x-samples[1].x>.17,"distinct heel recovery")
+		check(samples[1].y-samples[0].y>.15 and samples[2].y-samples[1].y>.12,"distinct arm drive")
+		check(samples[0].w<5. and samples[1].w<12. and samples[2].w>20.,"sprint torso pitch")
+		bounds.append(samples)
+	for i in 3:
+		check(absf(bounds[0][i].x-bounds[2][i].x)<.012,"stable arc across update rates")
+	var tracker=preload("res://src/foot_controller.gd").new()
+	var heading=Vector2.UP*6.
+	for i in 6:
+		heading=tracker.steer(1./60.,heading,0.,Vector2.DOWN,6.,false,false)
+	check(absf(tracker.anticipation)>.6 and tracker.facing==0.,"look into turn before committing feet")
+	var brake=preload("res://src/last_step.gd").new()
+	var sounds=0
+	for i in 35:
+		var stance=[[Vector3(-.09,.09,-.22),0.],[Vector3(.09,.14,.24),-.18]]
+		if brake.update(stance,1./60.,maxf(0.,2.4-i*.3083),true,true,false):sounds+=1
+		if i==11:check(stance[1][0].y>.15 and stance[0][0].y<.1,"free foot steps in under braking")
+		if i==34:check(absf(stance[0][0].z-stance[1][0].z)>.16 and stance[1][0].y<.1,"rest in staggered stance")
+	check(sounds==1,"one landing during final step")
+	for i in 9:brake.update([[Vector3.ZERO,0.],[Vector3.ZERO,0.]],1./60.,3.5,false,true,false)
+	check(brake.weight==0. and brake.start.is_empty(),"restart cancels the final step")

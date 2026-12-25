@@ -377,7 +377,7 @@ func menu():
 	btn("Night patrol|रात की गश्त",277,610,187,58,night.title.bind(self),true,19)
 	btn("Career Mode|करियर मोड",906,524,310,71,career.enter.bind(self),true,23)
 	btn("Chapter select|अध्याय चुनें",906,608,310,62,file.season.chapters.bind(self),false,20)
-	label("OFFLINE     /     FIELD TEST    0.12",61,673,395,32,16,FAINT,true)
+	label("OFFLINE     /     FIELD TEST    0.13",61,673,395,32,16,FAINT,true)
 func quick_screen():
 	special=true
 	sheet("Investigation only|सिर्फ़ जाँच","17-A    /    "+t("INDEPENDENT SAVE|अलग सेव")+"   "+str(slot),menu)
@@ -1116,6 +1116,8 @@ func _physics_process(dt):
 		avatar.rotation.y=rotate_toward(avatar.rotation.y,follow,dt*7.)
 	if chase and not first and player.is_on_floor():
 		yaw=foot.follow(dt,yaw,avatar.rotation.y,actual.length(),look_id!=-1)
+	gait.released=vec.is_zero_approx()
+	gait.anticipation=foot.anticipation
 	animate(actual.length(),dt)
 	var running=actual.length()>4.4
 	var state=t("SPRINT|दौड़") if running else t("JOG|हल्की दौड़") if actual.length()>2.12 else t("WALK|चाल") if actual.length()>.1 else t("MOVE|चलें")

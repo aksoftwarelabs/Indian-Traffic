@@ -74,3 +74,11 @@ Godot 4.8 stable, desktop Compatibility renderer, Mesa llvmpipe. Testing used is
 - For the side comparison start at (9.85, 0, -7.13), facing east. At 24 fps, set forward stick deflections of 56, 88 and 132 canvas units at frames 4, 31 and 62, jump at 80, turn back at 105 and release at 151. The profile camera is a QA view. In normal play use the chase camera and the view toggle.
 - At the traffic junction, keyboard movement shortcuts must do nothing while the hand-signal controls own the screen. The playthrough test exercises the shortcuts after the on-foot buttons have been freed.
 - Device verification remains outstanding. Inspect narrow-lane camera edges, touch on wide displays, steady-state FPS, heat, saves, accessibility and shop text on actual Android phones.
+
+## Movement comparison • 0.13
+
+The 0.12 profile route above is the reference. Walk, jog and sprint use identical stick distances in the comparison. Turns now have a different rotation rate. Expect paths to diverge slightly after reversal.
+
+At 60 Hz, local ankle peak in a 6.05 m/s sprint changed from 0.443 m to 0.619 m and the wrist sample rose from approximately 1.14 m to 1.31 m. Minimum knee flexion over the walking cycle changed from about 28.5° to 13.5°. The peak frame change in walking knee angle increased from 9.31° to 11.46°, within the existing 13° test limit. The sprint peak fell from 16.94° to 15.06°. These are internal rig measurements on level ground, not motion capture or a user evaluation.
+
+The motion test measures the final node transforms at three simulation frequencies, including toe and heel contact. It also checks pivot anticipation, interrupted braking, final-step clearance and exactly one final-step sound event. Playback on a physical Android device has not been measured.
