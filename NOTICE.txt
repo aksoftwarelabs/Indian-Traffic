@@ -11,3 +11,4 @@ https://creativecommons.org/publicdomain/zero/1.0/
 Officer motion curves adapted from Universal Animation Library by Quaternius, CC0 1.0 Universal.
 https://quaternius.com/packs/universalanimationlibrary.html
 https://creativecommons.org/publicdomain/zero/1.0/
+Sector 17 apartment elevation atlas generated for this project using OpenAI image generation, December 2026.

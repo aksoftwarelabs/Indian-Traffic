@@ -4,6 +4,7 @@ const INK="233748"
 const TRIM="f3dfbc"
 const BRICK="a55339"
 const PANE="385465"
+var elevations=preload("res://src/balconies.gd").new()
 var actors={}
 var actor_bodies={}
 var lights=[]
@@ -82,33 +83,20 @@ func build(book):
 			for i in range(-24,24,3):
 				link(Vector3(side*6.6,h+.34*cos(i*.3),i),Vector3(side*6.6,h+.34*cos((i+3)*.3),i+3),.022,"29272b")
 	for side in [-1,1]:
-		for panel in [-1,1]:
-			var tint="596874" if panel==1 else "ad9478"
-			var mid=panel*3.99
-			var h=7.6 if panel==1 else 9.1
-			block(Vector3(mid,h*.5,side*74),Vector3(8.,h,5.),tint)
-			block(Vector3(side*74,h*.5,mid),Vector3(5.,h,8.),tint)
-			for j in 3:
-				for dx in [-2.32,0,2.32]:
-					block(Vector3(mid+dx,1.8+2.44*j,side*71.41),Vector3(1.61,1.28,.24),INK)
-					block(Vector3(side*71.41,1.8+2.44*j,mid+dx),Vector3(.24,1.28,1.61),INK)
-		for i in [-9,0,9]:
+		for i in range(-5,6):
+			var h=10.25+posmod(i*7+side,6)*.85
+			var tile=posmod(i*3+side,4)
+			for axis in [Vector3.BACK,Vector3.RIGHT]:
+				var along=Vector3.UP.cross(axis)
+				var center=along*i*10.5+axis*side*(61.3+posmod(i,3)*.47)
+				block(center+Vector3.UP*h*.5,Vector3(10.5,h,6) if axis.z else Vector3(6,h,10.5),"a69789")
+				elevations.face(center-axis*side*3,-side*axis,10.5,h,tile)
+				if i%2:
+					piece(world,"c",center+Vector3.UP*(h+.82),Vector3(1.54,1.64,1.54),"3e4141")
+					link(center,center+Vector3.UP*(h+2.5)+along*1.36,.054,INK)
+		for i in [-10,3,11]:
 			tree(i,side*56.39)
 			tree(side*56.39,i)
-		for i in range(-7,8):
-			if i==0:continue
-			var h=9+posmod(i*17,13)
-			block(Vector3(i*8,h/2,side*60),Vector3(7.9,h,6),"a09b93")
-			block(Vector3(side*60,h/2,i*8),Vector3(6,h,7.9),"a69789")
-			for dx in [-2.38,-.8,.8,2.38]:
-				block(Vector3(i*8+dx,h*.5,side*56.89),Vector3(.22,h,.31),"a09b93")
-				block(Vector3(side*56.89,h*.5,i*8+dx),Vector3(.31,h,.22),"a69789")
-			for y in [h-.25,3.74]:
-				block(Vector3(i*8,y,side*56.76),Vector3(8.,.33,.74),"a69789")
-				block(Vector3(side*56.76,y,i*8),Vector3(.74,.33,8.),"a09b93")
-			for j in int(h/3):
-				block(Vector3(i*8,2+j*3,side*56.96),Vector3(6.6,1.2,.18),"596874")
-				block(Vector3(side*56.96,2+j*3,i*8),Vector3(.18,1.2,6.6),"596874")
 	station()
 	for i in 4:
 		var x=11.6+i*5
@@ -182,13 +170,14 @@ func build(book):
 			l.light_energy=2
 			world.add_child(l)
 			lights.append(l)
+	elevations.bake(world)
 	bake()
 	weather(0)
 func weather(index):
 	var night=index==2
 	var dusk=index==1
 	lamp.light_color=Color("9cbbea" if night else "ffac72" if dusk else "ffe6c6")
-	lamp.rotation_degrees=Vector3(-48 if night else -19 if dusk else -38,-39,0)
+	lamp.rotation_degrees=Vector3(-48 if night else -19 if dusk else -31,-48,0)
 	lamp.light_energy=.27 if night else .72 if dusk else .79
 	sky.ambient_light_energy=.23 if night else .39 if dusk else .42
 	sky.ambient_light_color=Color("95b1d5" if night else "c5d6e6")
@@ -196,8 +185,8 @@ func weather(index):
 	air.set_shader_parameter("zenith",Color("060f24" if night else "33486b" if dusk else "1c64af"))
 	air.set_shader_parameter("horizon",Color("263352" if night else "ffab6f" if dusk else "b8d4e4"))
 	air.set_shader_parameter("cloud",Color("49516a" if night else "ffcf93" if dusk else "fff9f4"))
-	sky.fog_light_color=Color("223149" if night else "f8b184" if dusk else "bad3db")
-	sky.fog_density=.006 if night else .004 if dusk else .0026
+	sky.fog_light_color=Color("223149" if night else "f8b184" if dusk else "c1c7c9")
+	sky.fog_density=.006 if night else .004 if dusk else .00175
 	for shop in shop_lights:shop.emission_energy_multiplier=.78 if night else .58 if dusk else .41
 	for l in lights:l.visible=index!=0
 	for tint in ["dad1aa","fff9d1","385465"]:
@@ -242,17 +231,21 @@ func facade(x,z,w,floors,dir,col):
 	block(Vector3(x,h/2,z),Vector3(w,h,8),col,true)
 	block(Vector3(x,h,z),Vector3(w+.16,.28,8.36),TRIM)
 	piece(world,"c",Vector3(x+.96,h+.89,z),Vector3(1.89,1.68,1.89),"3e4141")
-	for j in range(1,floors):
-		var base=j*3.36
-		block(Vector3(x,base,front),Vector3(w,.18,1.41),TRIM)
-		for k in int(w/2.3):
-			var xx=x-w*.5+1.32+k*2.32
-			block(Vector3(xx,base+1.46,front),Vector3(1.48,1.91,.12),PANE)
-			block(Vector3(xx,base+1.46,front),Vector3(.063,1.94,.16),TRIM)
-			block(Vector3(xx,base+2.51,front),Vector3(1.89,.15,.86),"e3b681")
-			for rail in 3:
-				block(Vector3(xx,base+.29+rail*.324,front+dir*.62),Vector3(2.32,.044,.05),INK)
-			block(Vector3(xx,base+.55,front+dir*.63),Vector3(.041,1,.044),INK)
+	var tile=posmod(int(x*.64+z),4)
+	var normal=Vector3.BACK*dir
+	# Keep the case-specific storefronts, clinic and yard clear at street level.
+	var custom=abs(z)<=16 and (w==5 or w>=16)
+	if custom:
+		var n=2 if w>11 else 1
+		for i in n:
+			var part=w/n
+			elevations.face(Vector3(x+(i-(n-1)*.5)*part,3.65,front),normal,part,h-3.65,(tile+i)%4,true)
+	else:
+		elevations.face(Vector3(x,0,front),normal,w,h,tile)
+	elevations.face(Vector3(x,0,z-dir*4),-normal,w,h,(tile+1)%4)
+	for side in [-1,1]:
+		if w==5 and abs(x+side*5-19.1)<9.:continue
+		elevations.face(Vector3(x+side*w*.5,0,z),Vector3.RIGHT*side,8,h,posmod(tile+side,4))
 func station():
 	block(Vector3(-16,1.96,-21),Vector3(14,3.92,.33),"cbb491",true)
 	for s in [-1,1]:

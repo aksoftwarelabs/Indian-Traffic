@@ -1,4 +1,4 @@
-# Development tracker • 0.11
+# Development tracker • 0.12
 | Area | Verified in this slice | Next acceptance gate |
 | --- | --- | --- |
 | M1 foundation | Godot boot, fixed block, exterior and walk-in station, desk, movement, camera view switch, controller logic | Test multitouch on hardware, roofs and corner collisions. Custom appearance, facial animation and further motion capture work. |
@@ -61,3 +61,9 @@ Implemented in the Android test branch and CPU-tested in Godot: seal rotation an
 - Six retargeted player loops, speed-blended grip, knee deformation and a different pose for takeoff and landing. Third-person view gradually follows a sustained run. Manual look and a stored free-camera preference remain available.
 - Regression scope includes wraparound, hand shape, knee uniform, boot contact, direction stability at three tick rates and saving the camera option.
 - Pending device playtests for thumb reach, comfort through U-turns, frame pacing and shader compatibility. Check clipping at the belt and extreme knee bends. Indoor scenes and NPCs do not yet use the retargeted motion library.
+
+## 0.12 • Sector 17 on foot
+
+- Built and inspected in desktop Godot. Officer vest and boots, projected balcony strips and roof silhouettes, thumb controls, camera clearance and a ground contact pass. Reuse the market walkway as the comparison route.
+- Automated checks cover changing pace on level pavement, mirrored action rectangles, pad return and upward lens clearance. Test on slopes and steps after adding ground probes. Check first-person and chase views in narrow lanes and test Hindi labels at multiple screen densities.
+- Open work includes articulated fingers for interactions, facial performance and hair, smoother transitions in tight pivots, varied shop interiors and parked traffic. Profile fill rate and memory on 4 GB hardware. Long campaign and store gates remain open.

@@ -45,6 +45,8 @@ var held_buttons={}
 var pad_label
 var jump_button
 var view_button
+const Thumb=preload("res://src/thumb.gd")
+var pad_home=Vector2.ZERO
 var sprint_button
 var crouch_button
 var prefs_path="user://controls.cfg"
@@ -375,7 +377,7 @@ func menu():
 	btn("Night patrol|रात की गश्त",277,610,187,58,night.title.bind(self),true,19)
 	btn("Career Mode|करियर मोड",906,524,310,71,career.enter.bind(self),true,23)
 	btn("Chapter select|अध्याय चुनें",906,608,310,62,file.season.chapters.bind(self),false,20)
-	label("OFFLINE     /     FIELD TEST    0.11",61,673,395,32,16,FAINT,true)
+	label("OFFLINE     /     FIELD TEST    0.12",61,673,395,32,16,FAINT,true)
 func quick_screen():
 	special=true
 	sheet("Investigation only|सिर्फ़ जाँच","17-A    /    "+t("INDEPENDENT SAVE|अलग सेव")+"   "+str(slot),menu)
@@ -420,6 +422,16 @@ func start(level):
 	btn("Begin shift|ड्यूटी शुरू करें",969,595,232,68,hud,true)
 	clock=0
 	sound.play("radio")
+func touch_icon(button,key,lit=false):
+	var icon=Thumb.new()
+	icon.name="Glyph"
+	icon.mount(button,key,lit)
+
+func move_pad(center):
+	ring.position=center-Vector2(89,89)
+	knob.position=center-Vector2(35,35)
+	pad_label.position=Vector2(center.x-122,minf(center.y+89,677.))
+
 func hud():
 	if drive.riding:
 		drive.hud(self)
@@ -430,14 +442,14 @@ func hud():
 	district.set_present("driver",file.s.phase<5)
 	var missing=file.s.season.get("i",-1) in [5,6]
 	district.set_present("chief",not missing)
-	panel(25,24,559,97,"0a1923e8")
+	panel(25,24,559,97,"091722cd",13)
 	panel(25,24,5,97,GOLD)
-	label((career.title(self) if career.enabled else t("SECTOR 17    /    |सेक्टर 17    /    ")+t(file.season.rank(file.s))+t("  RANA|  राणा"))+"     •     "+last_error,48,30,530,30,18,GOLD,true)
+	label((career.title(self) if career.enabled else t("SECTOR 17    /    |सेक्टर 17    /    ")+t(file.season.rank(file.s))+t("  RANA|  राणा"))+("     •     "+last_error if last_error!="" else ""),48,30,530,30,18,GOLD,true)
 	stage_label=label("",47,59,523,56,20)
 	minimap=MapView.new()
 	minimap.game=self
-	put(minimap,1084,22,166,166)
-	btn("Map|नक्शा",1084,192,166,49,citymap)
+	put(minimap,1102,22,150,150)
+	btn("Map|नक्शा",1102,172,150,48,citymap)
 	if career.enabled:btn("Career|करियर",610,24,158,56,career.roster.bind(self))
 	elif practice:btn("Chapters|अध्याय",610,24,158,56,file.season.chapters.bind(self))
 	elif night.enabled and file.s.night.choice==-1:btn("Hint|मदद",610,24,158,56,night.hint.bind(self))
@@ -453,6 +465,10 @@ func hud():
 	elif file.s.phase==3:btn("Hint|मदद",610,24,158,56,hint)
 	btn("Case file|केस फ़ाइल",786,24,145,56,notebook)
 	btn("Menu|मेन्यू",942,24,121,56,pause_game)
+	# Keep all top-bar destinations discoverable without filling the sky.
+	for control in ui.get_children():
+		if control is Button and control.position.y<=172 and control.get_theme_color("font_color")==Color(WHITE):
+			control.add_theme_stylebox_override("normal",skin("091722c9",22,"ffffff48"))
 	if duty:
 		panel(214,487,852,178,"0a1823ed")
 		signal_label=label("",232,498,816,67,21,WHITE,false,true)
@@ -460,17 +476,25 @@ func hud():
 		btn("Stop all|सब रोकें",520,575,224,67,order.bind(-1))
 		btn("North / South|उत्तर / दक्षिण",758,575,281,67,order.bind(1),true)
 		return
-	ring=panel(61,463,178,178,"0a18259d",89)
-	if side<0:ring.position.x=1041
-	knob=panel(ring.position.x+54,517,70,70,"f9efce91",35)
-	pad_label=label("MOVE|चलें",ring.position.x-33,641,244,40,17,WHITE,true,true)
-	label("↑   JOG   /   SPRINT|↑   चाल   /   दौड़",ring.position.x,411,178,37,18,GOLD,true,true)
-	view_button=btn("View|दृश्य",1119,613,119,61,view)
-	crouch_button=btn("Rise|उठें" if crouch else "Crouch|झुकें",976,613,132,61,toggle_crouch)
-	sprint_button=btn("Auto|ऑटो" if sprint else "Sprint|दौड़ें",834,613,130,61,toggle_sprint)
-	jump_button=btn("Jump|कूदें",1119,534,119,61,jump)
-	action=btn("",853,448,384,72,interact,true)
-	entry=btn("Enter SUV|गाड़ी में बैठें",948,366,289,67,drive.board.bind(self),true)
+	ring=panel(61,463,178,178,"0a18256b",89)
+	ring.add_theme_stylebox_override("panel",skin("0a182563",89,"ffffff98"))
+	pad_home=Vector2(150 if side>0 else 1130,552)
+	knob=panel(0,0,70,70,"f9efcebb",35)
+	knob.add_theme_stylebox_override("panel",skin("fff5d79b",35,"ffffffdd"))
+	pad_label=label("MOVE|चलें",0,0,244,40,18,WHITE,true,true)
+	pad_label.add_theme_constant_override("outline_size",5)
+	pad_label.add_theme_color_override("font_outline_color",Color("081625c9"))
+	move_pad(pad_home)
+	view_button=btn("View|दृश्य",1154,583,96,96,view)
+	crouch_button=btn("Rise|उठें" if crouch else "Crouch|झुकें",1049,601,96,96,toggle_crouch)
+	sprint_button=btn("Auto|ऑटो" if sprint else "Sprint|दौड़ें",918,562,118,118,toggle_sprint)
+	jump_button=btn("Jump|कूदें",1097,472,100,100,jump)
+	touch_icon(view_button,"view",first)
+	touch_icon(crouch_button,"low",crouch)
+	touch_icon(sprint_button,"run",sprint)
+	touch_icon(jump_button,"jump")
+	action=btn("",853,394,384,70,interact,true)
+	entry=btn("Enter SUV|गाड़ी में बैठें",948,317,289,67,drive.board.bind(self),true)
 	if side<0:
 		for n in ui.get_children():
 			if n is Button and n.position.y>350:n.position.x=1280-n.position.x-n.size.x
@@ -539,21 +563,26 @@ func drive_goal(distance=true):
 func view():
 	foot.reset_view()
 	first=not first
+	if is_instance_valid(view_button):view_button.get_node("Glyph").light(first)
 func update_motion_labels():
+	sprint_button.get_node("Glyph").light(sprint)
+	crouch_button.get_node("Glyph").light(crouch)
 	sprint_button.text=t("Auto|ऑटो" if sprint else "Sprint|दौड़ें")
 	crouch_button.text=t("Rise|उठें" if crouch else "Crouch|झुकें")
 func toggle_sprint():
+	if duty:return
 	sprint=not sprint
 	boost=false
 	crouch=false
 	update_motion_labels()
 func toggle_crouch():
+	if duty:return
 	crouch=not crouch
 	boost=false
 	sprint=false
 	update_motion_labels()
 func jump():
-	if player.is_on_floor() and not crouch:player.velocity.y=4.4
+	if not duty and player.is_on_floor() and not crouch:player.velocity.y=4.4
 func citymap():
 	sheet("Sector 17|सेक्टर 17","SURYANAGAR    /    N ↑",hud)
 	var m=MapView.new()
@@ -903,6 +932,7 @@ func pad_input(pos):
 func touch(id,pos,down):
 	if not down:
 		if id==stick_id:
+			if page=="play" and not duty:move_pad(pad_home)
 			foot.course(Vector2.ZERO,yaw)
 			stick_id=-1
 			foot.reach=0.
@@ -920,6 +950,8 @@ func touch(id,pos,down):
 			if pos.distance_to(center)<=89.:
 				origin=center
 				pad_input(pos)
+			else:
+				move_pad(pos.clamp(Vector2(90,276),Vector2(1190,628)))
 	elif look_id==-1:
 		look_id=id
 func drag(id,pos,delta):
@@ -1098,23 +1130,32 @@ func _physics_process(dt):
 func animate(speed,dt):
 	# The contact patch belongs on the pavement. Directional shadows still cast in flight.
 	avatar.get_node("ContactShadow").visible=player.is_on_floor()
-	if gait.update(avatar,speed,dt,crouch,player.is_on_floor(),minf(1,gesture*4),traffic.request,turn,foot.swivel):
+	if gait.update(avatar,speed,dt,crouch,player.is_on_floor(),minf(1,gesture*4),traffic.request,turn,foot.swivel,avatar.global_transform):
 		sound.play("step")
 func camera_follow(dt=0.):
 	var h=foot.camera_height(dt,crouch,player.velocity.y,player.is_on_floor())
-	var pivot=player.position+Vector3.UP*h
+	var pivot=player.position+Vector3.UP*(h if first else h-.13)
 	cam.rotation=Vector3(pitch,yaw,0)
 	var pace=smoothstep(1.4,6.05,Vector2(player.velocity.x,player.velocity.z).length())
-	var end=pivot+cam.basis.z*(3.49+.28*pace)+cam.basis.x*(.36-.18*pace)
+	var shoulder=foot.shoulder(dt,pace,turn)
+	var end=pivot+cam.basis.z*(3.05+.56*pace)+cam.basis.x*shoulder
+	# Looking up should never send the lens beneath the road.
+	end.y=maxf(end.y,player.position.y+.24)
 	# A ray can skim over the physical body and run through the roof and light bar.
 	if not drive.riding:
 		var unit=drive.car.root
 		var roof=AABB(Vector3(-1.105,-.1,-2.35),Vector3(2.21,2.54,4.70))
 		var point=roof.intersects_segment(unit.to_local(pivot),unit.to_local(end))
 		if point!=null:end=pivot.move_toward(end,maxf(0,pivot.distance_to(unit.to_global(point))-.13))
+	var space=get_world_3d().direct_space_state
 	var query=PhysicsRayQueryParameters3D.create(pivot,end,1|8,[player.get_rid()])
-	var hit=get_world_3d().direct_space_state.intersect_ray(query)
-	if hit:end=pivot.move_toward(end,maxf(0,pivot.distance_to(hit.position)-.22))
+	var limit=pivot.distance_to(end)
+	for offset in [Vector3.ZERO,cam.basis.x*.14,cam.basis.x*-.14]:
+		query.from=pivot+offset
+		query.to=end+offset
+		var hit=space.intersect_ray(query)
+		if hit:limit=minf(limit,maxf(.0,query.from.distance_to(hit.position)-.22))
+	end=pivot.move_toward(end,limit)
 	end=pivot.move_toward(end,foot.boom(dt,pivot.distance_to(end)))
 	avatar.visible=not first and pivot.distance_to(end)>.81
 	cam.position=end if avatar.visible else pivot

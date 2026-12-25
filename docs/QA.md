@@ -64,3 +64,13 @@ South depot review renders a rotating inspection bay with three or four vehicles
 The career suite includes all six postings and a generated sample of 12,000 jobs. It verifies a unique full match with two matches per attribute in every sampled welfare case. It exercises the movement pad, background reset, wrong-person penalty, interview isolation, checkpoint reload, a blocked disclosure and a single final reward. Transfer tests cover malformed, incomplete and wrong-slot input, protected destinations and restoring a second profile. A separate isolated X11 run used simulated touchscreen presses to copy a Crime Branch checkpoint, preview the clipboard in a fresh Hindi slot and resume at clue one. This does not test Android clipboard behaviour.
 
 For the staged video use a new disposable XDG_DATA_HOME and an empty CAPTURE_DIR, then run Godot with --resolution 896x504 --fixed-fps 20 --audio-driver Dummy --script tests/welfare_reel.gd. Some journeys are cut by setting positions. Walking, sprinting, the hall and the interview use the in-game systems. Do not infer real-time performance from a fixed-step render.
+
+## 0.12 market patrol • 25 December 2026
+
+Godot 4.8 stable, desktop Compatibility renderer, Mesa llvmpipe. Testing used isolated user data. Simulated screen events and fixed-step rendering measure game logic and poses. They do not establish Android input latency or frame rate.
+
+- Run `godot --headless --fixed-fps 60 --script tests/movement.gd` after import. At 6.05 m/s the largest sampled knee rotation between 60 Hz updates went from 17.96° to 16.94°. The 3.38 m/s run changed from 15.19° to 12.94°. These are continuity measurements, not a realism score.
+- A separate accelerating run measures the ankle node in world space during consecutive planted samples. 43 samples were within 1 mm of their previous horizontal position. The measurement excludes heel lift, unplanted turns, jumps and uneven ground.
+- For the side comparison start at (9.85, 0, -7.13), facing east. At 24 fps, set forward stick deflections of 56, 88 and 132 canvas units at frames 4, 31 and 62, jump at 80, turn back at 105 and release at 151. The profile camera is a QA view. In normal play use the chase camera and the view toggle.
+- At the traffic junction, keyboard movement shortcuts must do nothing while the hand-signal controls own the screen. The playthrough test exercises the shortcuts after the on-foot buttons have been freed.
+- Device verification remains outstanding. Inspect narrow-lane camera edges, touch on wide displays, steady-state FPS, heat, saves, accessibility and shop text on actual Android phones.

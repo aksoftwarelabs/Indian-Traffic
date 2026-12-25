@@ -93,6 +93,11 @@ func run():
 	await place(0,0,"cross")
 	await ticks(2)
 	check(g.district.signal_phase==-2 and g.district.heads.size()==4,"signals failed during duty")
+	var before=[g.crouch,g.sprint,g.player.velocity.y]
+	g.toggle_crouch()
+	g.toggle_sprint()
+	g.jump()
+	check(g.duty and [g.crouch,g.sprint,g.player.velocity.y]==before,"inactive movement keys during signal duty")
 	press("East")
 	await ticks(367)
 	press("North")

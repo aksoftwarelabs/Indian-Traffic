@@ -31,3 +31,7 @@ The input is a [resampled GLB](https://github.com/Seyamalam/blood-league-kickoff
 The offline conversion uses A_TPose as the reference and extracts Idle_Loop, Walk_Loop, Jog_Fwd_Loop, Sprint_Loop, Crouch_Fwd_Loop and Crouch_Idle_Loop. It changes coordinate axes, rescales spine and limb motion, aligns the right foot contact, filters and quantizes 32 samples per loop. Only the derived tracks ship. The source mannequin and unrelated animations are excluded.
 
 With NumPy and SciPy installed, run `python3 tools/bake_officer.py /path/to/universal-animation-library.glb /tmp/officer_motion.json` and compare the output with data/officer_motion.json. The converter requires the matching file because it uses that rig's joint indices.
+
+## Sector 17 apartments, field test 0.12
+
+`art/sector.jpg` is a new AI-generated four-tile elevation atlas created for this project with OpenAI image generation on 25 December 2026. JPEG conversion, mipmaps and the depth profiles in `src/balconies.gd` are project-specific. The shutters, signs and balcony contents are decorative. Review incidental text and texture reuse before any public release. The vest, boots and touch symbols are procedural project geometry and vector strokes.

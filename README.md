@@ -1,7 +1,13 @@
 # Indian Cop • City of Secrets
-AK Software Labs | Field test 0.11 | Godot 4.8 | English and Hindi
+AK Software Labs | Field test 0.12 | Godot 4.8 | English and Hindi
 
-A small offline, third-person investigation set in Suryanagar. Play the first assignment, follow a courier’s missing motorcycle through the market and decide what Malik should authorize. After the review, use Radio to take a lost-property call. The Chapter 2 button starts eleven short investigations with a shared story and three possible endings. This is a compact pre-production campaign. The full-length campaign, city and device targets remain in development. Android 0.11 installs separately. It cannot read the older app's slots.
+A small offline, third-person investigation set in Suryanagar. Play the first assignment, follow a courier’s missing motorcycle through the market and decide what Malik should authorize. After the review, use Radio to take a lost-property call. The Chapter 2 button starts eleven short investigations with a shared story and three possible endings. This is a compact pre-production campaign. The full-length campaign, city and device targets remain in development. Android 0.12 installs separately. It cannot read the older app's slots.
+
+## Market patrol • 0.12
+
+Walk east past the cycle shop and tea stall. Start a drag on the movement half of the screen outside the fixed circle to place the stick under your thumb. Use the rim to jog, push beyond it to sprint or tap the runner to toggle sprint. The camera icon switches view. The active control lights up in gold. Use Settings to swap hands. The chase view moves closer at walking pace and widens during a run.
+
+This version adds a fitted patrol vest and taller boots, locks the support foot during changes of pace, updates arm recovery and adds recessed apartment windows and projected balcony edges. Keep earlier Android builds for existing story and night saves. Use Career Mode → Backup to transfer a career to an empty slot.
 
 ## Officer animation and follow camera • 0.11
 

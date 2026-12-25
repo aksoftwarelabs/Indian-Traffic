@@ -125,3 +125,10 @@ func follow(dt,yaw,heading,speed,manual):
 	var step=clampf(delta*(1.-exp(-dt*4.3)),-dt*3.62,dt*3.62)*ramp
 	orbit=wrapf(orbit+step,-PI,PI)
 	return wrapf(yaw+step,-PI,PI)
+
+var offset=.44
+func shoulder(dt,pace,turn):
+	# A controlled sideways drift anticipates bends without rolling the horizon.
+	var target=.44-.26*pace-clampf(turn,-1.,1.)*.23*pace
+	offset=target if dt<=0. else lerpf(offset,target,1.-exp(-dt*6.4))
+	return offset

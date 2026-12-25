@@ -95,6 +95,31 @@ func verify_chase():
 		check(c.course(Vector2.UP,yaw).distance_to(Vector2.RIGHT)<.02,"new stick uses view "+str(hz))
 		for i in hz:yaw=c.follow(1./hz,yaw,.7,5.,true)
 		check(absf(yaw+PI/2)<.02,"manual view holds "+str(hz))
+func contact_drift():
+	# Measure the actual boot, including the IK and every parent transform,
+	# while the simulated thumb accelerates through the three gait bands.
+	var previous=[null,null]
+	var peak=0.
+	var n=0
+	var center=g.pad_home
+	tap(0,center,true)
+	for tick in 110:
+		drag(0,center+Vector2.UP*minf(135.,51.+tick),Vector2.ZERO)
+		await physics_frame
+		for i in 2:
+			var boot=g.avatar.get_node("Hips/Leg"+str(2*i-1)+"/Knee/Boot")
+			if g.gait.planted[i]:
+				if previous[i]!=null:
+					var change=boot.global_position-previous[i]
+					peak=maxf(peak,Vector2(change.x,change.z).length())
+					n+=1
+				previous[i]=boot.global_position
+			else:previous[i]=null
+	tap(0,center,false)
+	print("Support samples ",n," peak horizontal drift (m) ",peak)
+	check(n>32 and peak<.001,"anchor through changes of pace")
+	for tick in 24:await physics_frame
+
 func run():
 	g=load("res://main.tscn").instantiate()
 	root.add_child(g)
@@ -115,6 +140,19 @@ func run():
 	var idle_fov=g.cam.fov
 	check(absf(idle_fov-52.)<.1,"resting lens")
 	var center=g.ring.position+g.ring.size*.5
+	var outside=Vector2(345,412)
+	tap(2,outside,true)
+	check(g.ring.position+g.ring.size*.5==outside and g.joy==Vector2.ZERO,"floating stick begins at thumb")
+	drag(2,outside+Vector2.UP*72,Vector2.UP*72)
+	check(g.joy==Vector2.UP,"floating stick uses new anchor")
+	tap(2,outside,false)
+	check(g.ring.position+g.ring.size*.5==center and g.joy==Vector2.ZERO,"floating stick release")
+	var housing=g.district.world.get_node("SectorBalconies")
+	check(housing.mesh.get_surface_count()==1 and housing.material_override.albedo_texture.get_width()>1024,"batched apartment atlas")
+	g.pitch=.42
+	g.camera_follow()
+	check(g.cam.position.y>=g.player.position.y+.23,"lens above ground at upward limit")
+	g.pitch=-.19
 	tap(0,center,true)
 	drag(0,center+Vector2(4,-6),Vector2(4,-6))
 	check(g.stick_id==0 and g.joy==Vector2.ZERO,"neutral pad")
@@ -123,6 +161,7 @@ func run():
 	var toggle=g.sprint_button.position+g.sprint_button.size*.5
 	tap(1,toggle,true)
 	tap(1,toggle,false)
+	check(g.sprint_button.get_node("Glyph").active,"lit sprint action")
 	check(g.sprint and g.stick_id==0 and g.joy==Vector2.UP,"second finger sprint")
 	tap(1,toggle,true)
 	tap(1,toggle,false)
@@ -199,11 +238,20 @@ func run():
 	var easing=controller.boom(1./60.,3.5)
 	check(easing>1.2 and easing<1.6,"gradual camera clearance")
 	check(controller.pace(1.,false,false,true,false)==controller.JOG and controller.pace(1.,false,false,true,true)==controller.WALK,"desktop paces")
+	g.player.position=Vector3(10,0,-7.15)
+	g.avatar.rotation.y=-PI/2
+	g.yaw=-PI/2
+	g.hud()
+	await contact_drift()
 	g.side=-1
 	g.hud()
 	center=g.ring.position+g.ring.size*.5
 	tap(2,center+Vector2(0,-70),true)
 	check(g.joy==Vector2.UP,"mirrored pad accepts edge press")
+	for b in [g.crouch_button,g.sprint_button,g.view_button,g.jump_button]:
+		check(b.position.x<640 and b.size.x>=96 and b.size.y>=96,"mirror action "+b.text)
+		for other in [g.crouch_button,g.sprint_button,g.view_button,g.jump_button,g.action,g.entry]:
+			if b!=other:check(not b.get_rect().intersects(other.get_rect()),"separate action "+b.text+" and "+other.text)
 	g._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	check(g.joy==Vector2.ZERO and g.stick_id==-1 and g.page=="sheet","background pause")
 	var old=g.file.s.duplicate(true)

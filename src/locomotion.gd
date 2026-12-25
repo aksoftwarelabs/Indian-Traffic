@@ -19,7 +19,33 @@ var braking=0.
 var lead=1.
 var pivot_cycle=0.
 var pivot_weight=0.
-func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,turn=0.0,swivel=0.):
+# Track a stable contact patch in world space even while the animation
+# changes stride or the body rotates. Never pin a boot during flight.
+var planted=[false,false]
+var anchors=[Vector3.ZERO,Vector3.ZERO]
+var corrections=[Vector3.ZERO,Vector3.ZERO]
+
+func stabilize(frame,foot,i,phase,amount,dt):
+	var ankle=foot[0]
+	var support=amount>.91 and air==0. and phase<contact*.79 and pivot_weight<.12
+	if support:
+		if not planted[i]:
+			anchors[i]=frame*(ankle+corrections[i])
+		var shift=frame.affine_inverse()*anchors[i]-ankle
+		shift.y=0.
+		# On steps and abrupt corrections, release rather than drag a leg
+		# beyond its reach. Keep the vertical sole curve from the solver.
+		if shift.length_squared()>.0144:
+			support=false
+		else:corrections[i]=shift
+	if not support:
+		corrections[i]=corrections[i].lerp(Vector3.ZERO,1.-exp(-dt*22.))
+	planted[i]=support
+	foot[0]=ankle+corrections[i]
+
+# Only grounded world playback has an absolute frame. In-place motion
+# previews and cutscenes retain the ground-speed relative stride.
+func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,turn=0.0,swivel=0.,frame=null):
 	var hips=actor.get_node("Hips")
 	var upper=hips.get_node("Chest")
 	var head=upper.get_node("Head")
@@ -64,12 +90,13 @@ func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,
 	if actor.has_meta("officer_motion"):
 		if clips==null:clips=OfficerPose.new()
 		clips.sample(cycle,phase_time,strength,run,bend,grounded,dt)
-		height+=clips.pose[1]*.24*(1.-air)
+		height+=clips.pose[1]*.32*(1.-air)
 	var feet=[]
 	for side in [-1,1]:
 		var phase=fposmod(cycle+(.5 if side<0 else 0.),1.)
 		var foot=step_pose(phase,side,movement)
 		if clips!=null:foot=clips.leg_pose(foot,phase,side,contact,movement,air,lead,run)
+		if clips!=null and frame!=null:stabilize(frame,foot,feet.size(),phase,movement,dt)
 		feet.append(foot)
 	# Limit pelvis height using both ankle targets. Keep the knee slightly bent
 	# through contact instead of snapping between a straight leg and deep flex.
@@ -83,8 +110,9 @@ func update(actor,speed,dt,crouch=false,grounded=true,signal_weight=0.0,axis=-1,
 		var socket=hips.basis*Vector3(.092*(i*2-1),-.034,0)
 		var d=feet[i][0]-hips.position-socket
 		var ceiling=feet[i][0].y-socket.y+sqrt(maxf(.01,.849*.849-d.x*d.x-d.z*d.z))
-		var overlap=maxf(.0,.025-absf(height-ceiling))
-		height=minf(height,ceiling)-overlap*overlap/.1
+		var cushion=.078 if clips!=null else .025
+		var overlap=maxf(.0,cushion-absf(height-ceiling))
+		height=minf(height,ceiling)-overlap*overlap/(4.*cushion)
 	hips.position.y=height
 	upper.rotation=Vector3(-.031*movement-.212*run-.12*air-.33*bend+.008*sin(phase_time*2.83)-.066*acceleration+.051*braking-.068*impact,-.238*swing+.245*lean,-.037*swaying+.165*lean)
 	head.rotation=Vector3(.028*movement+.182*run+.078*air+.23*bend+.05*acceleration,.086*swing+.03*sin(phase_time*1.47)+.236*lean,.022*swaying-.097*lean)

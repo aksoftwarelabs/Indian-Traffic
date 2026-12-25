@@ -93,16 +93,17 @@ func loft(parent,sections,col,axis=false):
 	var builder=SurfaceTool.new()
 	builder.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rings=[]
+	var segments=20 if parent!=world and not axis else 12
 	for row in sections:
 		var ring=[]
-		for i in 12:
-			var a=i*TAU/12
+		for i in segments:
+			var a=i*TAU/segments
 			var v=Vector3(cos(a)*row[1],row[0],sin(a)*row[2]+row[3])
 			ring.append(Vector3(v.x,v.z,v.y) if axis else v)
 		rings.append(ring)
 	for j in range(rings.size()-1):
-		for i in 12:
-			var h=(i+1)%12
+		for i in segments:
+			var h=(i+1)%segments
 			var corners=[rings[j][i],rings[j][h],rings[j+1][h],rings[j+1][i]]
 			for k in ([0,1,2,0,2,3] if not axis else [0,3,2,0,2,1]):
 				builder.add_vertex(corners[k])
@@ -192,6 +193,31 @@ func skin_part(node,kind,skin,side,variant):
 			mats[key]=shader
 		mesh.material_override=mats[key]
 	node.add_child(mesh)
+
+func patrol_vest(chest):
+	# Soft armour panels follow the torso. The webbing is fitted to the
+	# curved surface before combining, so there is no extra draw per strap.
+	var navy="253341"
+	var edge="18222e"
+	loft(chest,[[.086,.175,.141,0],[.099,.188,.15,0],[.18,.188,.149,0],[.227,.199,.159,0],[.35,.226,.173,-.003],[.402,.216,.166,-.003],[.449,.181,.141,0],[.467,.122,.126,0],[.472,.087,.097,0]],navy)
+	loft(chest,[[.085,.175,.144,0],[.1,.19,.155,0],[.109,.19,.155,0]],edge)
+	for side in [-1,1]:
+		var v=side*.126
+		piece(chest,"b",Vector3(v,.46,0),Vector3(.068,.099,.216),edge,Vector3(0,0,-side*.12))
+		for face in [-1,1]:
+			piece(chest,"b",Vector3(v,.43,face*.124),Vector3(.064,.146,.022),"354451",Vector3(-face*.42,face*side*.26,side*.04))
+			piece(chest,"b",Vector3(v,.448,face*.13),Vector3(.073,.029,.022),edge,Vector3(-face*.42,face*side*.26,0))
+			for j in 3:
+				piece(chest,"b",Vector3(.067*side,.15+.042*j,face*(.15+.005*j)),Vector3(.136,.023,.013),"394856",Vector3(.106*face,.266*face*side,0))
+		piece(chest,"b",Vector3(side*.081,.233,-.162),Vector3(.124,.158,.041),edge,Vector3(-.115,-side*.25,0))
+		piece(chest,"b",Vector3(side*.081,.286,-.186),Vector3(.126,.049,.019),"394856",Vector3(-.115,-side*.25,0))
+	piece(chest,"b",Vector3(0,.348,.17),Vector3(.268,.103,.014),edge)
+	signboard(chest,"POLICE",Vector3(0,.349,.18),.083,"f3e7c1")
+	piece(chest,"b",Vector3(0,.407,.164),Vector3(.165,.014,.017),"8a989a")
+	piece(chest,"b",Vector3(0,.364,-.176),Vector3(.179,.048,.014),edge)
+	signboard(chest,"RANA",Vector3(0,.365,-.185),.038,"ffedc1",PI)
+	for i in 3:
+		piece(chest,"b",Vector3(.13,.395-i*.012,-.15),Vector3(.063,.012,.012),["dd802f","f9eee5","307957"][i],Vector3(0,-.54,0))
 
 func person(parent,p,shirt,police=false):
 	var body=group(parent,p)
@@ -291,11 +317,13 @@ func person(parent,p,shirt,police=false):
 		piece(head,"o",Vector3(0,.786,-.145),Vector3(.032,.046,.011),"edc274")
 		piece(hips,"b",Vector3(.164,.031,.07),Vector3(.066,.148,.06),"242830")
 		piece(hips,"c",Vector3(.164,.153,.07),Vector3(.01,.113,.01),"24252c")
+	if parent is CharacterBody3D:
+		patrol_vest(chest)
+	elif police:
 		piece(chest,"b",Vector3(0,.361,.139),Vector3(.227,.072,.019),"433528")
 		signboard(chest,"POLICE",Vector3(0,.361,.151),.071)
 		piece(chest,"b",Vector3(-.103,.411,-.134),Vector3(.109,.027,.016),"2a211e")
 		signboard(chest,"MALIK" if tied else "RANA",Vector3(-.103,.411,-.144),.025,"ffeec3",PI)
-	if police:
 		for side in [-1,1]:
 			var x=side*.104
 			piece(chest,"b",Vector3(x,.314,-.147),Vector3(.119,.116,.014),"ad885c",Vector3(0,-.19*side,0))
@@ -313,15 +341,17 @@ func person(parent,p,shirt,police=false):
 		piece(chest,"c",Vector3(-.174,.48,.134),Vector3(.008,.115,.008),"13191c")
 		for k in 4:piece(chest,"b",Vector3(-.169,.372+.011*k,.142),Vector3(.04,.004,.004),"647681")
 	if parent is CharacterBody3D:
-		# Tailored back yoke, two welt seams, belt keepers and a radio cord.
 		for side in [-1,1]:
-			piece(chest,"b",Vector3(side*.089,.414,.121),Vector3(.17,.007,.009),"806444",Vector3(.07,side*.16,.04*side))
-			piece(chest,"b",Vector3(side*.067,.18,.121),Vector3(.006,.212,.007),"927144",Vector3(.043,0,side*.037))
-			piece(hips,"b",Vector3(side*.036,.004,.138),Vector3(.02,.067,.009),"674932")
-			piece(hips,"o",Vector3(side*.116,.025,.157),Vector3(.013,.012,.006),"d5b683")
-		for i in 12:
-			var u=i/11.
-			piece(chest,"o",Vector3(-.167+.052*u,.327-.227*u,.116+.025*sin(u*PI)),Vector3(.011,.027,.011),"1e2024")
+			var arm=chest.get_node("Arm"+str(side))
+			arm.position.x=side*.216
+			arm.scale=Vector3(1.11,1.,1.11)
+			var boot=hips.get_node("Leg"+str(side)+"/Knee/Boot")
+			loft(boot,[[.023,.061,.084,-.013],[.08,.066,.073,0],[.128,.068,.073,0],[.14,.072,.077,0],[.16,.072,.077,0]],"312724")
+			piece(hips,"b",Vector3(side*.098,0,.125),Vector3(.081,.109,.058),"2d231e",Vector3(0,side*.34,0))
+			piece(hips,"o",Vector3(side*.098,.021,.156),Vector3(.014,.013,.006),"bc9e6f")
+		piece(chest,"b",Vector3(-.145,.36,.152),Vector3(.051,.102,.04),"13181e",Vector3(0,-.24,.07))
+		piece(chest,"c",Vector3(-.156,.455,.157),Vector3(.009,.13,.009),"12181d")
+		for i in 5:piece(chest,"b",Vector3(-.145,.352+.009*i,.174),Vector3(.037,.004,.004),"53606e")
 	combine(body)
 	if not mats.has("fabric"):
 		var cloth=ShaderMaterial.new()
